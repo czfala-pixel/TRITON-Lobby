@@ -1,0 +1,682 @@
+unit tVylepsovani;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, System.Generics.Collections, Vcl.Graphics, Vcl.Controls,
+  Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls,
+  Vcl.ImgList, Vcl.Clipbrd, System.ImageList;
+
+type
+  TSurovinaItem = record
+    Nazev: string;
+    PocetNaKrok: Int64;
+  end;
+
+  TUrovenVylepseni = record
+    StupenPoVylepseni: Integer; // 1 = z +0 na +1, ..., 9 = z +8 na +9
+    Suroviny: TArray<TSurovinaItem>;
+  end;
+
+  TTypPredmetu = record
+    Nazev: string;
+    MinStupen: Integer;
+    MaxStupen: Integer;
+    Urovne: TArray<TUrovenVylepseni>;
+  end;
+
+  TfrmVylepsovani = class(TForm)
+    pnlNastaveni: TPanel;
+    lblTyp: TLabel;
+    cmbTypPredmetu: TComboBox;
+    lblOd: TLabel;
+    lblDo: TLabel;
+    btnVypocitat: TButton;
+    btnKopirovat: TButton;
+    lvVysledek: TListView;
+    ilSuroviny: TImageList;
+    cmbStupenDo: TComboBox;
+    cmbStupenOd: TComboBox;
+    cbmSadaPredmetu: TComboBox;
+    procedure FormCreate(Sender: TObject);
+    procedure btnVypocitatClick(Sender: TObject);
+    procedure btnKopirovatClick(Sender: TObject);
+    procedure ZmenaParametru(Sender: TObject);
+  private
+    FData: TArray<TTypPredmetu>;
+    procedure NaplnRecepty;
+    procedure NaplnRozsahStupnu;
+    procedure VypocitejAZobraz;
+    function PopisStupne(AStupen: Integer): string;
+    function IndexIkonkyProSurovinu(const ANazev: string): Integer;
+    function FormatujMnozstvi(const ANazev: string; AHodnota: Int64): string;
+  public
+  end;
+
+var
+  frmVylepsovani: TfrmVylepsovani;
+
+implementation
+
+{$R *.dfm}
+
+function Surovina(const ANazev: string; APocet: Int64): TSurovinaItem;
+begin
+  Result.Nazev := ANazev;
+  Result.PocetNaKrok := APocet;
+end;
+
+function Uroven(AStupenPo: Integer; const ASuroviny: array of TSurovinaItem): TUrovenVylepseni;
+var
+  i: Integer;
+begin
+  Result.StupenPoVylepseni := AStupenPo;
+  SetLength(Result.Suroviny, Length(ASuroviny));
+  for i := 0 to High(ASuroviny) do
+    Result.Suroviny[i] := ASuroviny[i];
+end;
+
+
+function VytvorUrovneObsidian: TArray<TUrovenVylepseni>;
+begin
+  Result := [
+    Uroven(1, [
+      Surovina('Zlat˝ pouötnÌ klÌË', 20),
+      Surovina('Zlat· cihla', 20),
+      Surovina('Zlat˝ k¯iöù·l', 20),
+      Surovina('Zlat˝ meË', 14),
+      Surovina('Zlat˝ drahokam', 14),
+      Surovina('Zlat˝ krump·Ë', 14),
+      Surovina('Yang', 135000000000)
+    ]),
+    Uroven(2, [
+      Surovina('Zlat˝ pouötnÌ klÌË', 30),
+      Surovina('Zlat· cihla', 30),
+      Surovina('Zlat˝ k¯iöù·l', 30),
+      Surovina('Zlat˝ meË', 18),
+      Surovina('Zlat˝ drahokam', 18),
+      Surovina('Zlat˝ krump·Ë', 18),
+      Surovina('Yang', 150000000000)
+    ]),
+    Uroven(3, [
+      Surovina('Zlat˝ pouötnÌ klÌË', 40),
+      Surovina('Zlat· cihla', 40),
+      Surovina('Zlat˝ k¯iöù·l', 40),
+      Surovina('Zlat˝ meË', 22),
+      Surovina('Zlat˝ drahokam', 22),
+      Surovina('Zlat˝ krump·Ë', 22),
+      Surovina('Yang', 165000000000)
+    ]),
+    Uroven(4, [
+      Surovina('Zlat˝ pouötnÌ klÌË', 50),
+      Surovina('Zlat· cihla', 50),
+      Surovina('Zlat˝ k¯iöù·l', 50),
+      Surovina('Zlat˝ meË', 26),
+      Surovina('Zlat˝ drahokam', 26),
+      Surovina('Zlat˝ krump·Ë', 26),
+      Surovina('Yang', 180000000000)
+    ]),
+    Uroven(5, [
+      Surovina('Zlat· mince', 100),
+      Surovina('Zlat· truhla', 20),
+      Surovina('Krev zlatÈho draka', 5),
+      Surovina('Yang', 195000000000)
+    ]),
+    Uroven(6, [
+      Surovina('Zlat· mince', 150),
+      Surovina('Zlat· truhla', 25),
+      Surovina('Krev zlatÈho draka', 10),
+      Surovina('Yang', 210000000000)
+    ]),
+    Uroven(7, [
+      Surovina('Zlat· mince', 200),
+      Surovina('Zlat· truhla', 30),
+      Surovina('Krev zlatÈho draka', 15),
+      Surovina('Zelen· perla', 25),
+      Surovina('Yang', 225000000000)
+    ]),
+    Uroven(8, [
+      Surovina('Zlat· mince', 250),
+      Surovina('Zlat· truhla', 35),
+      Surovina('Krev zlatÈho draka', 20),
+      Surovina('Fialov· perla', 25),
+      Surovina('Yang', 240000000000)
+    ]),
+    Uroven(9, [
+      Surovina('Zlat· mince', 300),
+      Surovina('Zlat· truhla', 40),
+      Surovina('Krev zlatÈho draka', 25),
+      Surovina('»ern· perla', 25),
+      Surovina('Yang', 255000000000)
+    ]),
+    Uroven(10, [ // P¯ekov
+      Surovina('äkorpionÌ noha', 200),
+      Surovina('Ocas ökorpiona', 20),
+      Surovina('Klepeta ökorpiona', 7),
+      Surovina('Jehla ökorpiona', 1),
+      Surovina('Yang', 750000000000)
+    ])
+  ];
+end;
+
+function VytvorUrovneRytirska: TArray<TUrovenVylepseni>;
+begin
+  Result := [
+    Uroven(1, [
+      Surovina('Lebka v˘dce gnoll˘', 60),
+      Surovina('GnollÌ tes·k', 400),
+      Surovina('Zelen· perla', 25),
+      Surovina('Yang', 400000000000)
+    ]),
+    Uroven(2, [
+      Surovina('Lebka v˘dce gnoll˘', 75),
+      Surovina('GnollÌ tes·k', 800),
+      Surovina('Fialov· perla', 25),
+      Surovina('Yang', 440000000000)
+    ]),
+    Uroven(3, [
+      Surovina('Lebka v˘dce gnoll˘', 90),
+      Surovina('GnollÌ tes·k', 1200),
+      Surovina('»ern· perla', 25),
+      Surovina('Yang', 470000000000)
+    ]),
+    Uroven(4, [
+      Surovina('PytlÌk', 60),
+      Surovina('Lopata', 400),
+      Surovina('Zelen· perla', 30),
+      Surovina('Yang', 520000000000)
+    ]),
+    Uroven(5, [
+      Surovina('PytlÌk', 75),
+      Surovina('Lopata', 800),
+      Surovina('Fialov· perla', 30),
+      Surovina('Yang', 560000000000)
+    ]),
+    Uroven(6, [
+      Surovina('PytlÌk', 90),
+      Surovina('Lopata', 1200),
+      Surovina('»ern· perla', 30),
+      Surovina('Yang', 600000000000)
+    ]),
+    Uroven(7, [
+      Surovina('äkorpionÌ noha', 200),
+      Surovina('Ocas ökorpiona', 20),
+      Surovina('Klepeta ökorpiona', 7),
+      Surovina('Jehla ökorpiona', 1),
+      Surovina('Zelen· perla', 35),
+      Surovina('Yang', 640000000000)
+    ]),
+    Uroven(8, [
+      Surovina('äkorpionÌ noha', 400),
+      Surovina('Ocas ökorpiona', 40),
+      Surovina('Klepeta ökorpiona', 14),
+      Surovina('Jehla ökorpiona', 2),
+      Surovina('Fialov· perla', 35),
+      Surovina('Yang', 680000000000)
+    ]),
+    Uroven(9, [
+      Surovina('äkorpionÌ noha', 600),
+      Surovina('Ocas ökorpiona', 60),
+      Surovina('Klepeta ökorpiona', 21),
+      Surovina('Jehla ökorpiona', 3),
+      Surovina('»ern· perla', 35),
+      Surovina('Yang', 720000000000)
+    ]),
+    Uroven(10, [ // P¯ekov
+      Surovina('K·men smrti', 500),
+      Surovina('K·men pohlcenÌ', 20),
+      Surovina('K·men utrpenÌ', 2),
+      Surovina('K·men marnosti', 15),
+      Surovina('Yang', 1000000000000)
+    ])
+  ];
+end;
+
+function VytvorUrovnePozlacena: TArray<TUrovenVylepseni>;
+begin
+  Result := [
+    Uroven(1, [
+      Surovina('Modr˝ krystal katakomb', 50),
+      Surovina('Oranûov˝ krystal katakomb', 50),
+      Surovina('Zelen˝ krystal katakomb', 50),
+      Surovina('K·men m·ga smrti', 40),
+      Surovina('K·men zu¯ivosti', 40),
+      Surovina('Yang', 600000000000)
+    ]),
+    Uroven(2, [
+      Surovina('Modr˝ krystal katakomb', 60),
+      Surovina('Oranûov˝ krystal katakomb', 60),
+      Surovina('Zelen˝ krystal katakomb', 60),
+      Surovina('K·men m·ga smrti', 50),
+      Surovina('K·men zu¯ivosti', 50),
+      Surovina('Yang', 675000000000)
+    ]),
+    Uroven(3, [
+      Surovina('Modr˝ krystal katakomb', 70),
+      Surovina('Oranûov˝ krystal katakomb', 70),
+      Surovina('Zelen˝ krystal katakomb', 70),
+      Surovina('K·men m·ga smrti', 60),
+      Surovina('K·men zu¯ivosti', 60),
+      Surovina('Yang', 750000000000)
+    ]),
+    Uroven(4, [
+      Surovina('Modr˝ krystal katakomb', 80),
+      Surovina('Oranûov˝ krystal katakomb', 80),
+      Surovina('Zelen˝ krystal katakomb', 80),
+      Surovina('K·men m·ga smrti', 70),
+      Surovina('K·men zu¯ivosti', 70),
+      Surovina('Yang', 825000000000)
+    ]),
+    Uroven(5, [
+      Surovina('Modr˝ krystal katakomb', 90),
+      Surovina('Oranûov˝ krystal katakomb', 90),
+      Surovina('Zelen˝ krystal katakomb', 90),
+      Surovina('K·men m·ga smrti', 80),
+      Surovina('K·men zu¯ivosti', 80),
+      Surovina('Yang', 900000000000)
+    ]),
+    Uroven(6, [
+      Surovina('K·men smrti', 200),
+      Surovina('K·men pohlcenÌ', 10),
+      Surovina('K·men utrpenÌ', 1),
+      Surovina('K·men marnosti', 20),
+      Surovina('Yang', 975000000000)
+    ]),
+    Uroven(7, [
+      Surovina('K·men smrti', 400),
+      Surovina('K·men pohlcenÌ', 20),
+      Surovina('K·men utrpenÌ', 2),
+      Surovina('K·men marnosti', 25),
+      Surovina('Yang', 1050000000000)
+    ]),
+    Uroven(8, [
+      Surovina('K·men smrti', 600),
+      Surovina('K·men pohlcenÌ', 30),
+      Surovina('K·men utrpenÌ', 3),
+      Surovina('K·men marnosti', 30),
+      Surovina('Yang', 1125000000000)
+    ]),
+    Uroven(9, [
+      Surovina('K·men smrti', 800),
+      Surovina('K·men pohlcenÌ', 40),
+      Surovina('K·men utrpenÌ', 4),
+      Surovina('K·men marnosti', 35),
+      Surovina('Yang', 1200000000000)
+    ]),
+    Uroven(10, [ // P¯ekov
+      Surovina('Element ohnÏ', 200),
+      Surovina('Element blesku', 200),
+      Surovina('Element vÏtru', 200),
+      Surovina('Element ledu', 200),
+      Surovina('Element temnoty', 200),
+      Surovina('Element zemÏ', 200),
+      Surovina('Krystal draËÌho prince', 50),
+      Surovina('K¯Ìdlo draËÌho prince', 30),
+      Surovina('Tes·k draËÌho kr·le', 30),
+      Surovina('Yang', 2500000000000)
+    ])
+  ];
+end;
+
+procedure TfrmVylepsovani.FormCreate(Sender: TObject);
+var
+  i: Integer;
+  Col: TListColumn;
+begin
+  lvVysledek.ViewStyle := vsReport;
+  lvVysledek.RowSelect := True;
+  lvVysledek.GridLines := True;
+  lvVysledek.ReadOnly := True;
+  lvVysledek.SmallImages := ilSuroviny;
+
+  lvVysledek.Columns.Clear;
+  Col := lvVysledek.Columns.Add;
+  Col.Caption := 'Surovina';
+  Col.Width := 320;
+
+  Col := lvVysledek.Columns.Add;
+  Col.Caption := 'Celkem pot¯ebujeö';
+  Col.Width := 180;
+  Col.Alignment := taRightJustify;
+
+  NaplnRecepty;
+
+  cmbTypPredmetu.Items.Clear;
+  for i := 0 to High(FData) do
+    cmbTypPredmetu.Items.Add(FData[i].Nazev);
+
+  if cmbTypPredmetu.Items.Count > 0 then
+    cmbTypPredmetu.ItemIndex := 0;
+
+  NaplnRozsahStupnu;
+  VypocitejAZobraz;
+end;
+
+procedure TfrmVylepsovani.NaplnRecepty;
+const
+  ZakladniPredmety: array[0..5] of string = (
+    'Helma', 'ätÌt', 'N·uönice', 'N·ramek', 'N·hrdelnÌk', 'Boty'
+  );
+  SadyNazvy: array[0..4] of string = (
+    'helma', 'n·uönice', 'ötÌt', 'n·hrdelnÌk', 'boty'
+  );
+
+  procedure PridejSadu(const APredponaZenska, APredponaMuzska, APredponaMnozna: string;
+    const AUrovne: TArray<TUrovenVylepseni>);
+  var
+    k, Idx: Integer;
+    PlnyNazev: string;
+  begin
+    for k := 0 to High(SadyNazvy) do
+    begin
+      case k of
+        0: PlnyNazev := APredponaZenska + ' ' + SadyNazvy[k];
+        1, 4: PlnyNazev := APredponaMnozna + ' ' + SadyNazvy[k];
+        2, 3: PlnyNazev := APredponaMuzska + ' ' + SadyNazvy[k];
+      end;
+
+      Idx := Length(FData);
+      SetLength(FData, Idx + 1);
+      FData[Idx].Nazev := PlnyNazev;
+      FData[Idx].MinStupen := 0;
+      FData[Idx].MaxStupen := 10;
+      FData[Idx].Urovne := AUrovne;
+    end;
+  end;
+
+var
+  i: Integer;
+  UrovneSpolecne: TArray<TUrovenVylepseni>;
+begin
+  FData := nil;
+  SetLength(FData, Length(ZakladniPredmety));
+  for i := 0 to High(ZakladniPredmety) do
+  begin
+    FData[i].Nazev := ZakladniPredmety[i];
+    FData[i].MinStupen := 0;
+    FData[i].MaxStupen := 9;
+    FData[i].Urovne := UrovneSpolecne;
+  end;
+
+  PridejSadu('Obsidi·nov·', 'Obsidi·nov˝', 'Obsidi·novÈ', VytvorUrovneObsidian);
+  PridejSadu('RytÌ¯sk·', 'RytÌ¯sk˝', 'RytÌ¯skÈ', VytvorUrovneRytirska);
+  PridejSadu('Pozlacen·', 'Pozlacen˝', 'PozlacenÈ', VytvorUrovnePozlacena);
+end;
+
+function TfrmVylepsovani.PopisStupne(AStupen: Integer): string;
+begin
+  if AStupen = 10 then
+    Result := '+10 (P¯ekov)'
+  else
+    Result := Format('+%d', [AStupen]);
+end;
+
+procedure TfrmVylepsovani.NaplnRozsahStupnu;
+var
+  Idx, Stupen, PredchoziOd, PredchoziDo: Integer;
+begin
+  Idx := cmbTypPredmetu.ItemIndex;
+  if (Idx < 0) or (Idx > High(FData)) then
+    Exit;
+
+  PredchoziOd := FData[Idx].MinStupen;
+  if cmbStupenOd.ItemIndex >= 0 then
+    PredchoziOd := Integer(cmbStupenOd.Items.Objects[cmbStupenOd.ItemIndex]);
+
+  PredchoziDo := FData[Idx].MaxStupen;
+  if cmbStupenDo.ItemIndex >= 0 then
+    PredchoziDo := Integer(cmbStupenDo.Items.Objects[cmbStupenDo.ItemIndex]);
+
+  cmbStupenOd.Items.BeginUpdate;
+  try
+    cmbStupenOd.Items.Clear;
+    for Stupen := FData[Idx].MinStupen to FData[Idx].MaxStupen - 1 do
+      cmbStupenOd.Items.AddObject(PopisStupne(Stupen), TObject(Stupen));
+  finally
+    cmbStupenOd.Items.EndUpdate;
+  end;
+
+  cmbStupenDo.Items.BeginUpdate;
+  try
+    cmbStupenDo.Items.Clear;
+    for Stupen := FData[Idx].MinStupen + 1 to FData[Idx].MaxStupen do
+      cmbStupenDo.Items.AddObject(PopisStupne(Stupen), TObject(Stupen));
+  finally
+    cmbStupenDo.Items.EndUpdate;
+  end;
+
+  if cmbStupenOd.Items.Count > 0 then
+  begin
+    Idx := cmbStupenOd.Items.IndexOfObject(TObject(PredchoziOd));
+    if Idx >= 0 then
+      cmbStupenOd.ItemIndex := Idx
+    else
+      cmbStupenOd.ItemIndex := 0;
+  end;
+
+  if cmbStupenDo.Items.Count > 0 then
+  begin
+    Idx := cmbStupenDo.Items.IndexOfObject(TObject(PredchoziDo));
+    if Idx >= 0 then
+      cmbStupenDo.ItemIndex := Idx
+    else
+      cmbStupenDo.ItemIndex := cmbStupenDo.Items.Count - 1;
+  end;
+end;
+
+function TfrmVylepsovani.IndexIkonkyProSurovinu(const ANazev: string): Integer;
+begin
+  if SameText(ANazev, 'Modr˝ krystal katakomb') then
+    Result := 0
+  else if SameText(ANazev, 'Oranûov˝ krystal katakomb') then
+    Result := 1
+  else if SameText(ANazev, 'Zelen˝ krystal katakomb') then
+    Result := 2
+  else if SameText(ANazev, 'K·men m·ga smrti') then
+    Result := 3
+  else if SameText(ANazev, 'K·men zu¯ivosti') then
+    Result := 4
+  else if SameText(ANazev, 'K·men smrti') then
+    Result := 5
+  else if SameText(ANazev, 'K·men pohlcenÌ') then
+    Result := 6
+  else if SameText(ANazev, 'K·men utrpenÌ') then
+    Result := 7
+  else if SameText(ANazev, 'K·men marnosti') then
+    Result := 8
+  else if SameText(ANazev, 'Yang') then
+    Result := 9
+  else if SameText(ANazev, '»ern· perla') then
+    Result := 10
+  else if SameText(ANazev, 'Fialov· perla') then
+    Result := 11
+  else if SameText(ANazev, 'Zelen· perla') then
+    Result := 12
+  else if SameText(ANazev, 'GnollÌ tes·k') then
+    Result := 13
+  else if SameText(ANazev, 'Lebka v˘dce gnoll˘') then
+    Result := 14
+  else if SameText(ANazev, 'Lopata') then
+    Result := 15
+  else if SameText(ANazev, 'Jehla ökorpiona') then
+    Result := 16
+  else if SameText(ANazev, 'Klepeta ökorpiona') then
+    Result := 17
+  else if SameText(ANazev, 'Ocas ökorpiona') then
+    Result := 18
+  else if SameText(ANazev, 'äkorpionÌ noha') then
+    Result := 19
+  else if SameText(ANazev, 'Krev zlatÈho draka') then
+    Result := 20
+  else if SameText(ANazev, 'Zlat· mince') then
+    Result := 21
+  else if SameText(ANazev, 'Zlat· truhla') then
+    Result := 22
+  else if SameText(ANazev, 'Zlat· cihla') then
+    Result := 23
+  else if SameText(ANazev, 'Zlat˝ drahokam') then
+    Result := 24
+  else if SameText(ANazev, 'Zlat˝ krump·Ë') then
+    Result := 25
+  else if SameText(ANazev, 'Zlat˝ k¯iöù·l') then
+    Result := 26
+  else if SameText(ANazev, 'Zlat˝ meË') then
+    Result := 27
+  else if SameText(ANazev, 'Zlat˝ pouötnÌ klÌË') then
+    Result := 28
+  else if SameText(ANazev, 'Element ohnÏ') then
+    Result := 29
+  else if SameText(ANazev, 'Element blesku') then
+    Result := 30
+  else if SameText(ANazev, 'Element vÏtru') then
+    Result := 31
+  else if SameText(ANazev, 'Element ledu') then
+    Result := 32
+  else if SameText(ANazev, 'Element temnoty') then
+    Result := 33
+  else if SameText(ANazev, 'Element zemÏ') then
+    Result := 34
+  else if SameText(ANazev, 'Krystal draËÌho prince') then
+    Result := 35
+  else if SameText(ANazev, 'K¯Ìdlo draËÌho prince') then
+    Result := 36
+  else if SameText(ANazev, 'Tes·k draËÌho kr·le') then
+    Result := 37
+  else
+    Result := -1;
+end;
+
+function TfrmVylepsovani.FormatujMnozstvi(const ANazev: string; AHodnota: Int64): string;
+begin
+  if SameText(ANazev, 'Yang') then
+  begin
+    if AHodnota >= 1000000000000 then
+      Result := Format('%.3f B (%s)', [AHodnota / 1000000000000.0, FormatFloat('#,##0', AHodnota)])
+    else if AHodnota >= 1000000000 then
+      Result := Format('%.0f KkK (%s)', [AHodnota / 1000000000.0, FormatFloat('#,##0', AHodnota)])
+    else
+      Result := Format('%.0f kk (%s)', [AHodnota / 1000000.0, FormatFloat('#,##0', AHodnota)]);
+  end
+  else
+    Result := FormatFloat('#,##0', AHodnota) + ' ks';
+end;
+
+procedure TfrmVylepsovani.ZmenaParametru(Sender: TObject);
+begin
+  if Sender = cmbTypPredmetu then
+    NaplnRozsahStupnu;
+  VypocitejAZobraz;
+end;
+
+procedure TfrmVylepsovani.btnVypocitatClick(Sender: TObject);
+begin
+  VypocitejAZobraz;
+end;
+
+procedure TfrmVylepsovani.btnKopirovatClick(Sender: TObject);
+var
+  SL: TStringList;
+  Item: TListItem;
+begin
+  SL := TStringList.Create;
+  try
+    SL.Add(Format('%s | %s -> %s', [
+      cmbTypPredmetu.Text,
+      cmbStupenOd.Text,
+      cmbStupenDo.Text
+    ]));
+
+    for Item in lvVysledek.Items do
+      if Item.SubItems.Count > 0 then
+        SL.Add(Format('- %s: %s', [Item.Caption, Item.SubItems[0]]));
+
+    Clipboard.AsText := SL.Text;
+  finally
+    SL.Free;
+  end;
+end;
+
+procedure TfrmVylepsovani.VypocitejAZobraz;
+var
+  IdxTyp, StupenOd, StupenDo, Krok, i: Integer;
+  Soucty: TDictionary<string, Int64>;
+  Poradi: TList<string>;
+  Urov: TUrovenVylepseni;
+  Sur: TSurovinaItem;
+  NazevSur: string;
+  Item: TListItem;
+begin
+  IdxTyp := cmbTypPredmetu.ItemIndex;
+  if (IdxTyp < 0) or (IdxTyp > High(FData)) then
+    Exit;
+
+  if (cmbStupenOd.ItemIndex < 0) or (cmbStupenDo.ItemIndex < 0) then
+    Exit;
+
+  StupenOd := Integer(cmbStupenOd.Items.Objects[cmbStupenOd.ItemIndex]);
+  StupenDo := Integer(cmbStupenDo.Items.Objects[cmbStupenDo.ItemIndex]);
+
+  lvVysledek.Items.BeginUpdate;
+  try
+    lvVysledek.Items.Clear;
+
+    if StupenDo <= StupenOd then
+    begin
+      Item := lvVysledek.Items.Add;
+      Item.ImageIndex := -1;
+      Item.Caption := 'StupeÚ "Do" musÌ b˝t vyööÌ neû "Od"';
+      Exit;
+    end;
+
+    Soucty := TDictionary<string, Int64>.Create;
+    Poradi := TList<string>.Create;
+    try
+      for Krok := StupenOd + 1 to StupenDo do
+      begin
+        for i := 0 to High(FData[IdxTyp].Urovne) do
+        begin
+          Urov := FData[IdxTyp].Urovne[i];
+          if Urov.StupenPoVylepseni = Krok then
+          begin
+            for Sur in Urov.Suroviny do
+            begin
+              if Soucty.ContainsKey(Sur.Nazev) then
+                Soucty[Sur.Nazev] := Soucty[Sur.Nazev] + Sur.PocetNaKrok
+              else
+              begin
+                Soucty.Add(Sur.Nazev, Sur.PocetNaKrok);
+                Poradi.Add(Sur.Nazev);
+              end;
+            end;
+            Break;
+          end;
+        end;
+      end;
+
+      if Poradi.Count = 0 then
+      begin
+        Item := lvVysledek.Items.Add;
+        Item.ImageIndex := -1;
+        Item.Caption := 'Pro zvolen˝ rozsah nejsou definovanÈ suroviny';
+        Exit;
+      end;
+
+      for NazevSur in Poradi do
+      begin
+        Item := lvVysledek.Items.Add;
+        Item.ImageIndex := IndexIkonkyProSurovinu(NazevSur);
+        Item.Caption := NazevSur;
+        Item.SubItems.Add(FormatujMnozstvi(NazevSur, Soucty[NazevSur]));
+      end;
+    finally
+      Poradi.Free;
+      Soucty.Free;
+    end;
+  finally
+    lvVysledek.Items.EndUpdate;
+  end;
+end;
+
+end.
+```[cite: 2, 3, 4, 6, 7]

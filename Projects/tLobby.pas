@@ -114,7 +114,7 @@ end;
 
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '2.2.2.1';
+  CURRENT_APP_VERSION = '3.1.1.1';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;

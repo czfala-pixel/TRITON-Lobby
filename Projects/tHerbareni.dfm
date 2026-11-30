@@ -197,9 +197,9 @@ object SecondaryForm: TSecondaryForm
     Top = 249
     Width = 6
     Height = 24
-    Color = clBlack
+    Color = clWhite
     Font.Charset = DEFAULT_CHARSET
-    Font.Color = clWhite
+    Font.Color = clBlack
     Font.Height = -20
     Font.Name = 'Tahoma'
     Font.Style = []

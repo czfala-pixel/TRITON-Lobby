@@ -10,9 +10,7 @@ object FormEventy: TFormEventy
   Font.Height = -11
   Font.Name = 'Tahoma'
   Font.Style = []
-  OldCreateOrder = False
   OnCreate = FormCreate
-  PixelsPerInch = 96
   TextHeight = 13
   object Label1: TLabel
     AlignWithMargins = True
@@ -68,7 +66,7 @@ object FormEventy: TFormEventy
     OnDrawItem = ListBox1DrawItem
   end
   object Timer1: TTimer
-    Interval = 5000
+    Interval = 300000
     OnTimer = Timer1Timer
     Left = 64
     Top = 32
