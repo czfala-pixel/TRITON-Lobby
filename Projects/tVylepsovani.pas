@@ -1,4 +1,4 @@
-unit tVylepsovani;
+ï»¿unit tVylepsovani;
 
 interface
 
@@ -15,7 +15,7 @@ type
   end;
 
   TUrovenVylepseni = record
-    StupenPoVylepseni: Integer; // 1 = z +0 na +1, ..., 9 = z +8 na +9, 10 = Pøekov
+    StupenPoVylepseni: Integer; // 1 = z +0 na +1, ..., 9 = z +8 na +9, 10 = PÅ™ekov
     Suroviny: TArray<TSurovinaItem>;
   end;
 
@@ -93,79 +93,79 @@ function VytvorUrovneObsidian: TArray<TUrovenVylepseni>;
 begin
   Result := [
     Uroven(1, [
-      Surovina('Zlatı pouštní klíè', 20),
-      Surovina('Zlatá cihla', 20),
-      Surovina('Zlatı køišál', 20),
-      Surovina('Zlatı meè', 14),
-      Surovina('Zlatı drahokam', 14),
-      Surovina('Zlatı krumpáè', 14),
+      Surovina('ZlatÃ½ pouÅ¡tnÃ­ klÃ­Ä', 20),
+      Surovina('ZlatÃ¡ cihla', 20),
+      Surovina('ZlatÃ½ kÅ™iÅ¡Å¥Ã¡l', 20),
+      Surovina('ZlatÃ½ meÄ', 14),
+      Surovina('ZlatÃ½ drahokam', 14),
+      Surovina('ZlatÃ½ krumpÃ¡Ä', 14),
       Surovina('Yang', 135000000000)
     ]),
     Uroven(2, [
-      Surovina('Zlatı pouštní klíè', 30),
-      Surovina('Zlatá cihla', 30),
-      Surovina('Zlatı køišál', 30),
-      Surovina('Zlatı meè', 18),
-      Surovina('Zlatı drahokam', 18),
-      Surovina('Zlatı krumpáè', 18),
+      Surovina('ZlatÃ½ pouÅ¡tnÃ­ klÃ­Ä', 30),
+      Surovina('ZlatÃ¡ cihla', 30),
+      Surovina('ZlatÃ½ kÅ™iÅ¡Å¥Ã¡l', 30),
+      Surovina('ZlatÃ½ meÄ', 18),
+      Surovina('ZlatÃ½ drahokam', 18),
+      Surovina('ZlatÃ½ krumpÃ¡Ä', 18),
       Surovina('Yang', 150000000000)
     ]),
     Uroven(3, [
-      Surovina('Zlatı pouštní klíè', 40),
-      Surovina('Zlatá cihla', 40),
-      Surovina('Zlatı køišál', 40),
-      Surovina('Zlatı meè', 22),
-      Surovina('Zlatı drahokam', 22),
-      Surovina('Zlatı krumpáè', 22),
+      Surovina('ZlatÃ½ pouÅ¡tnÃ­ klÃ­Ä', 40),
+      Surovina('ZlatÃ¡ cihla', 40),
+      Surovina('ZlatÃ½ kÅ™iÅ¡Å¥Ã¡l', 40),
+      Surovina('ZlatÃ½ meÄ', 22),
+      Surovina('ZlatÃ½ drahokam', 22),
+      Surovina('ZlatÃ½ krumpÃ¡Ä', 22),
       Surovina('Yang', 165000000000)
     ]),
     Uroven(4, [
-      Surovina('Zlatı pouštní klíè', 50),
-      Surovina('Zlatá cihla', 50),
-      Surovina('Zlatı køišál', 50),
-      Surovina('Zlatı meè', 26),
-      Surovina('Zlatı drahokam', 26),
-      Surovina('Zlatı krumpáè', 26),
+      Surovina('ZlatÃ½ pouÅ¡tnÃ­ klÃ­Ä', 50),
+      Surovina('ZlatÃ¡ cihla', 50),
+      Surovina('ZlatÃ½ kÅ™iÅ¡Å¥Ã¡l', 50),
+      Surovina('ZlatÃ½ meÄ', 26),
+      Surovina('ZlatÃ½ drahokam', 26),
+      Surovina('ZlatÃ½ krumpÃ¡Ä', 26),
       Surovina('Yang', 180000000000)
     ]),
     Uroven(5, [
-      Surovina('Zlatá mince', 100),
-      Surovina('Zlatá truhla', 20),
-      Surovina('Krev zlatého draka', 5),
+      Surovina('ZlatÃ¡ mince', 100),
+      Surovina('ZlatÃ¡ truhla', 20),
+      Surovina('Krev zlatÃ©ho draka', 5),
       Surovina('Yang', 195000000000)
     ]),
     Uroven(6, [
-      Surovina('Zlatá mince', 150),
-      Surovina('Zlatá truhla', 25),
-      Surovina('Krev zlatého draka', 10),
+      Surovina('ZlatÃ¡ mince', 150),
+      Surovina('ZlatÃ¡ truhla', 25),
+      Surovina('Krev zlatÃ©ho draka', 10),
       Surovina('Yang', 210000000000)
     ]),
     Uroven(7, [
-      Surovina('Zlatá mince', 200),
-      Surovina('Zlatá truhla', 30),
-      Surovina('Krev zlatého draka', 15),
-      Surovina('Zelená perla', 25),
+      Surovina('ZlatÃ¡ mince', 200),
+      Surovina('ZlatÃ¡ truhla', 30),
+      Surovina('Krev zlatÃ©ho draka', 15),
+      Surovina('ZelenÃ¡ perla', 25),
       Surovina('Yang', 225000000000)
     ]),
     Uroven(8, [
-      Surovina('Zlatá mince', 250),
-      Surovina('Zlatá truhla', 35),
-      Surovina('Krev zlatého draka', 20),
-      Surovina('Fialová perla', 25),
+      Surovina('ZlatÃ¡ mince', 250),
+      Surovina('ZlatÃ¡ truhla', 35),
+      Surovina('Krev zlatÃ©ho draka', 20),
+      Surovina('FialovÃ¡ perla', 25),
       Surovina('Yang', 240000000000)
     ]),
     Uroven(9, [
-      Surovina('Zlatá mince', 300),
-      Surovina('Zlatá truhla', 40),
-      Surovina('Krev zlatého draka', 25),
-      Surovina('Èerná perla', 25),
+      Surovina('ZlatÃ¡ mince', 300),
+      Surovina('ZlatÃ¡ truhla', 40),
+      Surovina('Krev zlatÃ©ho draka', 25),
+      Surovina('ÄŒernÃ¡ perla', 25),
       Surovina('Yang', 255000000000)
     ]),
-    Uroven(10, [ // Pøekov
-      Surovina('Škorpioní noha', 200),
-      Surovina('Ocas škorpiona', 20),
-      Surovina('Klepeta škorpiona', 7),
-      Surovina('Jehla škorpiona', 1),
+    Uroven(10, [ // PÅ™ekov
+      Surovina('Å korpionÃ­ noha', 200),
+      Surovina('Ocas Å¡korpiona', 20),
+      Surovina('Klepeta Å¡korpiona', 7),
+      Surovina('Jehla Å¡korpiona', 1),
       Surovina('Yang', 750000000000)
     ])
   ];
@@ -175,70 +175,70 @@ function VytvorUrovneRytirska: TArray<TUrovenVylepseni>;
 begin
   Result := [
     Uroven(1, [
-      Surovina('Lebka vùdce gnollù', 60),
-      Surovina('Gnollí tesák', 400),
-      Surovina('Zelená perla', 25),
+      Surovina('Lebka vÅ¯dce gnollÅ¯', 60),
+      Surovina('GnollÃ­ tesÃ¡k', 400),
+      Surovina('ZelenÃ¡ perla', 25),
       Surovina('Yang', 400000000000)
     ]),
     Uroven(2, [
-      Surovina('Lebka vùdce gnollù', 75),
-      Surovina('Gnollí tesák', 800),
-      Surovina('Fialová perla', 25),
+      Surovina('Lebka vÅ¯dce gnollÅ¯', 75),
+      Surovina('GnollÃ­ tesÃ¡k', 800),
+      Surovina('FialovÃ¡ perla', 25),
       Surovina('Yang', 440000000000)
     ]),
     Uroven(3, [
-      Surovina('Lebka vùdce gnollù', 90),
-      Surovina('Gnollí tesák', 1200),
-      Surovina('Èerná perla', 25),
+      Surovina('Lebka vÅ¯dce gnollÅ¯', 90),
+      Surovina('GnollÃ­ tesÃ¡k', 1200),
+      Surovina('ÄŒernÃ¡ perla', 25),
       Surovina('Yang', 470000000000)
     ]),
     Uroven(4, [
-      Surovina('Mìšec rubínù', 60),
+      Surovina('MÄ›Å¡ec rubÃ­nÅ¯', 60),
       Surovina('Lopata', 400),
-      Surovina('Zelená perla', 30),
+      Surovina('ZelenÃ¡ perla', 30),
       Surovina('Yang', 520000000000)
     ]),
     Uroven(5, [
-      Surovina('Mìšec rubínù', 75),
+      Surovina('MÄ›Å¡ec rubÃ­nÅ¯', 75),
       Surovina('Lopata', 800),
-      Surovina('Fialová perla', 30),
+      Surovina('FialovÃ¡ perla', 30),
       Surovina('Yang', 560000000000)
     ]),
     Uroven(6, [
-      Surovina('Mìšec rubínù', 90),
+      Surovina('MÄ›Å¡ec rubÃ­nÅ¯', 90),
       Surovina('Lopata', 1200),
-      Surovina('Èerná perla', 30),
+      Surovina('ÄŒernÃ¡ perla', 30),
       Surovina('Yang', 600000000000)
     ]),
     Uroven(7, [
-      Surovina('Škorpioní noha', 200),
-      Surovina('Ocas škorpiona', 20),
-      Surovina('Klepeta škorpiona', 7),
-      Surovina('Jehla škorpiona', 1),
-      Surovina('Zelená perla', 35),
+      Surovina('Å korpionÃ­ noha', 200),
+      Surovina('Ocas Å¡korpiona', 20),
+      Surovina('Klepeta Å¡korpiona', 7),
+      Surovina('Jehla Å¡korpiona', 1),
+      Surovina('ZelenÃ¡ perla', 35),
       Surovina('Yang', 640000000000)
     ]),
     Uroven(8, [
-      Surovina('Škorpioní noha', 400),
-      Surovina('Ocas škorpiona', 40),
-      Surovina('Klepeta škorpiona', 14),
-      Surovina('Jehla škorpiona', 2),
-      Surovina('Fialová perla', 35),
+      Surovina('Å korpionÃ­ noha', 400),
+      Surovina('Ocas Å¡korpiona', 40),
+      Surovina('Klepeta Å¡korpiona', 14),
+      Surovina('Jehla Å¡korpiona', 2),
+      Surovina('FialovÃ¡ perla', 35),
       Surovina('Yang', 680000000000)
     ]),
     Uroven(9, [
-      Surovina('Škorpioní noha', 600),
-      Surovina('Ocas škorpiona', 60),
-      Surovina('Klepeta škorpiona', 21),
-      Surovina('Jehla škorpiona', 3),
-      Surovina('Èerná perla', 35),
+      Surovina('Å korpionÃ­ noha', 600),
+      Surovina('Ocas Å¡korpiona', 60),
+      Surovina('Klepeta Å¡korpiona', 21),
+      Surovina('Jehla Å¡korpiona', 3),
+      Surovina('ÄŒernÃ¡ perla', 35),
       Surovina('Yang', 720000000000)
     ]),
-    Uroven(10, [ // Pøekov
-      Surovina('Kámen smrti', 500),
-      Surovina('Kámen pohlcení', 20),
-      Surovina('Kámen utrpení', 2),
-      Surovina('Kámen marnosti', 15),
+    Uroven(10, [ // PÅ™ekov
+      Surovina('KÃ¡men smrti', 500),
+      Surovina('KÃ¡men pohlcenÃ­', 20),
+      Surovina('KÃ¡men utrpenÃ­', 2),
+      Surovina('KÃ¡men marnosti', 15),
       Surovina('Yang', 1000000000000)
     ])
   ];
@@ -248,83 +248,83 @@ function VytvorUrovnePozlacena: TArray<TUrovenVylepseni>;
 begin
   Result := [
     Uroven(1, [
-      Surovina('Modrı krystal katakomb', 50),
-      Surovina('Oranovı krystal katakomb', 50),
-      Surovina('Zelenı krystal katakomb', 50),
-      Surovina('Kámen mága smrti', 40),
-      Surovina('Kámen zuøivosti', 40),
+      Surovina('ModrÃ½ krystal katakomb', 50),
+      Surovina('OranÅ¾ovÃ½ krystal katakomb', 50),
+      Surovina('ZelenÃ½ krystal katakomb', 50),
+      Surovina('KÃ¡men mÃ¡ga smrti', 40),
+      Surovina('KÃ¡men zuÅ™ivosti', 40),
       Surovina('Yang', 600000000000)
     ]),
     Uroven(2, [
-      Surovina('Modrı krystal katakomb', 60),
-      Surovina('Oranovı krystal katakomb', 60),
-      Surovina('Zelenı krystal katakomb', 60),
-      Surovina('Kámen mága smrti', 50),
-      Surovina('Kámen zuøivosti', 50),
+      Surovina('ModrÃ½ krystal katakomb', 60),
+      Surovina('OranÅ¾ovÃ½ krystal katakomb', 60),
+      Surovina('ZelenÃ½ krystal katakomb', 60),
+      Surovina('KÃ¡men mÃ¡ga smrti', 50),
+      Surovina('KÃ¡men zuÅ™ivosti', 50),
       Surovina('Yang', 675000000000)
     ]),
     Uroven(3, [
-      Surovina('Modrı krystal katakomb', 70),
-      Surovina('Oranovı krystal katakomb', 70),
-      Surovina('Zelenı krystal katakomb', 70),
-      Surovina('Kámen mága smrti', 60),
-      Surovina('Kámen zuøivosti', 60),
+      Surovina('ModrÃ½ krystal katakomb', 70),
+      Surovina('OranÅ¾ovÃ½ krystal katakomb', 70),
+      Surovina('ZelenÃ½ krystal katakomb', 70),
+      Surovina('KÃ¡men mÃ¡ga smrti', 60),
+      Surovina('KÃ¡men zuÅ™ivosti', 60),
       Surovina('Yang', 750000000000)
     ]),
     Uroven(4, [
-      Surovina('Modrı krystal katakomb', 80),
-      Surovina('Oranovı krystal katakomb', 80),
-      Surovina('Zelenı krystal katakomb', 80),
-      Surovina('Kámen mága smrti', 70),
-      Surovina('Kámen zuøivosti', 70),
+      Surovina('ModrÃ½ krystal katakomb', 80),
+      Surovina('OranÅ¾ovÃ½ krystal katakomb', 80),
+      Surovina('ZelenÃ½ krystal katakomb', 80),
+      Surovina('KÃ¡men mÃ¡ga smrti', 70),
+      Surovina('KÃ¡men zuÅ™ivosti', 70),
       Surovina('Yang', 825000000000)
     ]),
     Uroven(5, [
-      Surovina('Modrı krystal katakomb', 90),
-      Surovina('Oranovı krystal katakomb', 90),
-      Surovina('Zelenı krystal katakomb', 90),
-      Surovina('Kámen mága smrti', 80),
-      Surovina('Kámen zuøivosti', 80),
+      Surovina('ModrÃ½ krystal katakomb', 90),
+      Surovina('OranÅ¾ovÃ½ krystal katakomb', 90),
+      Surovina('ZelenÃ½ krystal katakomb', 90),
+      Surovina('KÃ¡men mÃ¡ga smrti', 80),
+      Surovina('KÃ¡men zuÅ™ivosti', 80),
       Surovina('Yang', 900000000000)
     ]),
     Uroven(6, [
-      Surovina('Kámen smrti', 200),
-      Surovina('Kámen pohlcení', 10),
-      Surovina('Kámen utrpení', 1),
-      Surovina('Kámen marnosti', 20),
+      Surovina('KÃ¡men smrti', 200),
+      Surovina('KÃ¡men pohlcenÃ­', 10),
+      Surovina('KÃ¡men utrpenÃ­', 1),
+      Surovina('KÃ¡men marnosti', 20),
       Surovina('Yang', 975000000000)
     ]),
     Uroven(7, [
-      Surovina('Kámen smrti', 400),
-      Surovina('Kámen pohlcení', 20),
-      Surovina('Kámen utrpení', 2),
-      Surovina('Kámen marnosti', 25),
+      Surovina('KÃ¡men smrti', 400),
+      Surovina('KÃ¡men pohlcenÃ­', 20),
+      Surovina('KÃ¡men utrpenÃ­', 2),
+      Surovina('KÃ¡men marnosti', 25),
       Surovina('Yang', 1050000000000)
     ]),
     Uroven(8, [
-      Surovina('Kámen smrti', 600),
-      Surovina('Kámen pohlcení', 30),
-      Surovina('Kámen utrpení', 3),
-      Surovina('Kámen marnosti', 30),
+      Surovina('KÃ¡men smrti', 600),
+      Surovina('KÃ¡men pohlcenÃ­', 30),
+      Surovina('KÃ¡men utrpenÃ­', 3),
+      Surovina('KÃ¡men marnosti', 30),
       Surovina('Yang', 1125000000000)
     ]),
     Uroven(9, [
-      Surovina('Kámen smrti', 800),
-      Surovina('Kámen pohlcení', 40),
-      Surovina('Kámen utrpení', 4),
-      Surovina('Kámen marnosti', 35),
+      Surovina('KÃ¡men smrti', 800),
+      Surovina('KÃ¡men pohlcenÃ­', 40),
+      Surovina('KÃ¡men utrpenÃ­', 4),
+      Surovina('KÃ¡men marnosti', 35),
       Surovina('Yang', 1200000000000)
     ]),
-    Uroven(10, [ // Pøekov
-      Surovina('Element ohnì', 200),
+    Uroven(10, [ // PÅ™ekov
+      Surovina('Element ohnÄ›', 200),
       Surovina('Element blesku', 200),
-      Surovina('Element vìtru', 200),
+      Surovina('Element vÄ›tru', 200),
       Surovina('Element ledu', 200),
       Surovina('Element temnoty', 200),
-      Surovina('Element zemì', 200),
-      Surovina('Krystal draèího prince', 50),
-      Surovina('Køídlo draèího prince', 30),
-      Surovina('Tesák draèího krále', 30),
+      Surovina('Element zemÄ›', 200),
+      Surovina('Krystal draÄÃ­ho prince', 50),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 30),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 30),
       Surovina('Yang', 2500000000000)
     ])
   ];
@@ -334,119 +334,119 @@ function VytvorUrovneLavove: TArray<TUrovenVylepseni>;
 begin
   Result := [
     Uroven(1, [
-      Surovina('Element ohnì', 400),
+      Surovina('Element ohnÄ›', 400),
       Surovina('Element blesku', 400),
-      Surovina('Element vìtru', 400),
+      Surovina('Element vÄ›tru', 400),
       Surovina('Element ledu', 400),
       Surovina('Element temnoty', 400),
-      Surovina('Element zemì', 400),
-      Surovina('Krystal draèího prince', 100),
-      Surovina('Køídlo draèího prince', 60),
-      Surovina('Tesák draèího krále', 60),
+      Surovina('Element zemÄ›', 400),
+      Surovina('Krystal draÄÃ­ho prince', 100),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 60),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 60),
       Surovina('Yang', 2250000000000)
     ]),
     Uroven(2, [
-      Surovina('Element ohnì', 600),
+      Surovina('Element ohnÄ›', 600),
       Surovina('Element blesku', 600),
-      Surovina('Element vìtru', 600),
+      Surovina('Element vÄ›tru', 600),
       Surovina('Element ledu', 600),
       Surovina('Element temnoty', 600),
-      Surovina('Element zemì', 600),
-      Surovina('Krystal draèího prince', 150),
-      Surovina('Køídlo draèího prince', 90),
-      Surovina('Tesák draèího krále', 90),
+      Surovina('Element zemÄ›', 600),
+      Surovina('Krystal draÄÃ­ho prince', 150),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 90),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 90),
       Surovina('Yang', 2375000000000)
     ]),
     Uroven(3, [
-      Surovina('Element ohnì', 800),
+      Surovina('Element ohnÄ›', 800),
       Surovina('Element blesku', 800),
-      Surovina('Element vìtru', 800),
+      Surovina('Element vÄ›tru', 800),
       Surovina('Element ledu', 800),
       Surovina('Element temnoty', 800),
-      Surovina('Element zemì', 800),
-      Surovina('Krystal draèího prince', 200),
-      Surovina('Køídlo draèího prince', 120),
-      Surovina('Tesák draèího krále', 120),
+      Surovina('Element zemÄ›', 800),
+      Surovina('Krystal draÄÃ­ho prince', 200),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 120),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 120),
       Surovina('Yang', 2500000000000)
     ]),
     Uroven(4, [
-      Surovina('Element ohnì', 1000),
+      Surovina('Element ohnÄ›', 1000),
       Surovina('Element blesku', 1000),
-      Surovina('Element vìtru', 1000),
+      Surovina('Element vÄ›tru', 1000),
       Surovina('Element ledu', 1000),
       Surovina('Element temnoty', 1000),
-      Surovina('Element zemì', 1000),
-      Surovina('Krystal draèího prince', 250),
-      Surovina('Køídlo draèího prince', 150),
-      Surovina('Tesák draèího krále', 150),
+      Surovina('Element zemÄ›', 1000),
+      Surovina('Krystal draÄÃ­ho prince', 250),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 150),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 150),
       Surovina('Yang', 2625000000000)
     ]),
     Uroven(5, [
-      Surovina('Element ohnì', 1250),
+      Surovina('Element ohnÄ›', 1250),
       Surovina('Element blesku', 1250),
-      Surovina('Element vìtru', 1250),
+      Surovina('Element vÄ›tru', 1250),
       Surovina('Element ledu', 1250),
       Surovina('Element temnoty', 1250),
-      Surovina('Element zemì', 1250),
-      Surovina('Krystal draèího prince', 300),
-      Surovina('Køídlo draèího prince', 180),
-      Surovina('Tesák draèího krále', 180),
+      Surovina('Element zemÄ›', 1250),
+      Surovina('Krystal draÄÃ­ho prince', 300),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 180),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 180),
       Surovina('Yang', 2750000000000)
     ]),
     Uroven(6, [
-      Surovina('Element ohnì', 1500),
+      Surovina('Element ohnÄ›', 1500),
       Surovina('Element blesku', 1500),
-      Surovina('Element vìtru', 1500),
+      Surovina('Element vÄ›tru', 1500),
       Surovina('Element ledu', 1500),
       Surovina('Element temnoty', 1500),
-      Surovina('Element zemì', 1500),
-      Surovina('Krystal draèího prince', 350),
-      Surovina('Køídlo draèího prince', 210),
-      Surovina('Tesák draèího krále', 210),
+      Surovina('Element zemÄ›', 1500),
+      Surovina('Krystal draÄÃ­ho prince', 350),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 210),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 210),
       Surovina('Yang', 2875000000000)
     ]),
     Uroven(7, [
-      Surovina('Element ohnì', 1800),
+      Surovina('Element ohnÄ›', 1800),
       Surovina('Element blesku', 1800),
-      Surovina('Element vìtru', 1800),
+      Surovina('Element vÄ›tru', 1800),
       Surovina('Element ledu', 1800),
       Surovina('Element temnoty', 1800),
-      Surovina('Element zemì', 1800),
-      Surovina('Krystal draèího prince', 400),
-      Surovina('Køídlo draèího prince', 240),
-      Surovina('Tesák draèího krále', 240),
+      Surovina('Element zemÄ›', 1800),
+      Surovina('Krystal draÄÃ­ho prince', 400),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 240),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 240),
       Surovina('Yang', 3000000000000)
     ]),
     Uroven(8, [
-      Surovina('Element ohnì', 2100),
+      Surovina('Element ohnÄ›', 2100),
       Surovina('Element blesku', 2100),
-      Surovina('Element vìtru', 2100),
+      Surovina('Element vÄ›tru', 2100),
       Surovina('Element ledu', 2100),
       Surovina('Element temnoty', 2100),
-      Surovina('Element zemì', 2100),
-      Surovina('Krystal draèího prince', 450),
-      Surovina('Køídlo draèího prince', 270),
-      Surovina('Tesák draèího krále', 270),
+      Surovina('Element zemÄ›', 2100),
+      Surovina('Krystal draÄÃ­ho prince', 450),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 270),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 270),
       Surovina('Yang', 3125000000000)
     ]),
     Uroven(9, [
-      Surovina('Element ohnì', 2500),
+      Surovina('Element ohnÄ›', 2500),
       Surovina('Element blesku', 2500),
-      Surovina('Element vìtru', 2500),
+      Surovina('Element vÄ›tru', 2500),
       Surovina('Element ledu', 2500),
       Surovina('Element temnoty', 2500),
-      Surovina('Element zemì', 2500),
-      Surovina('Krystal draèího prince', 500),
-      Surovina('Køídlo draèího prince', 300),
-      Surovina('Tesák draèího krále', 300),
+      Surovina('Element zemÄ›', 2500),
+      Surovina('Krystal draÄÃ­ho prince', 500),
+      Surovina('KÅ™Ã­dlo draÄÃ­ho prince', 300),
+      Surovina('TesÃ¡k draÄÃ­ho krÃ¡le', 300),
       Surovina('Yang', 3250000000000)
     ]),
-    Uroven(10, [ // Pøekov
-      Surovina('Fosílie klepeta', 100),
-      Surovina('Rozbitá loïka', 100),
-      Surovina('Zub prastarého orka', 100),
+    Uroven(10, [ // PÅ™ekov
+      Surovina('FosÃ­lie klepeta', 100),
+      Surovina('RozbitÃ¡ loÄka', 100),
+      Surovina('Zub prastarÃ©ho orka', 100),
       Surovina('Sekera goblina', 100),
-      Surovina('Kormidlo èerné perly', 100),
+      Surovina('Kormidlo ÄernÃ© perly', 100),
       Surovina('cor draconis', 50),
       Surovina('Yang', 10000000000000)
     ])
@@ -457,126 +457,126 @@ function VytvorUrovneUplnkove: TArray<TUrovenVylepseni>;
 begin
   Result := [
     Uroven(1, [
-      Surovina('Fosílie klepeta', 105),
-      Surovina('Rozbitá loïka', 105),
-      Surovina('Zub prastarého orka', 105),
+      Surovina('FosÃ­lie klepeta', 105),
+      Surovina('RozbitÃ¡ loÄka', 105),
+      Surovina('Zub prastarÃ©ho orka', 105),
       Surovina('Sekera goblina', 105),
-      Surovina('Kormidlo èerné perly', 105),
-      Surovina('Fénixovo vejce', 25),
+      Surovina('Kormidlo ÄernÃ© perly', 105),
+      Surovina('FÃ©nixovo vejce', 25),
       Surovina('Yang', 4500000000000)
     ]),
     Uroven(2, [
-      Surovina('Fosílie klepeta', 120),
-      Surovina('Rozbitá loïka', 120),
-      Surovina('Zub prastarého orka', 120),
+      Surovina('FosÃ­lie klepeta', 120),
+      Surovina('RozbitÃ¡ loÄka', 120),
+      Surovina('Zub prastarÃ©ho orka', 120),
       Surovina('Sekera goblina', 120),
-      Surovina('Kormidlo èerné perly', 120),
-      Surovina('Klepeta krabího vùdce', 20),
+      Surovina('Kormidlo ÄernÃ© perly', 120),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 20),
       Surovina('Plotev giganta', 20),
       Surovina('Helma goblina', 20),
-      Surovina('Pánev kuchaøky', 20),
-      Surovina('Fénixovo vejce', 30),
+      Surovina('PÃ¡nev kuchaÅ™ky', 20),
+      Surovina('FÃ©nixovo vejce', 30),
       Surovina('Yang', 4750000000000)
     ]),
     Uroven(3, [
-      Surovina('Fosílie klepeta', 135),
-      Surovina('Rozbitá loïka', 135),
-      Surovina('Zub prastarého orka', 135),
+      Surovina('FosÃ­lie klepeta', 135),
+      Surovina('RozbitÃ¡ loÄka', 135),
+      Surovina('Zub prastarÃ©ho orka', 135),
       Surovina('Sekera goblina', 135),
-      Surovina('Kormidlo èerné perly', 135),
-      Surovina('Klepeta krabího vùdce', 30),
+      Surovina('Kormidlo ÄernÃ© perly', 135),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 30),
       Surovina('Plotev giganta', 30),
       Surovina('Helma goblina', 30),
-      Surovina('Pánev kuchaøky', 30),
-      Surovina('Fénixovo vejce', 35),
+      Surovina('PÃ¡nev kuchaÅ™ky', 30),
+      Surovina('FÃ©nixovo vejce', 35),
       Surovina('Yang', 5000000000000)
     ]),
     Uroven(4, [
-      Surovina('Fosílie klepeta', 150),
-      Surovina('Rozbitá loïka', 150),
-      Surovina('Zub prastarého orka', 150),
+      Surovina('FosÃ­lie klepeta', 150),
+      Surovina('RozbitÃ¡ loÄka', 150),
+      Surovina('Zub prastarÃ©ho orka', 150),
       Surovina('Sekera goblina', 150),
-      Surovina('Kormidlo èerné perly', 150),
-      Surovina('Klepeta krabího vùdce', 40),
+      Surovina('Kormidlo ÄernÃ© perly', 150),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 40),
       Surovina('Plotev giganta', 40),
       Surovina('Helma goblina', 40),
-      Surovina('Pánev kuchaøky', 40),
-      Surovina('Fénixovo vejce', 40),
+      Surovina('PÃ¡nev kuchaÅ™ky', 40),
+      Surovina('FÃ©nixovo vejce', 40),
       Surovina('Yang', 5250000000000)
     ]),
     Uroven(5, [
-      Surovina('Fosílie klepeta', 165),
-      Surovina('Rozbitá loïka', 165),
-      Surovina('Zub prastarého orka', 165),
+      Surovina('FosÃ­lie klepeta', 165),
+      Surovina('RozbitÃ¡ loÄka', 165),
+      Surovina('Zub prastarÃ©ho orka', 165),
       Surovina('Sekera goblina', 165),
-      Surovina('Kormidlo èerné perly', 165),
-      Surovina('Klepeta krabího vùdce', 50),
+      Surovina('Kormidlo ÄernÃ© perly', 165),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 50),
       Surovina('Plotev giganta', 50),
       Surovina('Helma goblina', 50),
-      Surovina('Pánev kuchaøky', 50),
-      Surovina('Fénixovo vejce', 45),
+      Surovina('PÃ¡nev kuchaÅ™ky', 50),
+      Surovina('FÃ©nixovo vejce', 45),
       Surovina('Yang', 5500000000000)
     ]),
     Uroven(6, [
-      Surovina('Klepeta krabího vùdce', 60),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 60),
       Surovina('Plotev giganta', 60),
       Surovina('Helma goblina', 60),
-      Surovina('Pánev kuchaøky', 60),
-      Surovina('Pirátskı poklad', 35),
-      Surovina('Šavle piráta', 35),
+      Surovina('PÃ¡nev kuchaÅ™ky', 60),
+      Surovina('PirÃ¡tskÃ½ poklad', 35),
+      Surovina('Å avle pirÃ¡ta', 35),
       Surovina('Lebka goblina', 35),
-      Surovina('Krabí krunıø', 35),
-      Surovina('Fénixovo vejce', 50),
+      Surovina('KrabÃ­ krunÃ½Å™', 35),
+      Surovina('FÃ©nixovo vejce', 50),
       Surovina('Yang', 5750000000000)
     ]),
     Uroven(7, [
-      Surovina('Klepeta krabího vùdce', 70),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 70),
       Surovina('Plotev giganta', 70),
       Surovina('Helma goblina', 70),
-      Surovina('Pánev kuchaøky', 70),
-      Surovina('Pirátskı poklad', 40),
-      Surovina('Šavle piráta', 40),
+      Surovina('PÃ¡nev kuchaÅ™ky', 70),
+      Surovina('PirÃ¡tskÃ½ poklad', 40),
+      Surovina('Å avle pirÃ¡ta', 40),
       Surovina('Lebka goblina', 40),
-      Surovina('Krabí krunıø', 40),
-      Surovina('Fénixovo vejce', 55),
+      Surovina('KrabÃ­ krunÃ½Å™', 40),
+      Surovina('FÃ©nixovo vejce', 55),
       Surovina('Yang', 6000000000000)
     ]),
     Uroven(8, [
-      Surovina('Klepeta krabího vùdce', 80),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 80),
       Surovina('Plotev giganta', 80),
       Surovina('Helma goblina', 80),
-      Surovina('Pánev kuchaøky', 80),
-      Surovina('Pirátskı poklad', 45),
-      Surovina('Šavle piráta', 45),
+      Surovina('PÃ¡nev kuchaÅ™ky', 80),
+      Surovina('PirÃ¡tskÃ½ poklad', 45),
+      Surovina('Å avle pirÃ¡ta', 45),
       Surovina('Lebka goblina', 45),
-      Surovina('Krabí krunıø', 45),
-      Surovina('Fénixovo vejce', 60),
+      Surovina('KrabÃ­ krunÃ½Å™', 45),
+      Surovina('FÃ©nixovo vejce', 60),
       Surovina('Yang', 6250000000000)
     ]),
     Uroven(9, [
-      Surovina('Klepeta krabího vùdce', 90),
+      Surovina('Klepeta krabÃ­ho vÅ¯dce', 90),
       Surovina('Plotev giganta', 90),
       Surovina('Helma goblina', 90),
-      Surovina('Pánev kuchaøky', 90),
-      Surovina('Pirátskı poklad', 50),
-      Surovina('Šavle piráta', 50),
+      Surovina('PÃ¡nev kuchaÅ™ky', 90),
+      Surovina('PirÃ¡tskÃ½ poklad', 50),
+      Surovina('Å avle pirÃ¡ta', 50),
       Surovina('Lebka goblina', 50),
-      Surovina('Krabí krunıø', 50),
-      Surovina('Fénixovo vejce', 65),
-      Surovina('Úlomek meteoritu', 1),
+      Surovina('KrabÃ­ krunÃ½Å™', 50),
+      Surovina('FÃ©nixovo vejce', 65),
+      Surovina('Ãšlomek meteoritu', 1),
       Surovina('Yang', 6500000000000)
     ]),
-    Uroven(10, [ // Pøekov
-      Surovina('Kámen prastarıch orkù', 100),
-      Surovina('Zub prastarého orka', 60),
+    Uroven(10, [ // PÅ™ekov
+      Surovina('KÃ¡men prastarÃ½ch orkÅ¯', 100),
+      Surovina('Zub prastarÃ©ho orka', 60),
       Surovina('Dobyvatelova sekera', 15),
-      Surovina('Kámen prastaré jungle', 35),
-      Surovina('Úlomek golema ohnì', 200),
-      Surovina('Úlomek golema ledu', 200),
-      Surovina('Úlomek golema blesku', 200),
-      Surovina('Úlomek golema vìtru', 200),
-      Surovina('Úlomek golema zemì', 200),
-      Surovina('Úlomek golema temnoty', 200),
+      Surovina('KÃ¡men prastarÃ© jungle', 35),
+      Surovina('Ãšlomek golema ohnÄ›', 200),
+      Surovina('Ãšlomek golema ledu', 200),
+      Surovina('Ãšlomek golema blesku', 200),
+      Surovina('Ãšlomek golema vÄ›tru', 200),
+      Surovina('Ãšlomek golema zemÄ›', 200),
+      Surovina('Ãšlomek golema temnoty', 200),
       Surovina('Yang', 2200000000000)
     ])
   ];
@@ -586,66 +586,66 @@ function VytvorUrovneCitrinove: TArray<TUrovenVylepseni>;
 begin
   Result := [
     Uroven(1, [
-      Surovina('Kámen prastarıch orkù', 125),
-      Surovina('Zub prastarého orka', 75),
+      Surovina('KÃ¡men prastarÃ½ch orkÅ¯', 125),
+      Surovina('Zub prastarÃ©ho orka', 75),
       Surovina('Dobyvatelova sekera', 20),
-      Surovina('Kámen prastaré jungle', 40),
-      Surovina('Úlomek golema ohnì', 250),
-      Surovina('Úlomek golema ledu', 250),
-      Surovina('Úlomek golema blesku', 250),
-      Surovina('Úlomek golema vìtru', 250),
-      Surovina('Úlomek golema zemì', 250),
-      Surovina('Úlomek golema temnoty', 250),
+      Surovina('KÃ¡men prastarÃ© jungle', 40),
+      Surovina('Ãšlomek golema ohnÄ›', 250),
+      Surovina('Ãšlomek golema ledu', 250),
+      Surovina('Ãšlomek golema blesku', 250),
+      Surovina('Ãšlomek golema vÄ›tru', 250),
+      Surovina('Ãšlomek golema zemÄ›', 250),
+      Surovina('Ãšlomek golema temnoty', 250),
       Surovina('Yang', 2400000000000)
     ]),
     Uroven(2, [
-      Surovina('Kámen prastarıch orkù', 150),
-      Surovina('Zub prastarého orka', 90),
+      Surovina('KÃ¡men prastarÃ½ch orkÅ¯', 150),
+      Surovina('Zub prastarÃ©ho orka', 90),
       Surovina('Dobyvatelova sekera', 25),
-      Surovina('Kámen prastaré jungle', 45),
-      Surovina('Úlomek golema ohnì', 300),
-      Surovina('Úlomek golema ledu', 300),
-      Surovina('Úlomek golema blesku', 300),
-      Surovina('Úlomek golema vìtru', 300),
-      Surovina('Úlomek golema zemì', 300),
-      Surovina('Úlomek golema temnoty', 300),
+      Surovina('KÃ¡men prastarÃ© jungle', 45),
+      Surovina('Ãšlomek golema ohnÄ›', 300),
+      Surovina('Ãšlomek golema ledu', 300),
+      Surovina('Ãšlomek golema blesku', 300),
+      Surovina('Ãšlomek golema vÄ›tru', 300),
+      Surovina('Ãšlomek golema zemÄ›', 300),
+      Surovina('Ãšlomek golema temnoty', 300),
       Surovina('Yang', 2600000000000)
     ]),
     Uroven(3, [
-      Surovina('Kámen prastarıch orkù', 175),
-      Surovina('Zub prastarého orka', 105),
+      Surovina('KÃ¡men prastarÃ½ch orkÅ¯', 175),
+      Surovina('Zub prastarÃ©ho orka', 105),
       Surovina('Dobyvatelova sekera', 30),
-      Surovina('Kámen prastaré jungle', 50),
-      Surovina('Úlomek golema ohnì', 350),
-      Surovina('Úlomek golema ledu', 350),
-      Surovina('Úlomek golema blesku', 350),
-      Surovina('Úlomek golema vìtru', 350),
-      Surovina('Úlomek golema zemì', 350),
-      Surovina('Úlomek golema temnoty', 350),
+      Surovina('KÃ¡men prastarÃ© jungle', 50),
+      Surovina('Ãšlomek golema ohnÄ›', 350),
+      Surovina('Ãšlomek golema ledu', 350),
+      Surovina('Ãšlomek golema blesku', 350),
+      Surovina('Ãšlomek golema vÄ›tru', 350),
+      Surovina('Ãšlomek golema zemÄ›', 350),
+      Surovina('Ãšlomek golema temnoty', 350),
       Surovina('Yang', 2800000000000)
     ]),
     Uroven(4, [
-      Surovina('Kámen prastarıch orkù', 200),
-      Surovina('Zub prastarého orka', 120),
+      Surovina('KÃ¡men prastarÃ½ch orkÅ¯', 200),
+      Surovina('Zub prastarÃ©ho orka', 120),
       Surovina('Dobyvatelova sekera', 35),
-      Surovina('Kámen prastaré jungle', 55),
-      Surovina('Úlomek golema ohnì', 400),
-      Surovina('Úlomek golema ledu', 400),
-      Surovina('Úlomek golema blesku', 400),
-      Surovina('Úlomek golema vìtru', 400),
-      Surovina('Úlomek golema zemì', 400),
-      Surovina('Úlomek golema temnoty', 400),
+      Surovina('KÃ¡men prastarÃ© jungle', 55),
+      Surovina('Ãšlomek golema ohnÄ›', 400),
+      Surovina('Ãšlomek golema ledu', 400),
+      Surovina('Ãšlomek golema blesku', 400),
+      Surovina('Ãšlomek golema vÄ›tru', 400),
+      Surovina('Ãšlomek golema zemÄ›', 400),
+      Surovina('Ãšlomek golema temnoty', 400),
       Surovina('Yang', 3000000000000)
     ]),
-    Uroven(10, [ // Pøekov
-      Surovina('Kámen vìtrné energie', 250),
-      Surovina('Kámen ledové energie', 250),
-      Surovina('Kámen ohnivé energie', 250),
-      Surovina('Kámen temné energie', 250),
-      Surovina('Runa vìtrné sféry', 1),
-      Surovina('Runa ledové sféry', 1),
-      Surovina('Runa ohnivé sféry', 1),
-      Surovina('Runa temné sféry', 1),
+    Uroven(10, [ // PÅ™ekov
+      Surovina('KÃ¡men vÄ›trnÃ© energie', 250),
+      Surovina('KÃ¡men ledovÃ© energie', 250),
+      Surovina('KÃ¡men ohnivÃ© energie', 250),
+      Surovina('KÃ¡men temnÃ© energie', 250),
+      Surovina('Runa vÄ›trnÃ© sfÃ©ry', 1),
+      Surovina('Runa ledovÃ© sfÃ©ry', 1),
+      Surovina('Runa ohnivÃ© sfÃ©ry', 1),
+      Surovina('Runa temnÃ© sfÃ©ry', 1),
       Surovina('Yang', 10000000000000)
     ])
   ];
@@ -677,16 +677,16 @@ procedure TfrmVylepsovani.NaplnRecepty;
 
 begin
   FSady := nil;
-  PridejSadu('Smaragdovı', 0, 10, VytvorUrovneSmaragdovy);
-  PridejSadu('Safírovı', 0, 10, VytvorUrovneSafirovy);
-  PridejSadu('Obsidiánové', 0, 10, VytvorUrovneObsidian);
-  PridejSadu('Rytíøské', 0, 10, VytvorUrovneRytirska);
-  PridejSadu('Pozlacené', 0, 10, VytvorUrovnePozlacena);
-  PridejSadu('Lávové', 0, 10, VytvorUrovneLavove);
-  PridejSadu('Úplòkové', 0, 10, VytvorUrovneUplnkove);
-  PridejSadu('Citrínové', 0, 5, VytvorUrovneCitrinove);
-  PridejSadu('Rozpolcené', 0, 10, VytvorUrovneRozpolcene);
-  PridejSadu('Temné energie', 0, 10, VytvorUrovneTemneEnergie);
+  PridejSadu('SmaragdovÃ½', 0, 10, VytvorUrovneSmaragdovy);
+  PridejSadu('SafÃ­rovÃ½', 0, 10, VytvorUrovneSafirovy);
+  PridejSadu('ObsidiÃ¡novÃ©', 0, 10, VytvorUrovneObsidian);
+  PridejSadu('RytÃ­Å™skÃ©', 0, 10, VytvorUrovneRytirska);
+  PridejSadu('PozlacenÃ©', 0, 10, VytvorUrovnePozlacena);
+  PridejSadu('LÃ¡vovÃ©', 0, 10, VytvorUrovneLavove);
+  PridejSadu('ÃšplÅˆkovÃ©', 0, 10, VytvorUrovneUplnkove);
+  PridejSadu('CitrÃ­novÃ©', 0, 5, VytvorUrovneCitrinove);
+  PridejSadu('RozpolcenÃ©', 0, 10, VytvorUrovneRozpolcene);
+  PridejSadu('TemnÃ© energie', 0, 10, VytvorUrovneTemneEnergie);
 end;
 
 procedure TfrmVylepsovani.NaplnTypyPredmetu;
@@ -695,10 +695,10 @@ begin
   try
     cmbTypPredmetu.Items.Clear;
     cmbTypPredmetu.Items.Add('Helma');
-    cmbTypPredmetu.Items.Add('Štít');
-    cmbTypPredmetu.Items.Add('Náušnice');
-    cmbTypPredmetu.Items.Add('Náramek');
-    cmbTypPredmetu.Items.Add('Náhrdelník');
+    cmbTypPredmetu.Items.Add('Å tÃ­t');
+    cmbTypPredmetu.Items.Add('NÃ¡uÅ¡nice');
+    cmbTypPredmetu.Items.Add('NÃ¡ramek');
+    cmbTypPredmetu.Items.Add('NÃ¡hrdelnÃ­k');
     cmbTypPredmetu.Items.Add('Boty');
   finally
     cmbTypPredmetu.Items.EndUpdate;
@@ -725,7 +725,7 @@ begin
   Col.Width := 320;
 
   Col := lvVysledek.Columns.Add;
-  Col.Caption := 'Celkem potøebuješ';
+  Col.Caption := 'Celkem potÅ™ebujeÅ¡';
   Col.Width := 180;
   Col.Alignment := taRightJustify;
 
@@ -746,7 +746,7 @@ end;
 function TfrmVylepsovani.PopisStupne(AStupen: Integer): string;
 begin
   if AStupen = 10 then
-    Result := 'Pøekov'
+    Result := 'PÅ™ekov'
   else
     Result := Format('+%d', [AStupen]);
 end;
@@ -806,149 +806,149 @@ end;
 
 function TfrmVylepsovani.IndexIkonkyProSurovinu(const ANazev: string): Integer;
 begin
-  if SameText(ANazev, 'Modrı krystal katakomb') then
+  if SameText(ANazev, 'ModrÃ½ krystal katakomb') then
     Result := 0
-  else if SameText(ANazev, 'Oranovı krystal katakomb') then
+  else if SameText(ANazev, 'OranÅ¾ovÃ½ krystal katakomb') then
     Result := 1
-  else if SameText(ANazev, 'Zelenı krystal katakomb') then
+  else if SameText(ANazev, 'ZelenÃ½ krystal katakomb') then
     Result := 2
-  else if SameText(ANazev, 'Kámen mága smrti') then
+  else if SameText(ANazev, 'KÃ¡men mÃ¡ga smrti') then
     Result := 3
-  else if SameText(ANazev, 'Kámen zuøivosti') then
+  else if SameText(ANazev, 'KÃ¡men zuÅ™ivosti') then
     Result := 4
-  else if SameText(ANazev, 'Kámen smrti') then
+  else if SameText(ANazev, 'KÃ¡men smrti') then
     Result := 5
-  else if SameText(ANazev, 'Kámen pohlcení') then
+  else if SameText(ANazev, 'KÃ¡men pohlcenÃ­') then
     Result := 6
-  else if SameText(ANazev, 'Kámen utrpení') then
+  else if SameText(ANazev, 'KÃ¡men utrpenÃ­') then
     Result := 7
-  else if SameText(ANazev, 'Kámen marnosti') then
+  else if SameText(ANazev, 'KÃ¡men marnosti') then
     Result := 8
   else if SameText(ANazev, 'Yang') then
     Result := 9
-  else if SameText(ANazev, 'Èerná perla') then
+  else if SameText(ANazev, 'ÄŒernÃ¡ perla') then
     Result := 10
-  else if SameText(ANazev, 'Fialová perla') then
+  else if SameText(ANazev, 'FialovÃ¡ perla') then
     Result := 11
-  else if SameText(ANazev, 'Zelená perla') then
+  else if SameText(ANazev, 'ZelenÃ¡ perla') then
     Result := 12
-  else if SameText(ANazev, 'Gnollí tesák') then
+  else if SameText(ANazev, 'GnollÃ­ tesÃ¡k') then
     Result := 13
-  else if SameText(ANazev, 'Lebka vùdce gnollù') then
+  else if SameText(ANazev, 'Lebka vÅ¯dce gnollÅ¯') then
     Result := 14
   else if SameText(ANazev, 'Lopata') then
     Result := 15
-  else if SameText(ANazev, 'Jehla škorpiona') then
+  else if SameText(ANazev, 'Jehla Å¡korpiona') then
     Result := 16
-  else if SameText(ANazev, 'Klepeta škorpiona') then
+  else if SameText(ANazev, 'Klepeta Å¡korpiona') then
     Result := 17
-  else if SameText(ANazev, 'Ocas škorpiona') then
+  else if SameText(ANazev, 'Ocas Å¡korpiona') then
     Result := 18
-  else if SameText(ANazev, 'Škorpioní noha') then
+  else if SameText(ANazev, 'Å korpionÃ­ noha') then
     Result := 19
-  else if SameText(ANazev, 'Krev zlatého draka') then
+  else if SameText(ANazev, 'Krev zlatÃ©ho draka') then
     Result := 20
-  else if SameText(ANazev, 'Zlatá mince') then
+  else if SameText(ANazev, 'ZlatÃ¡ mince') then
     Result := 21
-  else if SameText(ANazev, 'Zlatá truhla') then
+  else if SameText(ANazev, 'ZlatÃ¡ truhla') then
     Result := 22
-  else if SameText(ANazev, 'Zlatá cihla') then
+  else if SameText(ANazev, 'ZlatÃ¡ cihla') then
     Result := 23
-  else if SameText(ANazev, 'Zlatı drahokam') then
+  else if SameText(ANazev, 'ZlatÃ½ drahokam') then
     Result := 24
-  else if SameText(ANazev, 'Zlatı krumpáè') then
+  else if SameText(ANazev, 'ZlatÃ½ krumpÃ¡Ä') then
     Result := 25
-  else if SameText(ANazev, 'Zlatı køišál') then
+  else if SameText(ANazev, 'ZlatÃ½ kÅ™iÅ¡Å¥Ã¡l') then
     Result := 26
-  else if SameText(ANazev, 'Zlatı meè') then
+  else if SameText(ANazev, 'ZlatÃ½ meÄ') then
     Result := 27
-  else if SameText(ANazev, 'Zlatı pouštní klíè') then
+  else if SameText(ANazev, 'ZlatÃ½ pouÅ¡tnÃ­ klÃ­Ä') then
     Result := 28
-  else if SameText(ANazev, 'Element ohnì') then
+  else if SameText(ANazev, 'Element ohnÄ›') then
     Result := 29
   else if SameText(ANazev, 'Element blesku') then
     Result := 30
-  else if SameText(ANazev, 'Element vìtru') then
+  else if SameText(ANazev, 'Element vÄ›tru') then
     Result := 31
   else if SameText(ANazev, 'Element ledu') then
     Result := 32
   else if SameText(ANazev, 'Element temnoty') then
     Result := 33
-  else if SameText(ANazev, 'Element zemì') then
+  else if SameText(ANazev, 'Element zemÄ›') then
     Result := 34
-  else if SameText(ANazev, 'Krystal draèího prince') then
+  else if SameText(ANazev, 'Krystal draÄÃ­ho prince') then
     Result := 35
-  else if SameText(ANazev, 'Køídlo draèího prince') then
+  else if SameText(ANazev, 'KÅ™Ã­dlo draÄÃ­ho prince') then
     Result := 36
-  else if SameText(ANazev, 'Tesák draèího krále') then
+  else if SameText(ANazev, 'TesÃ¡k draÄÃ­ho krÃ¡le') then
     Result := 37
-  else if SameText(ANazev, 'Mìšec rubínù') then
+  else if SameText(ANazev, 'MÄ›Å¡ec rubÃ­nÅ¯') then
     Result := 38
-else if SameText(ANazev, 'Fosílie klepeta') then
+else if SameText(ANazev, 'FosÃ­lie klepeta') then
     Result := 39
-  else if SameText(ANazev, 'Rozbitá loïka') then
+  else if SameText(ANazev, 'RozbitÃ¡ loÄka') then
     Result := 40
-  else if SameText(ANazev, 'Zub prastarého orka') then
+  else if SameText(ANazev, 'Zub prastarÃ©ho orka') then
     Result := 41
   else if SameText(ANazev, 'Sekera goblina') then
     Result := 42
-  else if SameText(ANazev, 'Kormidlo èerné perly') then
+  else if SameText(ANazev, 'Kormidlo ÄernÃ© perly') then
     Result := 43
   else if SameText(ANazev, 'cor draconis') then
     Result := 44
-  else if SameText(ANazev, 'Fénixovo vejce') then
+  else if SameText(ANazev, 'FÃ©nixovo vejce') then
     Result := 45
-  else if SameText(ANazev, 'Klepeta krabího vùdce') then
+  else if SameText(ANazev, 'Klepeta krabÃ­ho vÅ¯dce') then
     Result := 46
   else if SameText(ANazev, 'Plotev giganta') then
     Result := 47
   else if SameText(ANazev, 'Helma goblina') then
     Result := 48
-  else if SameText(ANazev, 'Pánev kuchaøky') then
+  else if SameText(ANazev, 'PÃ¡nev kuchaÅ™ky') then
     Result := 49
-  else if SameText(ANazev, 'Pirátskı poklad') then
+  else if SameText(ANazev, 'PirÃ¡tskÃ½ poklad') then
     Result := 50
-  else if SameText(ANazev, 'Šavle piráta') then
+  else if SameText(ANazev, 'Å avle pirÃ¡ta') then
     Result := 51
   else if SameText(ANazev, 'Lebka goblina') then
     Result := 52
-  else if SameText(ANazev, 'Krabí krunıø') then
+  else if SameText(ANazev, 'KrabÃ­ krunÃ½Å™') then
     Result := 53
-  else if SameText(ANazev, 'Úlomek meteoritu') then
+  else if SameText(ANazev, 'Ãšlomek meteoritu') then
     Result := 54
-  else if SameText(ANazev, 'Kámen prastarıch orkù') then
+  else if SameText(ANazev, 'KÃ¡men prastarÃ½ch orkÅ¯') then
     Result := 55
   else if SameText(ANazev, 'Dobyvatelova sekera') then
     Result := 56
-  else if SameText(ANazev, 'Kámen prastaré jungle') then
+  else if SameText(ANazev, 'KÃ¡men prastarÃ© jungle') then
     Result := 57
-  else if SameText(ANazev, 'Úlomek golema ohnì') then
+  else if SameText(ANazev, 'Ãšlomek golema ohnÄ›') then
     Result := 58
-  else if SameText(ANazev, 'Úlomek golema ledu') then
+  else if SameText(ANazev, 'Ãšlomek golema ledu') then
     Result := 59
-  else if SameText(ANazev, 'Úlomek golema blesku') then
+  else if SameText(ANazev, 'Ãšlomek golema blesku') then
     Result := 60
-  else if SameText(ANazev, 'Úlomek golema vìtru') then
+  else if SameText(ANazev, 'Ãšlomek golema vÄ›tru') then
     Result := 61
-  else if SameText(ANazev, 'Úlomek golema zemì') then
+  else if SameText(ANazev, 'Ãšlomek golema zemÄ›') then
     Result := 62
-  else if SameText(ANazev, 'Úlomek golema temnoty') then
+  else if SameText(ANazev, 'Ãšlomek golema temnoty') then
     Result := 63
-  else if SameText(ANazev, 'Kámen vìtrné energie') then
+  else if SameText(ANazev, 'KÃ¡men vÄ›trnÃ© energie') then
     Result := 64
-  else if SameText(ANazev, 'Kámen ledové energie') then
+  else if SameText(ANazev, 'KÃ¡men ledovÃ© energie') then
     Result := 65
-  else if SameText(ANazev, 'Kámen ohnivé energie') then
+  else if SameText(ANazev, 'KÃ¡men ohnivÃ© energie') then
     Result := 66
-  else if SameText(ANazev, 'Kámen temné energie') then
+  else if SameText(ANazev, 'KÃ¡men temnÃ© energie') then
     Result := 67
-  else if SameText(ANazev, 'Runa vìtrné sféry') then
+  else if SameText(ANazev, 'Runa vÄ›trnÃ© sfÃ©ry') then
     Result := 68
-  else if SameText(ANazev, 'Runa ledové sféry') then
+  else if SameText(ANazev, 'Runa ledovÃ© sfÃ©ry') then
     Result := 69
-  else if SameText(ANazev, 'Runa ohnivé sféry') then
+  else if SameText(ANazev, 'Runa ohnivÃ© sfÃ©ry') then
     Result := 70
-  else if SameText(ANazev, 'Runa temné sféry') then
+  else if SameText(ANazev, 'Runa temnÃ© sfÃ©ry') then
     Result := 71
   else
     Result := -1;
@@ -1036,7 +1036,7 @@ begin
     begin
       Item := lvVysledek.Items.Add;
       Item.ImageIndex := -1;
-      Item.Caption := 'Stupeò "Do" musí bıt vyšší ne "Od"';
+      Item.Caption := 'StupeÅˆ "Do" musÃ­ bÃ½t vyÅ¡Å¡Ã­ neÅ¾ "Od"';
       Exit;
     end;
 
@@ -1069,7 +1069,7 @@ begin
       begin
         Item := lvVysledek.Items.Add;
         Item.ImageIndex := -1;
-        Item.Caption := 'Pro zvolenı rozsah nejsou definované suroviny';
+        Item.Caption := 'Pro zvolenÃ½ rozsah nejsou definovanÃ© suroviny';
         Exit;
       end;
 

@@ -1,4 +1,4 @@
-unit tHerbareni;
+ï»¿unit tHerbareni;
 
 interface
 
@@ -87,11 +87,11 @@ begin
   btnFialova.Caption := 'Fialova';
   btnTemna.Caption := 'Temna';
 
-  chkZelena.Caption := 'Speciální èas';
-  chkModra.Caption := 'Speciální èas';
-  chkCervena.Caption := 'Speciální èas';
-  chkFialova.Caption := 'Speciální èas';
-  chkTemna.Caption := 'Speciální èas';
+  chkZelena.Caption := 'SpeciÃ¡lnÃ­ Äas';
+  chkModra.Caption := 'SpeciÃ¡lnÃ­ Äas';
+  chkCervena.Caption := 'SpeciÃ¡lnÃ­ Äas';
+  chkFialova.Caption := 'SpeciÃ¡lnÃ­ Äas';
+  chkTemna.Caption := 'SpeciÃ¡lnÃ­ Äas';
 
   SekundZelena := 0;
   SekundModra := 0;
@@ -99,18 +99,18 @@ begin
   SekundFialova := 0;
   SekundTemna := 0;
 
-  lblZelena.Caption := 'Neaktivní';
-  lblModra.Caption := 'Neaktivní';
-  lblCervena.Caption := 'Neaktivní';
-  lblFialova.Caption := 'Neaktivní';
-  lblTemna.Caption := 'Neaktivní';
+  lblZelena.Caption := 'NeaktivnÃ­';
+  lblModra.Caption := 'NeaktivnÃ­';
+  lblCervena.Caption := 'NeaktivnÃ­';
+  lblFialova.Caption := 'NeaktivnÃ­';
+  lblTemna.Caption := 'NeaktivnÃ­';
 
   Timer1.Interval := 1000;
   Timer1.Enabled := True;
 end;
 
 
-// --- TLAÈÍTKA S PØEVODEM HODIN NA SEKUNDY ---
+// --- TLAÄŒÃTKA S PÅ˜EVODEM HODIN NA SEKUNDY ---
 
 procedure TSecondaryForm.btnZelenaClick(Sender: TObject);
 begin
@@ -157,7 +157,7 @@ begin
   lblTemna.Caption := FormatujCas(SekundTemna);
 end;
 
-// --- HLAVNÍ ÈASOVAÈ ---
+// --- HLAVNÃ ÄŒASOVAÄŒ ---
 
 procedure TSecondaryForm.Timer1Timer(Sender: TObject);
 begin
@@ -167,8 +167,8 @@ begin
     lblZelena.Caption := FormatujCas(SekundZelena);
     if SekundZelena = 0 then
     begin
-      lblZelena.Caption := 'Vypìstováno!';
-      UpozorniBylinu('Èas sklidit zelenou bylinu!');
+      lblZelena.Caption := 'VypÄ›stovÃ¡no!';
+      UpozorniBylinu('ÄŒas sklidit zelenou bylinu!');
     end;
   end;
 
@@ -178,8 +178,8 @@ begin
     lblModra.Caption := FormatujCas(SekundModra);
     if SekundModra = 0 then
     begin
-      lblModra.Caption := 'Vypìstováno!';
-      UpozorniBylinu('Èas sklidit modrou bylinu!');
+      lblModra.Caption := 'VypÄ›stovÃ¡no!';
+      UpozorniBylinu('ÄŒas sklidit modrou bylinu!');
     end;
   end;
 
@@ -189,8 +189,8 @@ begin
     lblCervena.Caption := FormatujCas(SekundCervena);
     if SekundCervena = 0 then
     begin
-      lblCervena.Caption := 'Vypìstováno!';
-      UpozorniBylinu('Èas sklidit èervenou bylinu!');
+      lblCervena.Caption := 'VypÄ›stovÃ¡no!';
+      UpozorniBylinu('ÄŒas sklidit Äervenou bylinu!');
     end;
   end;
 
@@ -200,8 +200,8 @@ begin
     lblFialova.Caption := FormatujCas(SekundFialova);
     if SekundFialova = 0 then
     begin
-      lblFialova.Caption := 'Vypìstováno!';
-      UpozorniBylinu('Èas sklidit fialovou bylinu!');
+      lblFialova.Caption := 'VypÄ›stovÃ¡no!';
+      UpozorniBylinu('ÄŒas sklidit fialovou bylinu!');
     end;
   end;
 
@@ -211,23 +211,23 @@ begin
     lblTemna.Caption := FormatujCas(SekundTemna);
     if SekundTemna = 0 then
     begin
-      lblTemna.Caption := 'Vypìstováno!';
-      UpozorniBylinu('Èas sklidit temnou bylinu!');
+      lblTemna.Caption := 'VypÄ›stovÃ¡no!';
+      UpozorniBylinu('ÄŒas sklidit temnou bylinu!');
     end;
   end;
 end;
 
 procedure TSecondaryForm.UpozorniBylinu(const Zprava: string);
 begin
-  // Pøehraje systémovı zvuk upozornìní okamitì
+  // PÅ™ehraje systÃ©movÃ½ zvuk upozornÄ›nÃ­ okamÅ¾itÄ›
   MessageBeep(MB_ICONINFORMATION);
 
-  // Zobrazí dialogové okno navrchu (MB_TOPMOST) v samostatném vláknì,
-  // aby nezastavilo odpoèet ostatních bylin na pozadí
+  // ZobrazÃ­ dialogovÃ© okno navrchu (MB_TOPMOST) v samostatnÃ©m vlÃ¡knÄ›,
+  // aby nezastavilo odpoÄet ostatnÃ­ch bylin na pozadÃ­
   TThread.CreateAnonymousThread(
     procedure
     begin
-      MessageBox(0, PChar(Zprava), 'Herbaøení - Hotovo',
+      MessageBox(0, PChar(Zprava), 'HerbaÅ™enÃ­ - Hotovo',
         MB_OK or MB_ICONINFORMATION or MB_TOPMOST or MB_SETFOREGROUND);
     end
   ).Start;

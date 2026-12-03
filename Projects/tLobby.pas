@@ -1,13 +1,12 @@
-unit tLobby;
+Ôªøunit tLobby;
 
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, Winapi.ShellAPI, System.SysUtils, System.Variants, System.Classes,
-  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, System.UITypes,
-  tDochazka, tHerbareni, tEventy, Vcl.ExtCtrls, System.JSON, System.Net.HttpClient,
-  System.IOUtils, System.Net.URLClient, System.Hash, tVylepsovani, tBonusy,
-  System.Net.HttpClientComponent, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus;
+  Winapi.Windows, Winapi.Messages, Winapi.ShellAPI,
+  System.SysUtils, System.Variants, System.Classes, System.UITypes, System.JSON, System.Net.HttpClient, System.Net.HttpClientComponent, System.IOUtils, System.Net.URLClient, System.Hash,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus,
+  tDochazka, tHerbareni, tEventy, tVylepsovani, tBonusy, tBug;
 
 type
   TLobbyForm = class(TForm)
@@ -76,7 +75,7 @@ begin
     if FS.Read(Header[0], SizeOf(Header)) <> SizeOf(Header) then
       Exit;
 
-    // Platn˝ spustiteln˝ soubor MS-DOS / PE zaËÌn· znaky 'MZ' ($4D, $5A)
+    // Platn√Ω spustiteln√Ω soubor MS-DOS / PE zaƒç√≠n√° znaky 'MZ' ($4D, $5A)
     Result := (Header[0] = $4D) and (Header[1] = $5A);
   finally
     FS.Free;
@@ -126,7 +125,7 @@ begin
     ShowCmd := SW_HIDE;
 
   if ShellExecute(0, 'open', PChar(BatFile), nil, PChar(TPath.GetTempPath), ShowCmd) <= 32 then
-    raise Exception.Create('Nepoda¯ilo se spustit skript pro dokonËenÌ aktualizace.');
+    raise Exception.Create('Nepoda≈ôilo se spustit skript pro dokonƒçen√≠ aktualizace.');
 
   Halt(0);
 end;
@@ -174,36 +173,36 @@ begin
 
         Resp := Http.Get(UrlWithCacheBust);
         if (Resp = nil) or (Resp.StatusCode <> 200) then
-          raise Exception.CreateFmt('Nepoda¯ilo se st·hnout update.json (HTTP %d).', [Resp.StatusCode]);
+          raise Exception.CreateFmt('Nepoda≈ôilo se st√°hnout update.json (HTTP %d).', [Resp.StatusCode]);
 
         JsonVal := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8));
         try
           if not (JsonVal is TJSONObject) then
-            raise Exception.Create('Neplatn˝ form·t update.json.');
+            raise Exception.Create('Neplatn√Ω form√°t update.json.');
 
           Obj := TJSONObject(JsonVal);
           RemoteVer := Trim(Obj.GetValue<string>('version', ''));
           DownloadUrl := Trim(Obj.GetValue<string>('url', ''));
 
           if RemoteVer = '' then
-            raise Exception.Create('V update.json chybÌ "version".');
+            raise Exception.Create('V update.json chyb√≠ "version".');
 
           if RemoteVer = CURRENT_APP_VERSION then
           begin
             if Assigned(lblUpdateStatus) then
-              lblUpdateStatus.Caption := 'Aplikace je aktu·lnÌ (' + CURRENT_APP_VERSION + ').';
-            ShowMessage('Aplikace je aktu·lnÌ.');
+              lblUpdateStatus.Caption := 'Aplikace je aktu√°ln√≠ (' + CURRENT_APP_VERSION + ').';
+            ShowMessage('Aplikace je aktu√°ln√≠.');
             Exit;
           end;
 
           if DownloadUrl = '' then
-            raise Exception.Create('V update.json chybÌ "url".');
+            raise Exception.Create('V update.json chyb√≠ "url".');
 
           if Assigned(lblUpdateStatus) then
             lblUpdateStatus.Caption := 'Stahuji verzi ' + RemoteVer + '...';
           Application.ProcessMessages;
 
-          // Zde se urËuje doËasn˝ n·zev staûenÈho souboru v %TEMP%
+          // Zde se urƒçuje doƒçasn√Ω n√°zev sta≈æen√©ho souboru v %TEMP%
           TempFile := TPath.Combine(TPath.GetTempPath, 'LobbyUpdate_' + RemoteVer + '.exe');
           if FileExists(TempFile) then
             DeleteFile(PChar(TempFile));
@@ -220,16 +219,16 @@ begin
             if FileExists(TempFile) then
               DeleteFile(PChar(TempFile));
             if Resp <> nil then
-              raise Exception.CreateFmt('Stahov·nÌ aktualizace selhalo (HTTP %d).', [Resp.StatusCode])
+              raise Exception.CreateFmt('Stahov√°n√≠ aktualizace selhalo (HTTP %d).', [Resp.StatusCode])
             else
-              raise Exception.Create('Stahov·nÌ aktualizace selhalo.');
+              raise Exception.Create('Stahov√°n√≠ aktualizace selhalo.');
           end;
 
           if not IsValidPEExecutable(TempFile, 4096) then
           begin
             DeleteFile(PChar(TempFile));
             raise Exception.Create(
-              'Staûen˝ soubor nenÌ platn˝ .exe (zkontroluj URL v update.json nebo antivir).'
+              'Sta≈æen√Ω soubor nen√≠ platn√Ω .exe (zkontroluj URL v update.json nebo antivir).'
             );
           end;
 
@@ -241,7 +240,7 @@ begin
         Http.Free;
       end;
 
-      // Vöechny zdroje jsou uvolnÏny, nynÌ p¯epÌöeme p˘vodnÌ Lobby.exe a restartujeme
+      // V≈°echny zdroje jsou uvolnƒõny, nyn√≠ p≈ôep√≠≈°eme p≈Øvodn√≠ Lobby.exe a restartujeme
       if ReadyToRestart then
       begin
         if Assigned(lblUpdateStatus) then
@@ -250,7 +249,7 @@ begin
           pbUpdate.Position := 100;
         Application.ProcessMessages;
 
-        ReplaceAndRestartLobby(TempFile, True); // True = zobrazÌ okno s pr˘bÏhem aktualizace
+        ReplaceAndRestartLobby(TempFile, True); // True = zobraz√≠ okno s pr≈Øbƒõhem aktualizace
       end;
     except
       on E: Exception do
@@ -274,7 +273,7 @@ procedure TLobbyForm.HideToTray;
     begin
       if Screen.Forms[I].Visible then
     begin
-      Screen.Forms[I].Tag := 1;  // Zapamatuje si otev¯enÈ okno
+      Screen.Forms[I].Tag := 1;  // Zapamatuje si otev≈ôen√© okno
       Screen.Forms[I].Hide;
     end
     else
@@ -353,7 +352,7 @@ end;
 procedure TLobbyForm.btnMazelClick(Sender: TObject);
 begin
   SekundMazel := 2 * 3600; // 2 hodiny = 7200 sekund
-  btnMazel.Caption := FormatujCasHHMMSS(SekundMazel); // ZobrazÌ 02:00:00
+  btnMazel.Caption := FormatujCasHHMMSS(SekundMazel); // Zobraz√≠ 02:00:00
   Timer1.Enabled := True;
 end;
 
@@ -367,14 +366,14 @@ begin
     if SekundMazel = 0 then
     begin
       Timer1.Enabled := False;
-      btnMazel.Caption := 'KrmenÌ mazlÌËka';
+      btnMazel.Caption := 'Krmen√≠ mazl√≠ƒçka';
 
-      // ZvukovÈ upozornÏnÌ + okno vûdy navrchu i p¯i minimalizaci do traye
+      // Zvukov√© upozornƒõn√≠ + okno v≈ædy navrchu i p≈ôi minimalizaci do traye
       MessageBeep(MB_ICONINFORMATION);
       TThread.CreateAnonymousThread(
         procedure
         begin
-          MessageBox(0, 'Nakrm svÈho mazlÌËka!', 'KrmenÌ mazlÌËka',
+          MessageBox(0, 'Nakrm sv√©ho mazl√≠ƒçka!', 'Krmen√≠ mazl√≠ƒçka',
             MB_OK or MB_ICONINFORMATION or MB_TOPMOST or MB_SETFOREGROUND);
         end
       ).Start;
@@ -395,7 +394,7 @@ begin
     CleanUrl := 'https://' + CleanUrl;
 
   if ShellExecute(Handle, 'open', PChar(CleanUrl), nil, nil, SW_SHOWNORMAL) <= 32 then
-    ShowMessage('Nepoda¯ilo se otev¯Ìt adresu: ' + CleanUrl);
+    ShowMessage('Nepoda≈ôilo se otev≈ô√≠t adresu: ' + CleanUrl);
 end;
 
 procedure TLobbyForm.btnHelperClick(Sender: TObject);

@@ -166,6 +166,10 @@
             <Form>Bonusy</Form>
             <FormType>dfm</FormType>
         </DCCReference>
+        <DCCReference Include="tBug.pas">
+            <Form>FormBug</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
         <None Include="..\Release\update.json"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

@@ -32,11 +32,6 @@ type
     Label1: TLabel;
     StatusBar1: TStatusBar;
 
-    TrayIcon1: TTrayIcon;
-    PopupMenu1: TPopupMenu;
-    miRestore1: TMenuItem;
-    miExit1: TMenuItem;
-
     procedure FormCreate(Sender: TObject);
     procedure btnZelenaClick(Sender: TObject);
     procedure btnModraClick(Sender: TObject);
@@ -44,10 +39,6 @@ type
     procedure btnFialovaClick(Sender: TObject);
     procedure btnTemnaClick(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
-    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
-    procedure TrayIcon1DblClick(Sender: TObject);
-    procedure miRestoreClick(Sender: TObject);
-    procedure miExitClick(Sender: TObject);
 
     private
     SekundZelena: Integer;
@@ -55,7 +46,7 @@ type
     SekundCervena: Integer;
     SekundFialova: Integer;
     SekundTemna: Integer;
-
+    procedure UpozorniBylinu(const Zprava: string);
     function FormatujCas(Sekund: Integer): string;
   public
     { Public declarations }
@@ -119,51 +110,6 @@ begin
 end;
 
 
-procedure TSecondaryForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
-var
-  Res: Integer;
-begin
-Res := MessageDlg('Chcete program zavøít? Pro bìh na pozadí zvolte No',
-                    mtConfirmation, [mbYes, mbNo, mbCancel], 0);
-
-  if Res = mrYes then
-  begin
-    CanClose := True; // Program se zcela zavøe
-  end
-  else if Res = mrNo then
-  begin
-    CanClose := False; // Program se nezavøe, bìží na pozadí
-    Hide;              // Skryje hlavní okno
-  end
-  else
-  begin
-    CanClose := False; // Storno, akce se zruší
-end;
-
-end;
-
-
-procedure TSecondaryForm.TrayIcon1DblClick(Sender: TObject);
-begin
-  Show;                   // Zobrazí formuláø
-  WindowState := wsNormal;// Vrátí normální velikost okna
-  Application.BringToFront;
-end;
-
-
-procedure TSecondaryForm.miExitClick(Sender: TObject);
-begin
-Application.Terminate; //zavøe program
-end;
-
-procedure TSecondaryForm.miRestoreClick(Sender: TObject);
-begin
-Show;
-  WindowState := wsNormal;
-  Application.BringToFront;
-end;
-
-
 // --- TLAÈÍTKA S PØEVODEM HODIN NA SEKUNDY ---
 
 procedure TSecondaryForm.btnZelenaClick(Sender: TObject);
@@ -222,7 +168,7 @@ begin
     if SekundZelena = 0 then
     begin
       lblZelena.Caption := 'Vypìstováno!';
-      ShowMessage('Èas sklidit zelenou bylinu!');
+      UpozorniBylinu('Èas sklidit zelenou bylinu!');
     end;
   end;
 
@@ -233,7 +179,7 @@ begin
     if SekundModra = 0 then
     begin
       lblModra.Caption := 'Vypìstováno!';
-      ShowMessage('Èas sklidit modrou bylinu!');
+      UpozorniBylinu('Èas sklidit modrou bylinu!');
     end;
   end;
 
@@ -244,7 +190,7 @@ begin
     if SekundCervena = 0 then
     begin
       lblCervena.Caption := 'Vypìstováno!';
-      ShowMessage('Èas sklidit èervenou bylinu!');
+      UpozorniBylinu('Èas sklidit èervenou bylinu!');
     end;
   end;
 
@@ -255,7 +201,7 @@ begin
     if SekundFialova = 0 then
     begin
       lblFialova.Caption := 'Vypìstováno!';
-      ShowMessage('Èas sklidit fialovou bylinu!');
+      UpozorniBylinu('Èas sklidit fialovou bylinu!');
     end;
   end;
 
@@ -266,10 +212,25 @@ begin
     if SekundTemna = 0 then
     begin
       lblTemna.Caption := 'Vypìstováno!';
-      ShowMessage('Èas sklidit temnou bylinu!');
+      UpozorniBylinu('Èas sklidit temnou bylinu!');
     end;
   end;
 end;
 
+procedure TSecondaryForm.UpozorniBylinu(const Zprava: string);
+begin
+  // Pøehraje systémový zvuk upozornìní okamžitì
+  MessageBeep(MB_ICONINFORMATION);
+
+  // Zobrazí dialogové okno navrchu (MB_TOPMOST) v samostatném vláknì,
+  // aby nezastavilo odpoèet ostatních bylin na pozadí
+  TThread.CreateAnonymousThread(
+    procedure
+    begin
+      MessageBox(0, PChar(Zprava), 'Herbaøení - Hotovo',
+        MB_OK or MB_ICONINFORMATION or MB_TOPMOST or MB_SETFOREGROUND);
+    end
+  ).Start;
+end;
 
 end.

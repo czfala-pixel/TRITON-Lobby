@@ -1,4 +1,4 @@
-unit tLobby;
+Ôªøunit tLobby;
 
 interface
 
@@ -7,7 +7,7 @@ uses
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, System.UITypes,
   tDochazka, tHerbareni, tEventy, Vcl.ExtCtrls, System.JSON, System.Net.HttpClient,
   System.IOUtils, System.Net.URLClient, System.Hash, tVylepsovani, tBonusy,
-  System.Net.HttpClientComponent, Vcl.ComCtrls;
+  System.Net.HttpClientComponent, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus;
 
 type
   TLobbyForm = class(TForm)
@@ -23,6 +23,11 @@ type
     btnVylepsovani: TButton;
     btnBonusy: TButton;
     btnMazel: TButton;
+    Timer1: TTimer;
+    TrayIcon1: TTrayIcon;
+    PopupMenu1: TPopupMenu;
+    ApplicationEvents1: TApplicationEvents;
+
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
     procedure btnEventyClick(Sender: TObject);
@@ -31,9 +36,20 @@ type
     procedure btnOsvicenstviClick(Sender: TObject);
     procedure btnVylepsovaniClick(Sender: TObject);
     procedure btnBonusyClick(Sender: TObject);
+    procedure ApplicationEvents1Minimize(Sender: TObject);
+    procedure TrayIcon1DblClick(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure btnMazelClick(Sender: TObject);
+    procedure Timer1Timer(Sender: TObject);
+
   private
+    SekundMazel: Integer;
+    function FormatujCasHHMMSS(Sekund: Integer): string;
     procedure OpenUrl(const AUrl: string);
+    procedure HideToTray;
+    procedure RestoreFromTray;
   public
+
   end;
 
 var
@@ -60,7 +76,7 @@ begin
     if FS.Read(Header[0], SizeOf(Header)) <> SizeOf(Header) then
       Exit;
 
-    // Platn˝ spustiteln˝ soubor MS-DOS / PE zaËÌn· znaky 'MZ' ($4D, $5A)
+    // Platn√Ω spustiteln√Ω soubor MS-DOS / PE zaƒç√≠n√° znaky 'MZ' ($4D, $5A)
     Result := (Header[0] = $4D) and (Header[1] = $5A);
   finally
     FS.Free;
@@ -110,14 +126,15 @@ begin
     ShowCmd := SW_HIDE;
 
   if ShellExecute(0, 'open', PChar(BatFile), nil, PChar(TPath.GetTempPath), ShowCmd) <= 32 then
-    raise Exception.Create('Nepoda¯ilo se spustit skript pro dokonËenÌ aktualizace.');
+    raise Exception.Create('Nepoda≈ôilo se spustit skript pro dokonƒçen√≠ aktualizace.');
 
   Halt(0);
 end;
 
+
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '3.1.1.1';
+  CURRENT_APP_VERSION = '3.2.1.2';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -157,36 +174,36 @@ begin
 
         Resp := Http.Get(UrlWithCacheBust);
         if (Resp = nil) or (Resp.StatusCode <> 200) then
-          raise Exception.CreateFmt('Nepoda¯ilo se st·hnout update.json (HTTP %d).', [Resp.StatusCode]);
+          raise Exception.CreateFmt('Nepoda≈ôilo se st√°hnout update.json (HTTP %d).', [Resp.StatusCode]);
 
         JsonVal := TJSONObject.ParseJSONValue(Resp.ContentAsString(TEncoding.UTF8));
         try
           if not (JsonVal is TJSONObject) then
-            raise Exception.Create('Neplatn˝ form·t update.json.');
+            raise Exception.Create('Neplatn√Ω form√°t update.json.');
 
           Obj := TJSONObject(JsonVal);
           RemoteVer := Trim(Obj.GetValue<string>('version', ''));
           DownloadUrl := Trim(Obj.GetValue<string>('url', ''));
 
           if RemoteVer = '' then
-            raise Exception.Create('V update.json chybÌ "version".');
+            raise Exception.Create('V update.json chyb√≠ "version".');
 
           if RemoteVer = CURRENT_APP_VERSION then
           begin
             if Assigned(lblUpdateStatus) then
-              lblUpdateStatus.Caption := 'Aplikace je aktu·lnÌ (' + CURRENT_APP_VERSION + ').';
-            ShowMessage('Aplikace je aktu·lnÌ.');
+              lblUpdateStatus.Caption := 'Aplikace je aktu√°ln√≠ (' + CURRENT_APP_VERSION + ').';
+            ShowMessage('Aplikace je aktu√°ln√≠.');
             Exit;
           end;
 
           if DownloadUrl = '' then
-            raise Exception.Create('V update.json chybÌ "url".');
+            raise Exception.Create('V update.json chyb√≠ "url".');
 
           if Assigned(lblUpdateStatus) then
             lblUpdateStatus.Caption := 'Stahuji verzi ' + RemoteVer + '...';
           Application.ProcessMessages;
 
-          // Zde se urËuje doËasn˝ n·zev staûenÈho souboru v %TEMP%
+          // Zde se urƒçuje doƒçasn√Ω n√°zev sta≈æen√©ho souboru v %TEMP%
           TempFile := TPath.Combine(TPath.GetTempPath, 'LobbyUpdate_' + RemoteVer + '.exe');
           if FileExists(TempFile) then
             DeleteFile(PChar(TempFile));
@@ -203,16 +220,16 @@ begin
             if FileExists(TempFile) then
               DeleteFile(PChar(TempFile));
             if Resp <> nil then
-              raise Exception.CreateFmt('Stahov·nÌ aktualizace selhalo (HTTP %d).', [Resp.StatusCode])
+              raise Exception.CreateFmt('Stahov√°n√≠ aktualizace selhalo (HTTP %d).', [Resp.StatusCode])
             else
-              raise Exception.Create('Stahov·nÌ aktualizace selhalo.');
+              raise Exception.Create('Stahov√°n√≠ aktualizace selhalo.');
           end;
 
           if not IsValidPEExecutable(TempFile, 4096) then
           begin
             DeleteFile(PChar(TempFile));
             raise Exception.Create(
-              'Staûen˝ soubor nenÌ platn˝ .exe (zkontroluj URL v update.json nebo antivir).'
+              'Sta≈æen√Ω soubor nen√≠ platn√Ω .exe (zkontroluj URL v update.json nebo antivir).'
             );
           end;
 
@@ -224,7 +241,7 @@ begin
         Http.Free;
       end;
 
-      // Vöechny zdroje jsou uvolnÏny, nynÌ p¯epÌöeme p˘vodnÌ Lobby.exe a restartujeme
+      // V≈°echny zdroje jsou uvolnƒõny, nyn√≠ p≈ôep√≠≈°eme p≈Øvodn√≠ Lobby.exe a restartujeme
       if ReadyToRestart then
       begin
         if Assigned(lblUpdateStatus) then
@@ -233,7 +250,7 @@ begin
           pbUpdate.Position := 100;
         Application.ProcessMessages;
 
-        ReplaceAndRestartLobby(TempFile, True); // True = zobrazÌ okno s pr˘bÏhem aktualizace
+        ReplaceAndRestartLobby(TempFile, True); // True = zobraz√≠ okno s pr≈Øbƒõhem aktualizace
       end;
     except
       on E: Exception do
@@ -246,6 +263,57 @@ begin
   finally
     btnAktualizovat.Enabled := True;
   end;
+end;
+
+
+procedure TLobbyForm.HideToTray;
+  var
+  I: Integer;
+  begin
+    for I := 0 to Screen.FormCount -1 do
+    begin
+      if Screen.Forms[I].Visible then
+    begin
+      Screen.Forms[I].Tag := 1;  // Zapamatuje si otev≈ôen√© okno
+      Screen.Forms[I].Hide;
+    end
+    else
+      Screen.Forms[I].Tag := 0;
+    end;
+      TrayIcon1.Visible := True;
+  end;
+
+procedure TLobbyForm.RestoreFromTray;
+var
+  I: Integer;
+begin
+  for I := 0 to Screen.FormCount - 1 do
+  begin
+    if Screen.Forms[I].Tag = 1 then
+    begin
+      Screen.Forms[I].Show;
+      Screen.Forms[I].WindowState := wsNormal;
+      Screen.Forms[I].Tag := 0;
+    end;
+  end;
+
+  Application.BringToFront;
+end;
+
+procedure TLobbyForm.TrayIcon1DblClick(Sender: TObject);
+begin
+  RestoreFromTray;
+end;
+
+procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := False;
+  HideToTray;
+end;
+
+procedure TLobbyForm.ApplicationEvents1Minimize(Sender: TObject);
+begin
+  HideToTray;
 end;
 
 procedure TLobbyForm.btnBonusyClick(Sender: TObject);
@@ -272,6 +340,48 @@ begin
   SecondaryForm.BringToFront;
 end;
 
+function TLobbyForm.FormatujCasHHMMSS(Sekund: Integer): string;
+var
+  Hodin, Minuty, Sekundy: Integer;
+begin
+  Hodin := Sekund div 3600;
+  Minuty := (Sekund mod 3600) div 60;
+  Sekundy := Sekund mod 60;
+  Result := Format('%.2d:%.2d:%.2d', [Hodin, Minuty, Sekundy]);
+end;
+
+procedure TLobbyForm.btnMazelClick(Sender: TObject);
+begin
+  SekundMazel := 2 * 3600; // 2 hodiny = 7200 sekund
+  btnMazel.Caption := FormatujCasHHMMSS(SekundMazel); // Zobraz√≠ 02:00:00
+  Timer1.Enabled := True;
+end;
+
+procedure TLobbyForm.Timer1Timer(Sender: TObject);
+begin
+  if SekundMazel > 0 then
+  begin
+    Dec(SekundMazel);
+    btnMazel.Caption := FormatujCasHHMMSS(SekundMazel);
+
+    if SekundMazel = 0 then
+    begin
+      Timer1.Enabled := False;
+      btnMazel.Caption := 'Krmen√≠ mazl√≠ƒçka';
+
+      // Zvukov√© upozornƒõn√≠ + okno v≈ædy navrchu i p≈ôi minimalizaci do traye
+      MessageBeep(MB_ICONINFORMATION);
+      TThread.CreateAnonymousThread(
+        procedure
+        begin
+          MessageBox(0, 'Nakrm sv√©ho mazl√≠ƒçka!', 'Krmen√≠ mazl√≠ƒçka',
+            MB_OK or MB_ICONINFORMATION or MB_TOPMOST or MB_SETFOREGROUND);
+        end
+      ).Start;
+    end;
+  end;
+end;
+
 procedure TLobbyForm.OpenUrl(const AUrl: string);
 var
   CleanUrl: string;
@@ -285,7 +395,7 @@ begin
     CleanUrl := 'https://' + CleanUrl;
 
   if ShellExecute(Handle, 'open', PChar(CleanUrl), nil, nil, SW_SHOWNORMAL) <= 32 then
-    ShowMessage('Nepoda¯ilo se otev¯Ìt adresu: ' + CleanUrl);
+    ShowMessage('Nepoda≈ôilo se otev≈ô√≠t adresu: ' + CleanUrl);
 end;
 
 procedure TLobbyForm.btnHelperClick(Sender: TObject);
@@ -303,5 +413,6 @@ begin
   frmVylepsovani.Show;
   frmVylepsovani.BringToFront;
 end;
+
 
 end.

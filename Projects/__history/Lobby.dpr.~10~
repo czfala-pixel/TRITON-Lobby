@@ -24,6 +24,6 @@ begin
   Application.CreateForm(TSecondaryForm, SecondaryForm);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
-  Application.CreateForm(TBonusy, Bonusy);
+  Application.CreateForm(TfrmBonusy, frmBonusy);
   Application.Run;
 end.

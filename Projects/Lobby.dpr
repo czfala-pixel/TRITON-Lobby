@@ -1,4 +1,4 @@
-program Lobby;
+﻿program Lobby;
 
 uses
   Vcl.Forms,
@@ -9,7 +9,8 @@ uses
   Vcl.Themes,
   Vcl.Styles,
   tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
-  tBonusy in 'tBonusy.pas' {Bonusy};
+  tBonusy in 'tBonusy.pas' {Bonusy},
+  tBug in 'tBug.pas' {FormBug};
 
 {$R *.res}
 
@@ -25,5 +26,6 @@ begin
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TfrmBonusy, frmBonusy);
+  Application.CreateForm(TFormBug, FormBug);
   Application.Run;
 end.

@@ -1,4 +1,4 @@
-unit tEventy;
+ï»¿unit tEventy;
 
 interface
 
@@ -62,11 +62,11 @@ var
 begin
   Result := False;
 
-  // Zvırazòujeme jen kdy je vybranı aktuální den v tıdnu
+  // ZvÃ½razÅˆujeme jen kdyÅ¾ je vybranÃ½ aktuÃ¡lnÃ­ den v tÃ½dnu
   if DayIndex <> (DayOfTheWeek(Now) - 1) then
     Exit;
 
-  // Oèekávanı formát zaèátku øádku: "HH:MM - HH:MM    Název..."
+  // OÄekÃ¡vanÃ½ formÃ¡t zaÄÃ¡tku Å™Ã¡dku: "HH:MM - HH:MM    NÃ¡zev..."
   if Length(Line) < 13 then
     Exit;
 
@@ -84,13 +84,13 @@ procedure TFormEventy.FormCreate(Sender: TObject);
 begin
   if dny.Items.Count = 0 then
   begin
-    dny.Items.Add('Pondìlí');
-    dny.Items.Add('Úterı');
-    dny.Items.Add('Støeda');
-    dny.Items.Add('Ètvrtek');
-    dny.Items.Add('Pátek');
+    dny.Items.Add('PondÄ›lÃ­');
+    dny.Items.Add('ÃšterÃ½');
+    dny.Items.Add('StÅ™eda');
+    dny.Items.Add('ÄŒtvrtek');
+    dny.Items.Add('PÃ¡tek');
     dny.Items.Add('Sobota');
-    dny.Items.Add('Nedìle');
+    dny.Items.Add('NedÄ›le');
   end;
 
   dny.ItemIndex := DayOfTheWeek(Now) - 1;
@@ -105,117 +105,117 @@ begin
     ListBox1.Items.Clear;
 
     case dny.ItemIndex of
-      0: // Pondìlí
+      0: // PondÄ›lÃ­
         begin
-          ListBox1.Items.Add('09:30 - 10:00    Dvojnásobnı drop z bossù');
-          ListBox1.Items.Add('10:00 - 10:30    Dvojnásobnı drop z meteorù');
-          ListBox1.Items.Add('10:30 - 11:00    Zlepšené toèení horních bonusù');
-          ListBox1.Items.Add('17:30 - 17:45    Dvojnásobnı lov ryb');
-          ListBox1.Items.Add('17:45 - 18:00    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('18:00 - 18:30    Tımová gladiator aréna (120-169)');
-          ListBox1.Items.Add('18:30 - 19:30    Dvojnásobnı drop z dungeonù');
-          ListBox1.Items.Add('19:30 - 20:00    Cechovní aréna (120-169)');
-          ListBox1.Items.Add('20:00 - 20:30    Tımová gladiator aréna (56-89)');
-          ListBox1.Items.Add('21:00 - 21:30    Shuffle gladiator aréna (15+)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (170+)');
-          ListBox1.Items.Add('23:00 - 23:15    Zlepšené toèení run');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı drop z bossù');
+          ListBox1.Items.Add('09:30 - 10:00    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
+          ListBox1.Items.Add('10:00 - 10:30    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
+          ListBox1.Items.Add('10:30 - 11:00    ZlepÅ¡enÃ© toÄenÃ­ hornÃ­ch bonusÅ¯');
+          ListBox1.Items.Add('17:30 - 17:45    DvojnÃ¡sobnÃ½ lov ryb');
+          ListBox1.Items.Add('17:45 - 18:00    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('18:00 - 18:30    TÃ½movÃ¡ gladiator arÃ©na (120-169)');
+          ListBox1.Items.Add('18:30 - 19:30    DvojnÃ¡sobnÃ½ drop z dungeonÅ¯');
+          ListBox1.Items.Add('19:30 - 20:00    CechovnÃ­ arÃ©na (120-169)');
+          ListBox1.Items.Add('20:00 - 20:30    TÃ½movÃ¡ gladiator arÃ©na (56-89)');
+          ListBox1.Items.Add('21:00 - 21:30    Shuffle gladiator arÃ©na (15+)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (170+)');
+          ListBox1.Items.Add('23:00 - 23:15    ZlepÅ¡enÃ© toÄenÃ­ run');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
         end;
 
-      1: // Úterı
+      1: // ÃšterÃ½
         begin
-          ListBox1.Items.Add('09:30 - 10:00    Dvojnásobnı drop z meteorù');
-          ListBox1.Items.Add('10:00 - 10:30    Dvojnásobnı drop z bossù');
-          ListBox1.Items.Add('10:30 - 10:45    Dvojnásobnı lov ryb');
-          ListBox1.Items.Add('10:45 - 11:00    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('17:30 - 17:45    Dvojnásobnı poèet bodù do titulù');
-          ListBox1.Items.Add('17:45 - 18:00    Zlepšené toèení run');
-          ListBox1.Items.Add('18:00 - 18:30    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('18:30 - 19:00    Dvojnásobnı drop z bossù');
-          ListBox1.Items.Add('19:00 - 19:30    Dvojnásobnı drop z meteorù');
-          ListBox1.Items.Add('19:30 - 20:00    Gladiator aréna (56-89)');
-          ListBox1.Items.Add('20:00 - 20:30    Mirror cechovní aréna (15+)');
-          ListBox1.Items.Add('20:30 - 21:00    Cechovní aréna (15-55)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (15-55)');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı drop z meteorù');
+          ListBox1.Items.Add('09:30 - 10:00    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
+          ListBox1.Items.Add('10:00 - 10:30    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
+          ListBox1.Items.Add('10:30 - 10:45    DvojnÃ¡sobnÃ½ lov ryb');
+          ListBox1.Items.Add('10:45 - 11:00    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('17:30 - 17:45    DvojnÃ¡sobnÃ½ poÄet bodÅ¯ do titulÅ¯');
+          ListBox1.Items.Add('17:45 - 18:00    ZlepÅ¡enÃ© toÄenÃ­ run');
+          ListBox1.Items.Add('18:00 - 18:30    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('18:30 - 19:00    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
+          ListBox1.Items.Add('19:00 - 19:30    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
+          ListBox1.Items.Add('19:30 - 20:00    Gladiator arÃ©na (56-89)');
+          ListBox1.Items.Add('20:00 - 20:30    Mirror cechovnÃ­ arÃ©na (15+)');
+          ListBox1.Items.Add('20:30 - 21:00    CechovnÃ­ arÃ©na (15-55)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (15-55)');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
         end;
 
-      2: // Støeda
+      2: // StÅ™eda
         begin
-          ListBox1.Items.Add('09:30 - 10:30    Dvojnásobnı zisk zkušeností');
-          ListBox1.Items.Add('10:30 - 10:45    Dvojnásobnı poèet bodù do titulù');
-          ListBox1.Items.Add('10:45 - 11:00    Zlepšené toèení run');
-          ListBox1.Items.Add('17:30 - 18:00    Drop zlatıch pokladnic');
-          ListBox1.Items.Add('18:00 - 18:30    Tımová gladiator aréna (90-119)');
-          ListBox1.Items.Add('18:30 - 19:30    Dvojnásobnı zisk bodù z knih misí');
-          ListBox1.Items.Add('19:30 - 20:00    Cechovní aréna (90-119)');
-          ListBox1.Items.Add('20:00 - 20:30    Tımová gladiator aréna (15-55)');
-          ListBox1.Items.Add('21:00 - 21:30    Shuffle gladiator aréna (15+)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (120-169)');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı zisk zkušeností');
+          ListBox1.Items.Add('09:30 - 10:30    DvojnÃ¡sobnÃ½ zisk zkuÅ¡enostÃ­');
+          ListBox1.Items.Add('10:30 - 10:45    DvojnÃ¡sobnÃ½ poÄet bodÅ¯ do titulÅ¯');
+          ListBox1.Items.Add('10:45 - 11:00    ZlepÅ¡enÃ© toÄenÃ­ run');
+          ListBox1.Items.Add('17:30 - 18:00    Drop zlatÃ½ch pokladnic');
+          ListBox1.Items.Add('18:00 - 18:30    TÃ½movÃ¡ gladiator arÃ©na (90-119)');
+          ListBox1.Items.Add('18:30 - 19:30    DvojnÃ¡sobnÃ½ zisk bodÅ¯ z knih misÃ­');
+          ListBox1.Items.Add('19:30 - 20:00    CechovnÃ­ arÃ©na (90-119)');
+          ListBox1.Items.Add('20:00 - 20:30    TÃ½movÃ¡ gladiator arÃ©na (15-55)');
+          ListBox1.Items.Add('21:00 - 21:30    Shuffle gladiator arÃ©na (15+)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (120-169)');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ zisk zkuÅ¡enostÃ­');
         end;
 
-      3: // Ètvrtek
+      3: // ÄŒtvrtek
         begin
-          ListBox1.Items.Add('09:30 - 10:30    Dvojnásobnı drop z dungeonù');
-          ListBox1.Items.Add('10:30 - 11:00    Drop zlatıch pokladnic');
-          ListBox1.Items.Add('17:30 - 17:45    Dvojnásobnı lov ryb');
-          ListBox1.Items.Add('17:45 - 18:30    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('18:30 - 19:00    Dvojnásobnı drop z meteorù');
-          ListBox1.Items.Add('19:00 - 19:30    Dvojnásobnı drop z bossù');
-          ListBox1.Items.Add('19:30 - 20:00    Gladiator aréna (170+)');
-          ListBox1.Items.Add('20:00 - 20:30    Mirror gladiator aréna (15+)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (90-119)');
-          ListBox1.Items.Add('23:00 - 23:15    Zlepšené toèení run');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı drop z dungeonù');
+          ListBox1.Items.Add('09:30 - 10:30    DvojnÃ¡sobnÃ½ drop z dungeonÅ¯');
+          ListBox1.Items.Add('10:30 - 11:00    Drop zlatÃ½ch pokladnic');
+          ListBox1.Items.Add('17:30 - 17:45    DvojnÃ¡sobnÃ½ lov ryb');
+          ListBox1.Items.Add('17:45 - 18:30    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('18:30 - 19:00    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
+          ListBox1.Items.Add('19:00 - 19:30    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
+          ListBox1.Items.Add('19:30 - 20:00    Gladiator arÃ©na (170+)');
+          ListBox1.Items.Add('20:00 - 20:30    Mirror gladiator arÃ©na (15+)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (90-119)');
+          ListBox1.Items.Add('23:00 - 23:15    ZlepÅ¡enÃ© toÄenÃ­ run');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ drop z dungeonÅ¯');
         end;
 
-      4: // Pátek
+      4: // PÃ¡tek
         begin
-          ListBox1.Items.Add('09:30 - 10:00    Dvojnásobnı drop z meteorù');
-          ListBox1.Items.Add('10:00 - 10:30    Dvojnásobnı drop z bossù');
-          ListBox1.Items.Add('10:30 - 10:45    Dvojnásobnı lov ryb');
-          ListBox1.Items.Add('10:45 - 11:00    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('17:30 - 17:45    Dvojnásobnı poèet bodù do titulù');
-          ListBox1.Items.Add('17:45 - 18:00    Zlepšené toèení run');
-          ListBox1.Items.Add('18:00 - 18:30    Tımová gladiator aréna (170+)');
-          ListBox1.Items.Add('18:30 - 19:30    Dvojnásobnı drop z dungeonù');
-          ListBox1.Items.Add('19:30 - 20:00    Cechovní aréna (170+)');
-          ListBox1.Items.Add('20:00 - 20:30    Mirror gladiator aréna (15+)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (15-55)');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı drop z meteorù');
+          ListBox1.Items.Add('09:30 - 10:00    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
+          ListBox1.Items.Add('10:00 - 10:30    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
+          ListBox1.Items.Add('10:30 - 10:45    DvojnÃ¡sobnÃ½ lov ryb');
+          ListBox1.Items.Add('10:45 - 11:00    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('17:30 - 17:45    DvojnÃ¡sobnÃ½ poÄet bodÅ¯ do titulÅ¯');
+          ListBox1.Items.Add('17:45 - 18:00    ZlepÅ¡enÃ© toÄenÃ­ run');
+          ListBox1.Items.Add('18:00 - 18:30    TÃ½movÃ¡ gladiator arÃ©na (170+)');
+          ListBox1.Items.Add('18:30 - 19:30    DvojnÃ¡sobnÃ½ drop z dungeonÅ¯');
+          ListBox1.Items.Add('19:30 - 20:00    CechovnÃ­ arÃ©na (170+)');
+          ListBox1.Items.Add('20:00 - 20:30    Mirror gladiator arÃ©na (15+)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (15-55)');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
         end;
 
       5: // Sobota
         begin
-          ListBox1.Items.Add('09:30 - 10:30    Dvojnásobnı zisk bodù z knih misí');
-          ListBox1.Items.Add('10:30 - 10:45    Dvojnásobnı poèet bodù do titulù');
-          ListBox1.Items.Add('10:45 - 11:00    Zlepšené toèení run');
-          ListBox1.Items.Add('17:30 - 17:45    Dvojnásobnı lov ryb');
-          ListBox1.Items.Add('17:45 - 18:00    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('18:00 - 18:30    Mirror gladiator aréna (15+)');
-          ListBox1.Items.Add('18:30 - 19:00    Dvojnásobnı drop z bossù');
-          ListBox1.Items.Add('19:00 - 19:30    Dvojnásobnı drop z meteorù');
-          ListBox1.Items.Add('19:30 - 20:00    Gladiator aréna (90-119)');
-          ListBox1.Items.Add('20:00 - 20:30    Tımová gladiator aréna (15-55)');
-          ListBox1.Items.Add('20:30 - 21:00    Cechovní aréna (15-55)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (120-169)');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı drop z bossù');
+          ListBox1.Items.Add('09:30 - 10:30    DvojnÃ¡sobnÃ½ zisk bodÅ¯ z knih misÃ­');
+          ListBox1.Items.Add('10:30 - 10:45    DvojnÃ¡sobnÃ½ poÄet bodÅ¯ do titulÅ¯');
+          ListBox1.Items.Add('10:45 - 11:00    ZlepÅ¡enÃ© toÄenÃ­ run');
+          ListBox1.Items.Add('17:30 - 17:45    DvojnÃ¡sobnÃ½ lov ryb');
+          ListBox1.Items.Add('17:45 - 18:00    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('18:00 - 18:30    Mirror gladiator arÃ©na (15+)');
+          ListBox1.Items.Add('18:30 - 19:00    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
+          ListBox1.Items.Add('19:00 - 19:30    DvojnÃ¡sobnÃ½ drop z meteorÅ¯');
+          ListBox1.Items.Add('19:30 - 20:00    Gladiator arÃ©na (90-119)');
+          ListBox1.Items.Add('20:00 - 20:30    TÃ½movÃ¡ gladiator arÃ©na (15-55)');
+          ListBox1.Items.Add('20:30 - 21:00    CechovnÃ­ arÃ©na (15-55)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (120-169)');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ drop z bossÅ¯');
         end;
 
-      6: // Nedìle
+      6: // NedÄ›le
         begin
-          ListBox1.Items.Add('09:30 - 10:30    Dvojnásobnı drop z dungeonù');
-          ListBox1.Items.Add('10:30 - 10:45    Dvojnásobnı lov ryb');
-          ListBox1.Items.Add('10:45 - 11:00    Dvojnásobnı drop z tììní rudy');
-          ListBox1.Items.Add('17:30 - 18:00    Zlepšené toèení horních bonusù');
-          ListBox1.Items.Add('18:00 - 18:30    Tımová gladiator aréna (15-55)');
-          ListBox1.Items.Add('18:30 - 19:30    Dvojnásobnı zisk zkušeností');
-          ListBox1.Items.Add('19:30 - 20:00    Cechovní aréna (56-89)');
-          ListBox1.Items.Add('20:00 - 20:30    Mirror cechovní aréna (15+)');
-          ListBox1.Items.Add('21:00 - 21:30    Shuffle gladiator aréna (15+)');
-          ListBox1.Items.Add('22:00 - 22:30    Gladiator aréna (56-89)');
-          ListBox1.Items.Add('23:30 - 23:59    Dvojnásobnı drop z dungeonù');
+          ListBox1.Items.Add('09:30 - 10:30    DvojnÃ¡sobnÃ½ drop z dungeonÅ¯');
+          ListBox1.Items.Add('10:30 - 10:45    DvojnÃ¡sobnÃ½ lov ryb');
+          ListBox1.Items.Add('10:45 - 11:00    DvojnÃ¡sobnÃ½ drop z tÄ›Å¾Ä›nÃ­ rudy');
+          ListBox1.Items.Add('17:30 - 18:00    ZlepÅ¡enÃ© toÄenÃ­ hornÃ­ch bonusÅ¯');
+          ListBox1.Items.Add('18:00 - 18:30    TÃ½movÃ¡ gladiator arÃ©na (15-55)');
+          ListBox1.Items.Add('18:30 - 19:30    DvojnÃ¡sobnÃ½ zisk zkuÅ¡enostÃ­');
+          ListBox1.Items.Add('19:30 - 20:00    CechovnÃ­ arÃ©na (56-89)');
+          ListBox1.Items.Add('20:00 - 20:30    Mirror cechovnÃ­ arÃ©na (15+)');
+          ListBox1.Items.Add('21:00 - 21:30    Shuffle gladiator arÃ©na (15+)');
+          ListBox1.Items.Add('22:00 - 22:30    Gladiator arÃ©na (56-89)');
+          ListBox1.Items.Add('23:30 - 23:59    DvojnÃ¡sobnÃ½ drop z dungeonÅ¯');
         end;
     end;
   finally
@@ -227,7 +227,7 @@ end;
 
 procedure TFormEventy.Timer1Timer(Sender: TObject);
 begin
-  // Pokud se zmìnil den (napø. o pùlnoci), pøepneme na aktuální den
+  // Pokud se zmÄ›nil den (napÅ™. o pÅ¯lnoci), pÅ™epneme na aktuÃ¡lnÃ­ den
   if dny.ItemIndex <> (DayOfTheWeek(Now) - 1) then
   begin
     dny.ItemIndex := DayOfTheWeek(Now) - 1;
@@ -250,10 +250,10 @@ begin
 
   if ActiveNow then
   begin
-    LB.Canvas.Brush.Color := $00D5F5E3; // jemnì zelené pozadí
-    LB.Canvas.Font.Color := $001E8449;  // tmavì zelenı text
+    LB.Canvas.Brush.Color := $00D5F5E3; // jemnÄ› zelenÃ© pozadÃ­
+    LB.Canvas.Font.Color := $001E8449;  // tmavÄ› zelenÃ½ text
     LB.Canvas.Font.Style := [fsBold];
-    LineText := LineText + '   [PRÁVÌ PROBÍHÁ]';
+    LineText := LineText + '   [PRÃVÄš PROBÃHÃ]';
   end
   else if odSelected in State then
   begin

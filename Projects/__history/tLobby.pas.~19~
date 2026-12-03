@@ -27,6 +27,7 @@ type
     TrayIcon1: TTrayIcon;
     PopupMenu1: TPopupMenu;
     ApplicationEvents1: TApplicationEvents;
+
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
     procedure btnEventyClick(Sender: TObject);
@@ -35,12 +36,20 @@ type
     procedure btnOsvicenstviClick(Sender: TObject);
     procedure btnVylepsovaniClick(Sender: TObject);
     procedure btnBonusyClick(Sender: TObject);
+    procedure ApplicationEvents1Minimize(Sender: TObject);
     procedure TrayIcon1DblClick(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure btnMazelClick(Sender: TObject);
+    procedure Timer1Timer(Sender: TObject);
+
   private
+    SekundMazel: Integer;
+    function FormatujCasHHMMSS(Sekund: Integer): string;
     procedure OpenUrl(const AUrl: string);
     procedure HideToTray;
     procedure RestoreFromTray;
   public
+
   end;
 
 var
@@ -122,9 +131,10 @@ begin
   Halt(0);
 end;
 
+
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '3.1.1.1';
+  CURRENT_APP_VERSION = '3.2.1.2';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -255,6 +265,7 @@ begin
   end;
 end;
 
+
 procedure TLobbyForm.HideToTray;
   var
   I: Integer;
@@ -276,8 +287,6 @@ procedure TLobbyForm.RestoreFromTray;
 var
   I: Integer;
 begin
-  TrayIcon1.Visible := False; // Pokud chceš ikonu v lištì nechat trvale, tento øádek smaž
-
   for I := 0 to Screen.FormCount - 1 do
   begin
     if Screen.Forms[I].Tag = 1 then
@@ -291,31 +300,21 @@ begin
   Application.BringToFront;
 end;
 
-
-procedure TLobbyForm.TrayIcon1DblClick(Sender: TObject);
-begin
-
-end;
-
-// Událost OnMinimize na komponentì ApplicationEvents1:
-procedure TLobbyForm.ApplicationEvents1Minimize(Sender: TObject);
-begin
-  HideToTray;
-end;
-
-// Událost OnDblClick (nebo OnClick) na komponentì TrayIcon1:
 procedure TLobbyForm.TrayIcon1DblClick(Sender: TObject);
 begin
   RestoreFromTray;
 end;
 
-// Volitelné: Pokud chceš, aby i køížek (X) na LobbyForm aplikaci jen schoval:
 procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
   CanClose := False;
   HideToTray;
 end;
 
+procedure TLobbyForm.ApplicationEvents1Minimize(Sender: TObject);
+begin
+  HideToTray;
+end;
 
 procedure TLobbyForm.btnBonusyClick(Sender: TObject);
 begin
@@ -339,6 +338,48 @@ procedure TLobbyForm.btnHerbareniClick(Sender: TObject);
 begin
   SecondaryForm.Show;
   SecondaryForm.BringToFront;
+end;
+
+function TLobbyForm.FormatujCasHHMMSS(Sekund: Integer): string;
+var
+  Hodin, Minuty, Sekundy: Integer;
+begin
+  Hodin := Sekund div 3600;
+  Minuty := (Sekund mod 3600) div 60;
+  Sekundy := Sekund mod 60;
+  Result := Format('%.2d:%.2d:%.2d', [Hodin, Minuty, Sekundy]);
+end;
+
+procedure TLobbyForm.btnMazelClick(Sender: TObject);
+begin
+  SekundMazel := 2 * 3600; // 2 hodiny = 7200 sekund
+  btnMazel.Caption := FormatujCasHHMMSS(SekundMazel); // Zobrazí 02:00:00
+  Timer1.Enabled := True;
+end;
+
+procedure TLobbyForm.Timer1Timer(Sender: TObject);
+begin
+  if SekundMazel > 0 then
+  begin
+    Dec(SekundMazel);
+    btnMazel.Caption := FormatujCasHHMMSS(SekundMazel);
+
+    if SekundMazel = 0 then
+    begin
+      Timer1.Enabled := False;
+      btnMazel.Caption := 'Krmení mazlíèka';
+
+      // Zvukové upozornìní + okno vždy navrchu i pøi minimalizaci do traye
+      MessageBeep(MB_ICONINFORMATION);
+      TThread.CreateAnonymousThread(
+        procedure
+        begin
+          MessageBox(0, 'Nakrm svého mazlíèka!', 'Krmení mazlíèka',
+            MB_OK or MB_ICONINFORMATION or MB_TOPMOST or MB_SETFOREGROUND);
+        end
+      ).Start;
+    end;
+  end;
 end;
 
 procedure TLobbyForm.OpenUrl(const AUrl: string);
@@ -372,5 +413,6 @@ begin
   frmVylepsovani.Show;
   frmVylepsovani.BringToFront;
 end;
+
 
 end.

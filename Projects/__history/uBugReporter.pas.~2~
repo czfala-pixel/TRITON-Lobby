@@ -1,0 +1,181 @@
+unit uBugReporter;
+
+interface
+
+uses
+  Winapi.Windows, System.SysUtils, System.Classes, System.JSON,
+  System.Net.HttpClient, System.Net.HttpClientComponent, System.Net.Mime, System.Net.URLClient, System.IOUtils,
+  Vcl.Forms, Vcl.Graphics, Vcl.Imaging.pngimage;
+
+type
+  TBugReporter = class
+  private
+    class function BuildPayloadJSON(const ACategory, ADescription, AAppVersion: string;
+      AHasScreenshot: Boolean): string;
+  public
+    /// <summary>
+    /// Poøídí screenshot zadaného formuláøe do PNG streamu (musí bìžet v hlavním vláknì!).
+    /// </summary>
+    class function CaptureFormToPngStream(AForm: TCustomForm): TMemoryStream;
+
+    /// <summary>
+    /// Odešle bug report na Discord Webhook vèetnì logu (pokud existuje a není prázdný) a volitelného PNG streamu.
+    /// </summary>
+    class function SendReport(const AWebhookURL, ACategory, ADescription, AAppVersion: string;
+      const ALogFilePath: string = ''; AScreenshotStream: TStream = nil): Boolean;
+  end;
+
+implementation
+
+{ TBugReporter }
+
+class function TBugReporter.CaptureFormToPngStream(AForm: TCustomForm): TMemoryStream;
+var
+  Bmp: TBitmap;
+  Png: TPngImage;
+  DC: HDC;
+  W, H: Integer;
+begin
+  Result := nil;
+  if (AForm = nil) or (not AForm.HandleAllocated) then
+    Exit;
+
+  W := AForm.Width;
+  H := AForm.Height;
+  if (W <= 0) or (H <= 0) then
+    Exit;
+
+  Bmp := TBitmap.Create;
+  Png := TPngImage.Create;
+  try
+    Bmp.PixelFormat := pf24bit;
+    Bmp.SetSize(W, H);
+
+    // GetWindowDC zachytí celé okno vèetnì horní lišty a rámeèku (na rozdíl od GetFormImage)
+    DC := GetWindowDC(AForm.Handle);
+    try
+      BitBlt(Bmp.Canvas.Handle, 0, 0, W, H, DC, 0, 0, SRCCOPY);
+    finally
+      ReleaseDC(AForm.Handle, DC);
+    end;
+
+    Png.Assign(Bmp);
+    Result := TMemoryStream.Create;
+    Png.SaveToStream(Result);
+    Result.Position := 0;
+  finally
+    Png.Free;
+    Bmp.Free;
+  end;
+end;
+
+class function TBugReporter.BuildPayloadJSON(const ACategory, ADescription, AAppVersion: string;
+  AHasScreenshot: Boolean): string;
+var
+  RootObj, EmbedObj, FieldObj, ImageObj: TJSONObject;
+  EmbedsArr, FieldsArr: TJSONArray;
+begin
+  RootObj := TJSONObject.Create;
+  try
+    RootObj.AddPair('username', 'Bug Reporter');
+
+    EmbedsArr := TJSONArray.Create;
+    EmbedObj := TJSONObject.Create;
+
+    EmbedObj.AddPair('title', '?? Nové hlášení chyby: ' + ACategory);
+    EmbedObj.AddPair('description', ADescription);
+    EmbedObj.AddPair('color', TJSONNumber.Create(15158332)); // Èervená (#E74C3C)
+
+    // Pokud posíláme screenshot, propojíme ho pøímo do náhledu Embedu pøes attachment://
+    if AHasScreenshot then
+    begin
+      ImageObj := TJSONObject.Create;
+      ImageObj.AddPair('url', 'attachment://screenshot.png');
+      EmbedObj.AddPair('image', ImageObj);
+    end;
+
+    FieldsArr := TJSONArray.Create;
+
+    FieldObj := TJSONObject.Create;
+    FieldObj.AddPair('name', 'Verze aplikace');
+    FieldObj.AddPair('value', AAppVersion);
+    FieldObj.AddPair('inline', TJSONBool.Create(True));
+    FieldsArr.AddElement(FieldObj);
+
+    FieldObj := TJSONObject.Create;
+    FieldObj.AddPair('name', 'Operaèní systém');
+    FieldObj.AddPair('value', TOSVersion.ToString);
+    FieldObj.AddPair('inline', TJSONBool.Create(True));
+    FieldsArr.AddElement(FieldObj);
+
+    EmbedObj.AddPair('fields', FieldsArr);
+    EmbedsArr.AddElement(EmbedObj);
+    RootObj.AddPair('embeds', EmbedsArr);
+
+    Result := RootObj.ToJSON;
+  finally
+    RootObj.Free;
+  end;
+end;
+
+class function TBugReporter.SendReport(const AWebhookURL, ACategory, ADescription,
+  AAppVersion, ALogFilePath: string; AScreenshotStream: TStream): Boolean;
+var
+  HttpClient: TNetHTTPClient;
+  FormData: TMultipartFormData;
+  Response: IHTTPResponse;
+  JsonStr: string;
+  HasLog, HasScreenshot: Boolean;
+  FileIdx: Integer;
+begin
+  Result := False;
+  if AWebhookURL.Trim.IsEmpty then
+    Exit;
+
+  // Kontrola existence a nenulové velikosti logu (prázdný soubor Discord odmítne chybou 400)
+  HasLog := (not ALogFilePath.Trim.IsEmpty) and
+            TFile.Exists(ALogFilePath) and
+            (TFile.GetSize(ALogFilePath) > 0);
+
+  HasScreenshot := (AScreenshotStream <> nil) and (AScreenshotStream.Size > 0);
+
+  HttpClient := TNetHTTPClient.Create(nil);
+  FormData := TMultipartFormData.Create;
+  try
+    HttpClient.ConnectionTimeout := 10000;
+    HttpClient.ResponseTimeout := 15000;
+
+    // 1. JSON payload
+    JsonStr := BuildPayloadJSON(ACategory, ADescription, AAppVersion, HasScreenshot);
+    FormData.AddField('payload_json', JsonStr, 'application/json');
+
+    // 2. Pøílohy (Discord je indexuje postupnì files[0], files[1], ...)
+    FileIdx := 0;
+
+    if HasLog then
+    begin
+      FormData.AddFile(Format('files[%d]', [FileIdx]), ALogFilePath, 'text/plain');
+      Inc(FileIdx);
+    end;
+
+    if HasScreenshot then
+    begin
+      AScreenshotStream.Position := 0;
+      FormData.AddStream(Format('files[%d]', [FileIdx]), AScreenshotStream, 'screenshot.png', 'image/png');
+    end;
+
+    // 3. Odeslání
+    try
+      Response := HttpClient.Post(AWebhookURL, FormData);
+      Result := (Response.StatusCode = 200) or (Response.StatusCode = 204);
+    except
+      on E: Exception do
+        Result := False;
+    end;
+  finally
+    FormData.Free;
+    HttpClient.Free;
+  end;
+end;
+
+end.

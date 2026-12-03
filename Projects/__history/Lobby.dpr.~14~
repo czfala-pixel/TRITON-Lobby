@@ -1,4 +1,4 @@
-program Lobby;
+﻿program Lobby;
 
 uses
   Vcl.Forms,
@@ -8,7 +8,9 @@ uses
   tHerbareni in 'tHerbareni.pas' {SecondaryForm},
   Vcl.Themes,
   Vcl.Styles,
-  tVylepsovani in 'tVylepsovani.pas' {Form2};
+  tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
+  tBonusy in 'tBonusy.pas' {Bonusy},
+  uBugReporter in 'uBugReporter.pas' {Form2};
 
 {$R *.res}
 
@@ -21,6 +23,9 @@ begin
   Application.CreateForm(TForm1, Form1);
   Application.CreateForm(TFormEventy, FormEventy);
   Application.CreateForm(TSecondaryForm, SecondaryForm);
-  Application.CreateForm(TForm2, Form2);
+  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+  Application.CreateForm(TfrmBonusy, frmBonusy);
+  Application.CreateForm(TBugReporter, frmBugReporter);
   Application.Run;
 end.

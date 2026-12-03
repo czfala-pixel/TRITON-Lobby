@@ -1,4 +1,4 @@
-unit tBonusy;
+ï»¿unit tBonusy;
 
 interface
 
@@ -34,11 +34,11 @@ implementation
 
 procedure TfrmBonusy.FormCreate(Sender: TObject);
 begin
-  cmbLevel.Items.Add('1–30');
-  cmbLevel.Items.Add('31–55');
-  cmbLevel.Items.Add('56–75');
-  cmbLevel.Items.Add('76–90');
-  cmbLevel.Items.Add('91–105');
+  cmbLevel.Items.Add('1â€“30');
+  cmbLevel.Items.Add('31â€“55');
+  cmbLevel.Items.Add('56â€“75');
+  cmbLevel.Items.Add('76â€“90');
+  cmbLevel.Items.Add('91â€“105');
   cmbLevel.Items.Add('106+');
   cmbZamereni.Items.Add('PvM');
   cmbZamereni.Items.Add('PvP');
@@ -50,13 +50,13 @@ end;
 function TfrmBonusy.PopisLevelu(Index: Integer): string;
 begin
   case Index of
-    0: Result := 'Zaèátek: staèí levné a pouitelné bonusy; nevyplatí se spotøebovat mnoho zmìn na pøechodné vıbavì.';
-    1: Result := 'Niší levely: dr se univerzálních bonusù a vıbavu zbyteènì nepøetáèej, pokud ji brzy vymìníš.';
-    2: Result := 'Støední levely: zaèni skládat stabilní vıbavu podle toho, zda pøevánì farmíš, nebo hraješ proti hráèùm.';
-    3: Result := 'Vyšší levely: pøizpùsob bonusy konkrétní oblasti, typu monster a obsahu, kterı právì hraješ.';
-    4: Result := 'Endgame pøíprava: vyva poškození, HP a odolnosti podle cílového dungeonu èi protivníka.';
+    0: Result := 'ZaÄÃ¡tek: staÄÃ­ levnÃ© a pouÅ¾itelnÃ© bonusy; nevyplatÃ­ se spotÅ™ebovat mnoho zmÄ›n na pÅ™echodnÃ© vÃ½bavÄ›.';
+    1: Result := 'NiÅ¾Å¡Ã­ levely: drÅ¾ se univerzÃ¡lnÃ­ch bonusÅ¯ a vÃ½bavu zbyteÄnÄ› nepÅ™etÃ¡Äej, pokud ji brzy vymÄ›nÃ­Å¡.';
+    2: Result := 'StÅ™ednÃ­ levely: zaÄni sklÃ¡dat stabilnÃ­ vÃ½bavu podle toho, zda pÅ™evÃ¡Å¾nÄ› farmÃ­Å¡, nebo hrajeÅ¡ proti hrÃ¡ÄÅ¯m.';
+    3: Result := 'VyÅ¡Å¡Ã­ levely: pÅ™izpÅ¯sob bonusy konkrÃ©tnÃ­ oblasti, typu monster a obsahu, kterÃ½ prÃ¡vÄ› hrajeÅ¡.';
+    4: Result := 'Endgame pÅ™Ã­prava: vyvaÅ¾ poÅ¡kozenÃ­, HP a odolnosti podle cÃ­lovÃ©ho dungeonu Äi protivnÃ­ka.';
   else
-    Result := 'Endgame: dolaïuj sestavu na konkrétní monstra nebo PvP soupeøe a usiluj o vysoké hodnoty bonusù.';
+    Result := 'Endgame: dolaÄuj sestavu na konkrÃ©tnÃ­ monstra nebo PvP soupeÅ™e a usiluj o vysokÃ© hodnoty bonusÅ¯.';
   end;
 end;
 
@@ -90,35 +90,35 @@ begin
     lvDoporuceni.Items.Clear;
     if not PvP then
     begin
-      Pridej('Zbraò', 'Prùmìrná škoda', 'Silnı proti pøíšerám', 'Kritickı zásah', 'Na farmení a bìné PvM');
-      Pridej('Brnìní', 'Max. HP', 'Odolnost dle obsahu', 'Obrana / regenerace', 'Pøeití má pøednost pøed drobnım dmg');
-      Pridej('Helma', 'Silnı proti pøíšerám', 'Rychlost útoku', 'Otrava / HP', 'Uprav podle bosse a oblasti');
-      Pridej('Štít', 'Blokování útokù', 'Silnı proti pøíšerám', 'Odolnost proti omráèení', 'Zvol podle potøebné obrany');
-      Pridej('Náhrdelník', 'Max. HP', 'Kritickı zásah', 'Prùnikovı zásah', 'Univerzální PvM volba');
-      Pridej('Náramek', 'Silnı proti pøíšerám', 'Max. HP', 'Magická odolnost', 'Pro bossy pøípadnì více odolnosti');
-      Pridej('Náušnice', 'Silnı proti pøíšerám', 'Odolnost dle oblasti', 'Síla / HP', 'Záleí na dostupnıch bonusech serveru');
-      Pridej('Boty', 'Max. HP', 'Kritickı zásah', 'Odolnost proti šípùm', 'Pro dungeony uprav podle nepøátel');
+      Pridej('ZbraÅˆ', 'PrÅ¯mÄ›rnÃ¡ Å¡koda', 'SilnÃ½ proti pÅ™Ã­Å¡erÃ¡m', 'KritickÃ½ zÃ¡sah', 'Na farmenÃ­ a bÄ›Å¾nÃ© PvM');
+      Pridej('BrnÄ›nÃ­', 'Max. HP', 'Odolnost dle obsahu', 'Obrana / regenerace', 'PÅ™eÅ¾itÃ­ mÃ¡ pÅ™ednost pÅ™ed drobnÃ½m dmg');
+      Pridej('Helma', 'SilnÃ½ proti pÅ™Ã­Å¡erÃ¡m', 'Rychlost Ãºtoku', 'Otrava / HP', 'Uprav podle bosse a oblasti');
+      Pridej('Å tÃ­t', 'BlokovÃ¡nÃ­ ÃºtokÅ¯', 'SilnÃ½ proti pÅ™Ã­Å¡erÃ¡m', 'Odolnost proti omrÃ¡ÄenÃ­', 'Zvol podle potÅ™ebnÃ© obrany');
+      Pridej('NÃ¡hrdelnÃ­k', 'Max. HP', 'KritickÃ½ zÃ¡sah', 'PrÅ¯nikovÃ½ zÃ¡sah', 'UniverzÃ¡lnÃ­ PvM volba');
+      Pridej('NÃ¡ramek', 'SilnÃ½ proti pÅ™Ã­Å¡erÃ¡m', 'Max. HP', 'MagickÃ¡ odolnost', 'Pro bossy pÅ™Ã­padnÄ› vÃ­ce odolnosti');
+      Pridej('NÃ¡uÅ¡nice', 'SilnÃ½ proti pÅ™Ã­Å¡erÃ¡m', 'Odolnost dle oblasti', 'SÃ­la / HP', 'ZÃ¡leÅ¾Ã­ na dostupnÃ½ch bonusech serveru');
+      Pridej('Boty', 'Max. HP', 'KritickÃ½ zÃ¡sah', 'Odolnost proti Å¡Ã­pÅ¯m', 'Pro dungeony uprav podle nepÅ™Ã¡tel');
     end
     else
     begin
-      Pridej('Zbraò', 'Silnı proti pololidem', 'Prùmìrná / schopnostní škoda', 'Kritickı / prùnikovı zásah', 'Záleí na typu zbranì a buildu');
-      Pridej('Brnìní', 'Max. HP', 'Odolnost proti pololidem', 'Magická odolnost', 'Základ pro pøeití v soubojích');
-      Pridej('Helma', 'Odolnost proti pololidem', 'Magická odolnost', 'Rychlost útoku / otrava', 'Podle protivníkù a povolání');
-      Pridej('Štít', 'Odolnost proti pololidem', 'Blokování útokù', 'Odolnost proti omráèení', 'Kombinuj odolnosti podle soupeøù');
-      Pridej('Náhrdelník', 'Max. HP', 'Odolnost proti pololidem', 'Kritickı / prùnikovı zásah', 'Útoèné èi obranné zamìøení');
-      Pridej('Náramek', 'Odolnost proti pololidem', 'Magická odolnost', 'Max. HP', 'Proti magii preferuj magickou odolnost');
-      Pridej('Náušnice', 'Odolnost proti pololidem', 'Odolnost proti šípùm', 'Síla / HP', 'Dolaï podle nejèastìjších soupeøù');
-      Pridej('Boty', 'Max. HP', 'Odolnost proti pololidem', 'Kritickı / prùnikovı zásah', 'Pohyb a pøeití v PvP');
+      Pridej('ZbraÅˆ', 'SilnÃ½ proti pololidem', 'PrÅ¯mÄ›rnÃ¡ / schopnostnÃ­ Å¡koda', 'KritickÃ½ / prÅ¯nikovÃ½ zÃ¡sah', 'ZÃ¡leÅ¾Ã­ na typu zbranÄ› a buildu');
+      Pridej('BrnÄ›nÃ­', 'Max. HP', 'Odolnost proti pololidem', 'MagickÃ¡ odolnost', 'ZÃ¡klad pro pÅ™eÅ¾itÃ­ v soubojÃ­ch');
+      Pridej('Helma', 'Odolnost proti pololidem', 'MagickÃ¡ odolnost', 'Rychlost Ãºtoku / otrava', 'Podle protivnÃ­kÅ¯ a povolÃ¡nÃ­');
+      Pridej('Å tÃ­t', 'Odolnost proti pololidem', 'BlokovÃ¡nÃ­ ÃºtokÅ¯', 'Odolnost proti omrÃ¡ÄenÃ­', 'Kombinuj odolnosti podle soupeÅ™Å¯');
+      Pridej('NÃ¡hrdelnÃ­k', 'Max. HP', 'Odolnost proti pololidem', 'KritickÃ½ / prÅ¯nikovÃ½ zÃ¡sah', 'ÃštoÄnÃ© Äi obrannÃ© zamÄ›Å™enÃ­');
+      Pridej('NÃ¡ramek', 'Odolnost proti pololidem', 'MagickÃ¡ odolnost', 'Max. HP', 'Proti magii preferuj magickou odolnost');
+      Pridej('NÃ¡uÅ¡nice', 'Odolnost proti pololidem', 'Odolnost proti Å¡Ã­pÅ¯m', 'SÃ­la / HP', 'DolaÄ podle nejÄastÄ›jÅ¡Ã­ch soupeÅ™Å¯');
+      Pridej('Boty', 'Max. HP', 'Odolnost proti pololidem', 'KritickÃ½ / prÅ¯nikovÃ½ zÃ¡sah', 'Pohyb a pÅ™eÅ¾itÃ­ v PvP');
     end;
   finally
     lvDoporuceni.Items.EndUpdate;
   end;
   if LevelIndex <= 1 then
-    lblPoznamka.Caption := 'Tip: Na tomto levelu pouívej pøehled jako základ, ale vıbavu nepøetáèej draze. Konkrétní názvy a dostupnost bonusù ovìø ve høe.'
+    lblPoznamka.Caption := 'Tip: Na tomto levelu pouÅ¾Ã­vej pÅ™ehled jako zÃ¡klad, ale vÃ½bavu nepÅ™etÃ¡Äej draze. KonkrÃ©tnÃ­ nÃ¡zvy a dostupnost bonusÅ¯ ovÄ›Å™ ve hÅ™e.'
   else if LevelIndex >= 4 then
-    lblPoznamka.Caption := 'Endgame: bonusy proti konkrétní rase monster nebo konkrétní odolnosti èasto pøeváí nad univerzální sestavou. Ovìø limity serveru.'
+    lblPoznamka.Caption := 'Endgame: bonusy proti konkrÃ©tnÃ­ rase monster nebo konkrÃ©tnÃ­ odolnosti Äasto pÅ™evÃ¡Å¾Ã­ nad univerzÃ¡lnÃ­ sestavou. OvÄ›Å™ limity serveru.'
   else
-    lblPoznamka.Caption := 'Poøadí je orientaèní. Dostupné bonusy, jejich síla i nejlepší kombinace se mohou lišit podle nastavení TRITON serveru.';
+    lblPoznamka.Caption := 'PoÅ™adÃ­ je orientaÄnÃ­. DostupnÃ© bonusy, jejich sÃ­la i nejlepÅ¡Ã­ kombinace se mohou liÅ¡it podle nastavenÃ­ TRITON serveru.';
 end;
 
 end.

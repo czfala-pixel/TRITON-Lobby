@@ -1,4 +1,4 @@
-unit tDochazka;
+Ôªøunit tDochazka;
 
 interface
 
@@ -45,7 +45,7 @@ type
     FUpdating: Boolean;
     FOdemknuto: Boolean;
     procedure AktualizujStavOdemknuti;
-    function OverHesloVedenÌ: Boolean;
+    function OverHesloVeden√≠: Boolean;
     procedure NastavHlavickuGridu(const DatumPondeli: TDate);
     procedure PrepocitatRadek(ARow: Integer);
     procedure PridatRadekDoGridu(const Jmeno: string; const Dny: array of Boolean; Zaplaceno: Boolean);
@@ -60,13 +60,13 @@ var
   Form1: TForm1;
 
 const
-  // SEM VLOé SVOU ADRESU Z FIREBASE (bez lomÌtka na konci)
+  // SEM VLO≈Ω SVOU ADRESU Z FIREBASE (bez lom√≠tka na konci)
   FIREBASE_URL = 'https://triton-dungeon-default-rtdb.europe-west1.firebasedatabase.app';
   ZAKLADNI_POPLATEK = 3.00;
   SLEVA_ZA_DEN = 0.40;
 
-  // SHA-256 otisk hesla vedenÌ (v˝chozÌ heslo: TRITON2026)
-  // Pro zmÏnu hesla si vygeneruj nov˝ SHA-256 otisk mal˝mi pÌsmeny (hex)
+  // SHA-256 otisk hesla veden√≠ (v√Ωchoz√≠ heslo: TRITON2026)
+  // Pro zmƒõnu hesla si vygeneruj nov√Ω SHA-256 otisk mal√Ωmi p√≠smeny (hex)
   HESLO_VEDENI_SHA256 = 'cd44141c6cb89a1af36e937aab5edb97c2386ed4e615af6b12051a44a9248861';
 
 
@@ -76,14 +76,14 @@ implementation
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
-  GridDochazka.ColWidths[0] := 150; // JmÈno
+  GridDochazka.ColWidths[0] := 150; // Jm√©no
   for var i := 1 to 7 do
     GridDochazka.ColWidths[i] := 85; // Dny
   GridDochazka.ColWidths[8] := 85;  // Sleva
   GridDochazka.ColWidths[9] := 85;  // Poplatek
   GridDochazka.ColWidths[10] := 80; // Zaplaceno
 
-  GridDochazka.Cells[0, 0] := '»len cechu';
+  GridDochazka.Cells[0, 0] := 'ƒålen cechu';
   GridDochazka.Cells[8, 0] := 'Sleva';
   GridDochazka.Cells[9, 0] := 'Poplatek';
   GridDochazka.Cells[10, 0] := 'Zaplaceno';
@@ -104,32 +104,32 @@ begin
 
   if FOdemknuto then
   begin
-    btnOdemknout.Caption := 'Zamknout ˙pravy';
-    lblRezim.Caption := 'Reûim: VedenÌ (˙pravy povoleny)';
+    btnOdemknout.Caption := 'Zamknout √∫pravy';
+    lblRezim.Caption := 'Re≈æim: Veden√≠ (√∫pravy povoleny)';
     lblRezim.Font.Color := clGreen;
   end
   else
   begin
-    btnOdemknout.Caption := 'Odemknout ˙pravy';
-    lblRezim.Caption := 'Reûim: Jen ke ËtenÌ';
+    btnOdemknout.Caption := 'Odemknout √∫pravy';
+    lblRezim.Caption := 'Re≈æim: Jen ke ƒçten√≠';
     lblRezim.Font.Color := clMaroon;
   end;
 end;
 
-function TForm1.OverHesloVedenÌ: Boolean;
+function TForm1.OverHesloVeden√≠: Boolean;
 var
   ZadaneHeslo, HashZadane: string;
 begin
   Result := False;
   ZadaneHeslo := '';
-  if not InputQuery('P¯ihl·öenÌ vedenÌ cechu', 'Zadej heslo pro ˙pravy a z·pis:', ZadaneHeslo) then
+  if not InputQuery('P≈ôihl√°≈°en√≠ veden√≠ cechu', 'Zadej heslo pro √∫pravy a z√°pis:', ZadaneHeslo) then
     Exit;
 
   HashZadane := LowerCase(THashSHA2.GetHashString(ZadaneHeslo, SHA256));
   if SameText(HashZadane, HESLO_VEDENI_SHA256) then
     Result := True
   else
-    MessageDlg('Nespr·vnÈ heslo. Z˘st·v·ö v reûimu jen ke ËtenÌ.', mtWarning, [mbOK], 0);
+    MessageDlg('Nespr√°vn√© heslo. Z≈Øst√°v√°≈° v re≈æimu jen ke ƒçten√≠.', mtWarning, [mbOK], 0);
 end;
 
 procedure TForm1.btnOdemknoutClick(Sender: TObject);
@@ -139,7 +139,7 @@ begin
     FOdemknuto := False;
     AktualizujStavOdemknuti;
   end
-  else if OverHesloVedenÌ then
+  else if OverHesloVeden√≠ then
   begin
     FOdemknuto := True;
     AktualizujStavOdemknuti;
@@ -250,7 +250,7 @@ var
   Col, Row: Integer;
 begin
   if Button <> mbLeft then Exit;
-  if not FOdemknuto then Exit; // V reûimu jen ke ËtenÌ nelze p¯epÌnat doch·zku ani platby
+  if not FOdemknuto then Exit; // V re≈æimu jen ke ƒçten√≠ nelze p≈ôep√≠nat doch√°zku ani platby
 
   GridDochazka.MouseToCell(X, Y, Col, Row);
 
@@ -293,7 +293,7 @@ begin
   SelRow := GridDochazka.Row;
   if (SelRow <= 0) or (GridDochazka.Cells[0, SelRow] = '') then Exit;
 
-  if MessageDlg('Opravdu odebrat Ëlena "' + GridDochazka.Cells[0, SelRow] + '" z tohoto t˝dne?',
+  if MessageDlg('Opravdu odebrat ƒçlena "' + GridDochazka.Cells[0, SelRow] + '" z tohoto t√Ωdne?',
     mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
     if GridDochazka.RowCount = 2 then
@@ -321,7 +321,7 @@ begin
 
   DatumPondeli := StartOfTheWeek(Date);
   NovyKlic := FormatDateTime('yyyy-mm-dd', DatumPondeli);
-  if not InputQuery('Nov˝ t˝den', 'Zadej datum pondÏlÌ (RRRR-MM-DD):', NovyKlic) then Exit;
+  if not InputQuery('Nov√Ω t√Ωden', 'Zadej datum pondƒõl√≠ (RRRR-MM-DD):', NovyKlic) then Exit;
 
   if cbTydny.Items.IndexOf(NovyKlic) = -1 then
     cbTydny.Items.Add(NovyKlic);
@@ -356,7 +356,7 @@ begin
   if FUpdating then Exit;
   if not FOdemknuto then
   begin
-    lblStav.Caption := 'UloûenÌ zablokov·no (reûim jen ke ËtenÌ)';
+    lblStav.Caption := 'Ulo≈æen√≠ zablokov√°no (re≈æim jen ke ƒçten√≠)';
     Exit;
   end;
 
@@ -383,13 +383,13 @@ begin
     Stream := TStringStream.Create(JsonRoot.ToJSON, TEncoding.UTF8);
     try
       Http.Put(FIREBASE_URL + '/tydny/' + Klic + '.json', Stream);
-      lblStav.Caption := 'Uloûeno v cloudu (' + FormatDateTime('hh:nn:ss', Now) + ')';
+      lblStav.Caption := 'Ulo≈æeno v cloudu (' + FormatDateTime('hh:nn:ss', Now) + ')';
     finally
       Stream.Free;
     end;
   except
     on E: Exception do
-      lblStav.Caption := 'Chyba odesÌl·nÌ: ' + E.Message;
+      lblStav.Caption := 'Chyba odes√≠l√°n√≠: ' + E.Message;
   end;
   Http.Free;
   JsonRoot.Free;
@@ -442,7 +442,7 @@ begin
 
     NactiTydenZCloudu(AktualniKlicTydne);
   except
-    lblStav.Caption := 'Offline reûim (nelze se p¯ipojit k datab·zi)';
+    lblStav.Caption := 'Offline re≈æim (nelze se p≈ôipojit k datab√°zi)';
   end;
   Http.Free;
 end;
@@ -497,10 +497,10 @@ begin
       end;
     end;
     GridDochazka.Invalidate;
-    lblStav.Caption := 'Synchronizov·no (' + FormatDateTime('hh:nn:ss', Now) + ')';
+    lblStav.Caption := 'Synchronizov√°no (' + FormatDateTime('hh:nn:ss', Now) + ')';
   except
     on E: Exception do
-      lblStav.Caption := 'Chyba stahov·nÌ: ' + E.Message;
+      lblStav.Caption := 'Chyba stahov√°n√≠: ' + E.Message;
   end;
   Http.Free;
   FUpdating := False;
@@ -534,7 +534,7 @@ var
 begin
   SL := TStringList.Create;
   try
-    SL.Add('**TRITON ñ P¯ehled poplatk˘ (' + AktualniKlicTydne + ')**');
+    SL.Add('**TRITON ‚Äì P≈ôehled poplatk≈Ø (' + AktualniKlicTydne + ')**');
     SL.Add('```');
     for var r := 1 to GridDochazka.RowCount - 1 do
     begin
@@ -543,7 +543,7 @@ begin
         if GridDochazka.Cells[10, r] = '1' then
           StavPlatby := '[ZAPLACENO]'
         else
-          StavPlatby := '[DLUéÕ]    ';
+          StavPlatby := '[DLU≈Ω√ç]    ';
 
         SL.Add(Format('%-18s | Sleva: %-6s | Poplatek: %-6s | %s',
           [GridDochazka.Cells[0, r],
@@ -554,7 +554,7 @@ begin
     end;
     SL.Add('```');
     Clipboard.AsText := SL.Text;
-    ShowMessage('P¯ehled byl zkopÌrov·n do schr·nky. StaËÌ vloûit na Discord (Ctrl+V).');
+    ShowMessage('P≈ôehled byl zkop√≠rov√°n do schr√°nky. Staƒç√≠ vlo≈æit na Discord (Ctrl+V).');
   finally
     SL.Free;
   end;
