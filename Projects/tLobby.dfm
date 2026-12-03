@@ -125,10 +125,11 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Krmen'#237' mazl'#237#269'ka'
-    Enabled = False
     TabOrder = 10
+    OnClick = btnMazelClick
   end
   object Timer1: TTimer
+    OnTimer = Timer1Timer
     Left = 144
     Top = 96
   end

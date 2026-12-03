@@ -27,6 +27,7 @@ type
     TrayIcon1: TTrayIcon;
     PopupMenu1: TPopupMenu;
     ApplicationEvents1: TApplicationEvents;
+
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
     procedure btnEventyClick(Sender: TObject);
@@ -38,11 +39,17 @@ type
     procedure ApplicationEvents1Minimize(Sender: TObject);
     procedure TrayIcon1DblClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure btnMazelClick(Sender: TObject);
+    procedure Timer1Timer(Sender: TObject);
+
   private
+    SekundMazel: Integer;
+    function FormatujCasHHMMSS(Sekund: Integer): string;
     procedure OpenUrl(const AUrl: string);
     procedure HideToTray;
     procedure RestoreFromTray;
   public
+
   end;
 
 var
@@ -331,6 +338,48 @@ procedure TLobbyForm.btnHerbareniClick(Sender: TObject);
 begin
   SecondaryForm.Show;
   SecondaryForm.BringToFront;
+end;
+
+function TLobbyForm.FormatujCasHHMMSS(Sekund: Integer): string;
+var
+  Hodin, Minuty, Sekundy: Integer;
+begin
+  Hodin := Sekund div 3600;
+  Minuty := (Sekund mod 3600) div 60;
+  Sekundy := Sekund mod 60;
+  Result := Format('%.2d:%.2d:%.2d', [Hodin, Minuty, Sekundy]);
+end;
+
+procedure TLobbyForm.btnMazelClick(Sender: TObject);
+begin
+  SekundMazel := 2 * 3600; // 2 hodiny = 7200 sekund
+  btnMazel.Caption := FormatujCasHHMMSS(SekundMazel); // Zobrazí 02:00:00
+  Timer1.Enabled := True;
+end;
+
+procedure TLobbyForm.Timer1Timer(Sender: TObject);
+begin
+  if SekundMazel > 0 then
+  begin
+    Dec(SekundMazel);
+    btnMazel.Caption := FormatujCasHHMMSS(SekundMazel);
+
+    if SekundMazel = 0 then
+    begin
+      Timer1.Enabled := False;
+      btnMazel.Caption := 'Krmení mazlíèka';
+
+      // Zvukové upozornìní + okno vždy navrchu i pøi minimalizaci do traye
+      MessageBeep(MB_ICONINFORMATION);
+      TThread.CreateAnonymousThread(
+        procedure
+        begin
+          MessageBox(0, 'Nakrm svého mazlíèka!', 'Krmení mazlíèka',
+            MB_OK or MB_ICONINFORMATION or MB_TOPMOST or MB_SETFOREGROUND);
+        end
+      ).Start;
+    end;
+  end;
 end;
 
 procedure TLobbyForm.OpenUrl(const AUrl: string);

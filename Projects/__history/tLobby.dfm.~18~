@@ -10,9 +10,10 @@ object LobbyForm: TLobbyForm
   Font.Height = -11
   Font.Name = 'Tahoma'
   Font.Style = []
+  OnCloseQuery = FormCloseQuery
   TextHeight = 13
   object lblUpdateStatus: TLabel
-    Left = 152
+    Left = 96
     Top = 303
     Width = 3
     Height = 13
@@ -28,7 +29,7 @@ object LobbyForm: TLobbyForm
   end
   object btnHerbareni: TButton
     Left = 200
-    Top = 17
+    Top = 88
     Width = 121
     Height = 41
     Caption = 'Herba'#345'en'#237
@@ -36,8 +37,8 @@ object LobbyForm: TLobbyForm
     OnClick = btnHerbareniClick
   end
   object btnEventy: TButton
-    Left = 24
-    Top = 88
+    Left = 200
+    Top = 17
     Width = 121
     Height = 41
     Caption = 'Eventy'
@@ -77,7 +78,7 @@ object LobbyForm: TLobbyForm
   end
   object btnHelper: TButton
     Left = 24
-    Top = 160
+    Top = 224
     Width = 121
     Height = 41
     Caption = 'Helper'
@@ -86,7 +87,7 @@ object LobbyForm: TLobbyForm
   end
   object btnOsvicenstvi: TButton
     Left = 200
-    Top = 160
+    Top = 224
     Width = 121
     Height = 41
     Caption = 'Osv'#237'censtv'#237
@@ -95,11 +96,11 @@ object LobbyForm: TLobbyForm
   end
   object btnVylepsovani: TButton
     Left = 200
-    Top = 88
+    Top = 158
     Width = 121
     Height = 41
     Hint = 'WORK IN PROGRESS'
-    Caption = 'Kalkul'#225'tor uppek'
+    Caption = 'Kalkul'#225'tor uppek'#13#10'WORK IN PROGRESS'
     ParentShowHint = False
     ShowHint = True
     TabOrder = 8
@@ -107,23 +108,42 @@ object LobbyForm: TLobbyForm
   end
   object btnBonusy: TButton
     Left = 24
-    Top = 232
+    Top = 158
     Width = 121
     Height = 41
     Hint = 'WORK IN PROGRESS'
-    Caption = 'Bonusy'
+    Caption = 'Bonusy'#13#10'WORK IN PROGRESS'
+    Enabled = False
     ParentShowHint = False
     ShowHint = True
     TabOrder = 9
     OnClick = btnBonusyClick
   end
   object btnMazel: TButton
-    Left = 200
-    Top = 232
+    Left = 24
+    Top = 88
     Width = 121
     Height = 41
     Caption = 'Krmen'#237' mazl'#237#269'ka'
     Enabled = False
     TabOrder = 10
+  end
+  object Timer1: TTimer
+    Left = 144
+    Top = 96
+  end
+  object TrayIcon1: TTrayIcon
+    OnDblClick = TrayIcon1DblClick
+    Left = 128
+    Top = 272
+  end
+  object PopupMenu1: TPopupMenu
+    Left = 224
+    Top = 272
+  end
+  object ApplicationEvents1: TApplicationEvents
+    OnMinimize = ApplicationEvents1Minimize
+    Left = 24
+    Top = 272
   end
 end

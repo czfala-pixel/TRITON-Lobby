@@ -6,8 +6,8 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.ShellAPI, System.SysUtils, System.Variants, System.Classes,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, System.UITypes,
   tDochazka, tHerbareni, tEventy, Vcl.ExtCtrls, System.JSON, System.Net.HttpClient,
-  System.IOUtils, System.Net.URLClient, System.Hash, tVylepsovani,
-  System.Net.HttpClientComponent, Vcl.ComCtrls;
+  System.IOUtils, System.Net.URLClient, System.Hash, tVylepsovani, tBonusy,
+  System.Net.HttpClientComponent, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus;
 
 type
   TLobbyForm = class(TForm)
@@ -23,6 +23,10 @@ type
     btnVylepsovani: TButton;
     btnBonusy: TButton;
     btnMazel: TButton;
+    Timer1: TTimer;
+    TrayIcon1: TTrayIcon;
+    PopupMenu1: TPopupMenu;
+    ApplicationEvents1: TApplicationEvents;
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
     procedure btnEventyClick(Sender: TObject);
@@ -30,8 +34,14 @@ type
     procedure btnHelperClick(Sender: TObject);
     procedure btnOsvicenstviClick(Sender: TObject);
     procedure btnVylepsovaniClick(Sender: TObject);
+    procedure btnBonusyClick(Sender: TObject);
+    procedure ApplicationEvents1Minimize(Sender: TObject);
+    procedure TrayIcon1DblClick(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
   private
     procedure OpenUrl(const AUrl: string);
+    procedure HideToTray;
+    procedure RestoreFromTray;
   public
   end;
 
@@ -114,9 +124,10 @@ begin
   Halt(0);
 end;
 
+
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '3.1.1.1';
+  CURRENT_APP_VERSION = '3.2.1.2';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -247,6 +258,63 @@ begin
   end;
 end;
 
+
+procedure TLobbyForm.HideToTray;
+  var
+  I: Integer;
+  begin
+    for I := 0 to Screen.FormCount -1 do
+    begin
+      if Screen.Forms[I].Visible then
+    begin
+      Screen.Forms[I].Tag := 1;  // Zapamatuje si otevøené okno
+      Screen.Forms[I].Hide;
+    end
+    else
+      Screen.Forms[I].Tag := 0;
+    end;
+      TrayIcon1.Visible := True;
+  end;
+
+procedure TLobbyForm.RestoreFromTray;
+var
+  I: Integer;
+begin
+  for I := 0 to Screen.FormCount - 1 do
+  begin
+    if Screen.Forms[I].Tag = 1 then
+    begin
+      Screen.Forms[I].Show;
+      Screen.Forms[I].WindowState := wsNormal;
+      Screen.Forms[I].Tag := 0;
+    end;
+  end;
+
+  Application.BringToFront;
+end;
+
+procedure TLobbyForm.TrayIcon1DblClick(Sender: TObject);
+begin
+  RestoreFromTray;
+end;
+
+procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := False;
+  HideToTray;
+end;
+
+procedure TLobbyForm.ApplicationEvents1Minimize(Sender: TObject);
+begin
+  HideToTray;
+end;
+
+procedure TLobbyForm.btnBonusyClick(Sender: TObject);
+begin
+  frmBonusy.Show;
+  frmBonusy.BringToFront;
+end;
+
 procedure TLobbyForm.btnDochazkaClick(Sender: TObject);
 begin
   Form1.Show;
@@ -296,5 +364,6 @@ begin
   frmVylepsovani.Show;
   frmVylepsovani.BringToFront;
 end;
+
 
 end.
