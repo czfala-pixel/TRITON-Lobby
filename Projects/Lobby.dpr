@@ -1,4 +1,4 @@
-﻿program Lobby;
+program Lobby;
 
 uses
   Vcl.Forms,
@@ -27,5 +27,6 @@ begin
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TfrmBonusy, frmBonusy);
   Application.CreateForm(TFormBug, FormBug);
+  Application.OnException := FormBug.HandleApplicationException;
   Application.Run;
 end.

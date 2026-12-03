@@ -3,7 +3,7 @@ object LobbyForm: TLobbyForm
   Top = 0
   Caption = 'Lobby'
   ClientHeight = 374
-  ClientWidth = 347
+  ClientWidth = 348
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -47,9 +47,9 @@ object LobbyForm: TLobbyForm
   end
   object Panel1: TPanel
     Left = 0
-    Top = 336
-    Width = 347
-    Height = 38
+    Top = 345
+    Width = 348
+    Height = 29
     Align = alBottom
     Caption = 'Copyright '#169' Hajp 2026. V'#353'echna pr'#225'va vyhrazena'
     Font.Charset = DEFAULT_CHARSET
@@ -61,18 +61,18 @@ object LobbyForm: TLobbyForm
     TabOrder = 3
   end
   object btnAktualizovat: TButton
-    Left = 0
-    Top = 312
-    Width = 75
+    Left = 24
+    Top = 291
+    Width = 121
     Height = 25
     Caption = 'Aktualizovat'
     TabOrder = 4
     OnClick = btnAktualizovatClick
   end
   object pbUpdate: TProgressBar
-    Left = 96
-    Top = 320
-    Width = 145
+    Left = 24
+    Top = 322
+    Width = 297
     Height = 17
     TabOrder = 5
   end
@@ -93,6 +93,15 @@ object LobbyForm: TLobbyForm
     Caption = 'Osv'#237'censtv'#237
     TabOrder = 7
     OnClick = btnOsvicenstviClick
+  end
+  object btnBugReport: TButton
+    Left = 200
+    Top = 291
+    Width = 121
+    Height = 25
+    Caption = 'Nahl'#225'sit chybu'
+    TabOrder = 11
+    OnClick = btnBugReportClick
   end
   object btnVylepsovani: TButton
     Left = 200
@@ -130,21 +139,20 @@ object LobbyForm: TLobbyForm
   end
   object Timer1: TTimer
     OnTimer = Timer1Timer
-    Left = 144
-    Top = 96
+    Left = 152
   end
   object TrayIcon1: TTrayIcon
     OnDblClick = TrayIcon1DblClick
-    Left = 128
-    Top = 272
+    Left = 152
+    Top = 152
   end
   object PopupMenu1: TPopupMenu
-    Left = 224
-    Top = 272
+    Left = 152
+    Top = 56
   end
   object ApplicationEvents1: TApplicationEvents
     OnMinimize = ApplicationEvents1Minimize
-    Left = 24
-    Top = 272
+    Left = 152
+    Top = 104
   end
 end

@@ -22,6 +22,7 @@ type
     btnVylepsovani: TButton;
     btnBonusy: TButton;
     btnMazel: TButton;
+    btnBugReport: TButton;
     Timer1: TTimer;
     TrayIcon1: TTrayIcon;
     PopupMenu1: TPopupMenu;
@@ -35,6 +36,7 @@ type
     procedure btnOsvicenstviClick(Sender: TObject);
     procedure btnVylepsovaniClick(Sender: TObject);
     procedure btnBonusyClick(Sender: TObject);
+    procedure btnBugReportClick(Sender: TObject);
     procedure ApplicationEvents1Minimize(Sender: TObject);
     procedure TrayIcon1DblClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -133,7 +135,7 @@ end;
 
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '3.2.1.2';
+  CURRENT_APP_VERSION = '3.3.2.1';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -319,6 +321,11 @@ procedure TLobbyForm.btnBonusyClick(Sender: TObject);
 begin
   frmBonusy.Show;
   frmBonusy.BringToFront;
+end;
+
+procedure TLobbyForm.btnBugReportClick(Sender: TObject);
+begin
+  FormBug.OpenBugReport;
 end;
 
 procedure TLobbyForm.btnDochazkaClick(Sender: TObject);
