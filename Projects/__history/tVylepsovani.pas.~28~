@@ -15,11 +15,11 @@ type
   end;
 
   TUrovenVylepseni = record
-    StupenPoVylepseni: Integer; // 1 = z +0 na +1, ..., 9 = z +8 na +9
+    StupenPoVylepseni: Integer; // 1 = z +0 na +1, ..., 9 = z +8 na +9, 10 = Pøekov
     Suroviny: TArray<TSurovinaItem>;
   end;
 
-  TTypPredmetu = record
+  TSadaPredmetu = record
     Nazev: string;
     MinStupen: Integer;
     MaxStupen: Integer;
@@ -29,6 +29,7 @@ type
   TfrmVylepsovani = class(TForm)
     pnlNastaveni: TPanel;
     lblTyp: TLabel;
+    cbmSadaPredmetu: TComboBox;
     cmbTypPredmetu: TComboBox;
     lblOd: TLabel;
     lblDo: TLabel;
@@ -38,13 +39,15 @@ type
     ilSuroviny: TImageList;
     cmbStupenDo: TComboBox;
     cmbStupenOd: TComboBox;
+    lblCopyright: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure btnVypocitatClick(Sender: TObject);
     procedure btnKopirovatClick(Sender: TObject);
     procedure ZmenaParametru(Sender: TObject);
   private
-    FData: TArray<TTypPredmetu>;
+    FSady: TArray<TSadaPredmetu>;
     procedure NaplnRecepty;
+    procedure NaplnTypyPredmetu;
     procedure NaplnRozsahStupnu;
     procedure VypocitejAZobraz;
     function PopisStupne(AStupen: Integer): string;
@@ -76,6 +79,15 @@ begin
     Result.Suroviny[i] := ASuroviny[i];
 end;
 
+function VytvorUrovneSmaragdovy: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
+
+function VytvorUrovneSafirovy: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
 
 function VytvorUrovneObsidian: TArray<TUrovenVylepseni>;
 begin
@@ -181,19 +193,19 @@ begin
       Surovina('Yang', 470000000000)
     ]),
     Uroven(4, [
-      Surovina('Pytlík', 60),
+      Surovina('Mìšec rubínù', 60),
       Surovina('Lopata', 400),
       Surovina('Zelená perla', 30),
       Surovina('Yang', 520000000000)
     ]),
     Uroven(5, [
-      Surovina('Pytlík', 75),
+      Surovina('Mìšec rubínù', 75),
       Surovina('Lopata', 800),
       Surovina('Fialová perla', 30),
       Surovina('Yang', 560000000000)
     ]),
     Uroven(6, [
-      Surovina('Pytlík', 90),
+      Surovina('Mìšec rubínù', 90),
       Surovina('Lopata', 1200),
       Surovina('Èerná perla', 30),
       Surovina('Yang', 600000000000)
@@ -318,6 +330,78 @@ begin
   ];
 end;
 
+function VytvorUrovneLavove: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
+
+function VytvorUrovneUplnkove: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
+
+function VytvorUrovneCitrinove: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
+
+function VytvorUrovneRozpolcene: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
+
+function VytvorUrovneTemneEnergie: TArray<TUrovenVylepseni>;
+begin
+  Result := nil;
+end;
+
+procedure TfrmVylepsovani.NaplnRecepty;
+  procedure PridejSadu(const ANazev: string; AMinStupen, AMaxStupen: Integer;
+    const AUrovne: TArray<TUrovenVylepseni>);
+  var
+    Idx: Integer;
+  begin
+    Idx := Length(FSady);
+    SetLength(FSady, Idx + 1);
+    FSady[Idx].Nazev := ANazev;
+    FSady[Idx].MinStupen := AMinStupen;
+    FSady[Idx].MaxStupen := AMaxStupen;
+    FSady[Idx].Urovne := AUrovne;
+  end;
+
+begin
+  FSady := nil;
+  PridejSadu('Smaragdový', 0, 10, VytvorUrovneSmaragdovy);
+  PridejSadu('Safírový', 0, 10, VytvorUrovneSafirovy);
+  PridejSadu('Obsidiánové', 0, 10, VytvorUrovneObsidian);
+  PridejSadu('Rytíøské', 0, 10, VytvorUrovneRytirska);
+  PridejSadu('Pozlacené', 0, 10, VytvorUrovnePozlacena);
+  PridejSadu('Lávové', 0, 10, VytvorUrovneLavove);
+  PridejSadu('Úplòkové', 0, 10, VytvorUrovneUplnkove);
+  PridejSadu('Citrínové', 0, 10, VytvorUrovneCitrinove);
+  PridejSadu('Rozpolcené', 0, 10, VytvorUrovneRozpolcene);
+  PridejSadu('Temné energie', 0, 10, VytvorUrovneTemneEnergie);
+end;
+
+procedure TfrmVylepsovani.NaplnTypyPredmetu;
+begin
+  cmbTypPredmetu.Items.BeginUpdate;
+  try
+    cmbTypPredmetu.Items.Clear;
+    cmbTypPredmetu.Items.Add('Helma');
+    cmbTypPredmetu.Items.Add('Štít');
+    cmbTypPredmetu.Items.Add('Náušnice');
+    cmbTypPredmetu.Items.Add('Náramek');
+    cmbTypPredmetu.Items.Add('Náhrdelník');
+    cmbTypPredmetu.Items.Add('Boty');
+  finally
+    cmbTypPredmetu.Items.EndUpdate;
+  end;
+
+  if cmbTypPredmetu.Items.Count > 0 then
+    cmbTypPredmetu.ItemIndex := 0;
+end;
+
 procedure TfrmVylepsovani.FormCreate(Sender: TObject);
 var
   i: Integer;
@@ -340,74 +424,23 @@ begin
   Col.Alignment := taRightJustify;
 
   NaplnRecepty;
+  NaplnTypyPredmetu;
 
-  cmbTypPredmetu.Items.Clear;
-  for i := 0 to High(FData) do
-    cmbTypPredmetu.Items.Add(FData[i].Nazev);
+  cbmSadaPredmetu.Items.Clear;
+  for i := 0 to High(FSady) do
+    cbmSadaPredmetu.Items.Add(FSady[i].Nazev);
 
-  if cmbTypPredmetu.Items.Count > 0 then
-    cmbTypPredmetu.ItemIndex := 0;
+  if cbmSadaPredmetu.Items.Count > 0 then
+    cbmSadaPredmetu.ItemIndex := 0;
 
   NaplnRozsahStupnu;
   VypocitejAZobraz;
 end;
 
-procedure TfrmVylepsovani.NaplnRecepty;
-const
-  ZakladniPredmety: array[0..5] of string = (
-    'Helma', 'Štít', 'Náušnice', 'Náramek', 'Náhrdelník', 'Boty'
-  );
-  SadyNazvy: array[0..4] of string = (
-    'helma', 'náušnice', 'štít', 'náhrdelník', 'boty'
-  );
-
-  procedure PridejSadu(const APredponaZenska, APredponaMuzska, APredponaMnozna: string;
-    const AUrovne: TArray<TUrovenVylepseni>);
-  var
-    k, Idx: Integer;
-    PlnyNazev: string;
-  begin
-    for k := 0 to High(SadyNazvy) do
-    begin
-      case k of
-        0: PlnyNazev := APredponaZenska + ' ' + SadyNazvy[k];
-        1, 4: PlnyNazev := APredponaMnozna + ' ' + SadyNazvy[k];
-        2, 3: PlnyNazev := APredponaMuzska + ' ' + SadyNazvy[k];
-      end;
-
-      Idx := Length(FData);
-      SetLength(FData, Idx + 1);
-      FData[Idx].Nazev := PlnyNazev;
-      FData[Idx].MinStupen := 0;
-      FData[Idx].MaxStupen := 10;
-      FData[Idx].Urovne := AUrovne;
-    end;
-  end;
-
-var
-  i: Integer;
-  UrovneSpolecne: TArray<TUrovenVylepseni>;
-begin
-  FData := nil;
-
-  SetLength(FData, Length(ZakladniPredmety));
-  for i := 0 to High(ZakladniPredmety) do
-  begin
-    FData[i].Nazev := ZakladniPredmety[i];
-    FData[i].MinStupen := 0;
-    FData[i].MaxStupen := 9;
-    FData[i].Urovne := UrovneSpolecne;
-  end;
-
-  PridejSadu('Obsidiánová', 'Obsidiánový', 'Obsidiánové', VytvorUrovneObsidian);
-  PridejSadu('Rytíøská', 'Rytíøský', 'Rytíøské', VytvorUrovneRytirska);
-  PridejSadu('Pozlacená', 'Pozlacený', 'Pozlacené', VytvorUrovnePozlacena);
-end;
-
 function TfrmVylepsovani.PopisStupne(AStupen: Integer): string;
 begin
   if AStupen = 10 then
-    Result := '+10 (Pøekov)'
+    Result := 'Pøekov'
   else
     Result := Format('+%d', [AStupen]);
 end;
@@ -416,22 +449,22 @@ procedure TfrmVylepsovani.NaplnRozsahStupnu;
 var
   Idx, Stupen, PredchoziOd, PredchoziDo: Integer;
 begin
-  Idx := cmbTypPredmetu.ItemIndex;
-  if (Idx < 0) or (Idx > High(FData)) then
+  Idx := cbmSadaPredmetu.ItemIndex;
+  if (Idx < 0) or (Idx > High(FSady)) then
     Exit;
 
-  PredchoziOd := FData[Idx].MinStupen;
+  PredchoziOd := FSady[Idx].MinStupen;
   if cmbStupenOd.ItemIndex >= 0 then
     PredchoziOd := Integer(cmbStupenOd.Items.Objects[cmbStupenOd.ItemIndex]);
 
-  PredchoziDo := FData[Idx].MaxStupen;
+  PredchoziDo := FSady[Idx].MaxStupen;
   if cmbStupenDo.ItemIndex >= 0 then
     PredchoziDo := Integer(cmbStupenDo.Items.Objects[cmbStupenDo.ItemIndex]);
 
   cmbStupenOd.Items.BeginUpdate;
   try
     cmbStupenOd.Items.Clear;
-    for Stupen := FData[Idx].MinStupen to FData[Idx].MaxStupen - 1 do
+    for Stupen := FSady[Idx].MinStupen to FSady[Idx].MaxStupen - 1 do
       cmbStupenOd.Items.AddObject(PopisStupne(Stupen), TObject(Stupen));
   finally
     cmbStupenOd.Items.EndUpdate;
@@ -440,7 +473,7 @@ begin
   cmbStupenDo.Items.BeginUpdate;
   try
     cmbStupenDo.Items.Clear;
-    for Stupen := FData[Idx].MinStupen + 1 to FData[Idx].MaxStupen do
+    for Stupen := FSady[Idx].MinStupen + 1 to FSady[Idx].MaxStupen do
       cmbStupenDo.Items.AddObject(PopisStupne(Stupen), TObject(Stupen));
   finally
     cmbStupenDo.Items.EndUpdate;
@@ -543,20 +576,22 @@ begin
     Result := 36
   else if SameText(ANazev, 'Tesák draèího krále') then
     Result := 37
+  else if SameText(ANazev, 'Mìšec rubínù') then
+    Result := 38
   else
     Result := -1;
 end;
 
 function TfrmVylepsovani.FormatujMnozstvi(const ANazev: string; AHodnota: Int64): string;
+var
+  HodnotaB: Double;
+  TextB: string;
 begin
   if SameText(ANazev, 'Yang') then
   begin
-    if AHodnota >= 1000000000000 then
-      Result := Format('%.3f B (%s)', [AHodnota / 1000000000000.0, FormatFloat('#,##0', AHodnota)])
-    else if AHodnota >= 1000000000 then
-      Result := Format('%.0f KkK (%s)', [AHodnota / 1000000000.0, FormatFloat('#,##0', AHodnota)])
-    else
-      Result := Format('%.0f kk (%s)', [AHodnota / 1000000.0, FormatFloat('#,##0', AHodnota)]);
+    HodnotaB := AHodnota / 1000000000000.0;
+    TextB := FormatFloat('0.###', HodnotaB);
+    Result := TextB + 'B';
   end
   else
     Result := FormatFloat('#,##0', AHodnota) + ' ks';
@@ -564,7 +599,7 @@ end;
 
 procedure TfrmVylepsovani.ZmenaParametru(Sender: TObject);
 begin
-  if Sender = cmbTypPredmetu then
+  if Sender = cbmSadaPredmetu then
     NaplnRozsahStupnu;
   VypocitejAZobraz;
 end;
@@ -581,7 +616,8 @@ var
 begin
   SL := TStringList.Create;
   try
-    SL.Add(Format('%s | %s -> %s', [
+    SL.Add(Format('%s - %s | %s -> %s', [
+      cbmSadaPredmetu.Text,
       cmbTypPredmetu.Text,
       cmbStupenOd.Text,
       cmbStupenDo.Text
@@ -599,7 +635,7 @@ end;
 
 procedure TfrmVylepsovani.VypocitejAZobraz;
 var
-  IdxTyp, StupenOd, StupenDo, Krok, i: Integer;
+  IdxSada, StupenOd, StupenDo, Krok, i: Integer;
   Soucty: TDictionary<string, Int64>;
   Poradi: TList<string>;
   Urov: TUrovenVylepseni;
@@ -607,8 +643,11 @@ var
   NazevSur: string;
   Item: TListItem;
 begin
-  IdxTyp := cmbTypPredmetu.ItemIndex;
-  if (IdxTyp < 0) or (IdxTyp > High(FData)) then
+  IdxSada := cbmSadaPredmetu.ItemIndex;
+  if (IdxSada < 0) or (IdxSada > High(FSady)) then
+    Exit;
+
+  if cmbTypPredmetu.ItemIndex < 0 then
     Exit;
 
   if (cmbStupenOd.ItemIndex < 0) or (cmbStupenDo.ItemIndex < 0) then
@@ -634,9 +673,9 @@ begin
     try
       for Krok := StupenOd + 1 to StupenDo do
       begin
-        for i := 0 to High(FData[IdxTyp].Urovne) do
+        for i := 0 to High(FSady[IdxSada].Urovne) do
         begin
-          Urov := FData[IdxTyp].Urovne[i];
+          Urov := FSady[IdxSada].Urovne[i];
           if Urov.StupenPoVylepseni = Krok then
           begin
             for Sur in Urov.Suroviny do
@@ -679,4 +718,3 @@ begin
 end;
 
 end.
-```[cite: 2, 3, 4, 6, 7]

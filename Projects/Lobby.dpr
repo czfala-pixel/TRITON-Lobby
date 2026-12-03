@@ -8,7 +8,8 @@ uses
   tHerbareni in 'tHerbareni.pas' {SecondaryForm},
   Vcl.Themes,
   Vcl.Styles,
-  tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani};
+  tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
+  tBonusy in 'tBonusy.pas' {Bonusy};
 
 {$R *.res}
 
@@ -23,5 +24,6 @@ begin
   Application.CreateForm(TSecondaryForm, SecondaryForm);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+  Application.CreateForm(TfrmBonusy, frmBonusy);
   Application.Run;
 end.

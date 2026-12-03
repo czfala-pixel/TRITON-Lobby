@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.ShellAPI, System.SysUtils, System.Variants, System.Classes,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, System.UITypes,
   tDochazka, tHerbareni, tEventy, Vcl.ExtCtrls, System.JSON, System.Net.HttpClient,
-  System.IOUtils, System.Net.URLClient, System.Hash, tVylepsovani,
+  System.IOUtils, System.Net.URLClient, System.Hash, tVylepsovani, tBonusy,
   System.Net.HttpClientComponent, Vcl.ComCtrls;
 
 type
@@ -21,6 +21,9 @@ type
     btnHelper: TButton;
     btnOsvicenstvi: TButton;
     btnVylepsovani: TButton;
+    btnBonusy: TButton;
+    btnMazel: TButton;
+    Timer1: TTimer;
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
     procedure btnEventyClick(Sender: TObject);
@@ -28,6 +31,7 @@ type
     procedure btnHelperClick(Sender: TObject);
     procedure btnOsvicenstviClick(Sender: TObject);
     procedure btnVylepsovaniClick(Sender: TObject);
+    procedure btnBonusyClick(Sender: TObject);
   private
     procedure OpenUrl(const AUrl: string);
   public
@@ -114,7 +118,7 @@ end;
 
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '2.2.2.1';
+  CURRENT_APP_VERSION = '3.1.1.1';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -243,6 +247,12 @@ begin
   finally
     btnAktualizovat.Enabled := True;
   end;
+end;
+
+procedure TLobbyForm.btnBonusyClick(Sender: TObject);
+begin
+  frmBonusy.Show;
+  frmBonusy.BringToFront;
 end;
 
 procedure TLobbyForm.btnDochazkaClick(Sender: TObject);
