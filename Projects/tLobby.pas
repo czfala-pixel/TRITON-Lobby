@@ -26,6 +26,8 @@ type
     Timer1: TTimer;
     TrayIcon1: TTrayIcon;
     PopupMenu1: TPopupMenu;
+    miOtevrit: TMenuItem;
+    miUkoncit: TMenuItem;
     ApplicationEvents1: TApplicationEvents;
 
     procedure btnDochazkaClick(Sender: TObject);
@@ -42,9 +44,12 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure btnMazelClick(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
+    procedure miOtevritClick(Sender: TObject);
+    procedure miUkoncitClick(Sender: TObject);
 
   private
     SekundMazel: Integer;
+    FAllowClose: Boolean;
     function FormatujCasHHMMSS(Sekund: Integer): string;
     procedure OpenUrl(const AUrl: string);
     procedure HideToTray;
@@ -298,6 +303,7 @@ begin
     end;
   end;
 
+  TrayIcon1.Visible := False;
   Application.BringToFront;
 end;
 
@@ -306,10 +312,56 @@ begin
   RestoreFromTray;
 end;
 
-procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+procedure TLobbyForm.miOtevritClick(Sender: TObject);
 begin
-  CanClose := False;
-  HideToTray;
+  RestoreFromTray;
+end;
+
+procedure TLobbyForm.miUkoncitClick(Sender: TObject);
+begin
+  FAllowClose := True;
+  Close;
+end;
+
+procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+var
+  Dialog: TForm;
+  I: Integer;
+  Button: TButton;
+begin
+  if FAllowClose then
+  begin
+    CanClose := True;
+    TrayIcon1.Visible := False;
+    Exit;
+  end;
+
+  Dialog := CreateMessageDialog('Chcete nechat běžet na pozadí?',
+    mtConfirmation, [mbYes, mbNo]);
+  try
+    for I := 0 to Dialog.ComponentCount - 1 do
+      if Dialog.Components[I] is TButton then
+      begin
+        Button := TButton(Dialog.Components[I]);
+        if Button.ModalResult = mrYes then
+          Button.Caption := 'Ano'
+        else if Button.ModalResult = mrNo then
+          Button.Caption := 'Ne';
+      end;
+
+    if Dialog.ShowModal = mrYes then
+    begin
+      CanClose := False;
+      HideToTray;
+    end
+    else
+    begin
+      CanClose := True;
+      TrayIcon1.Visible := False;
+    end;
+  finally
+    Dialog.Free;
+  end;
 end;
 
 procedure TLobbyForm.ApplicationEvents1Minimize(Sender: TObject);

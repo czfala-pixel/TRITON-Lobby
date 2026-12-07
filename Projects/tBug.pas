@@ -1,4 +1,4 @@
-unit tBug;
+﻿unit tBug;
 
 interface
 
@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.ActiveX,
   System.SysUtils, System.Classes, System.Variants, System.IOUtils,
   System.JSON, System.Net.HttpClient, System.Net.Mime, System.Win.ComObj,
-  System.Win.Registry,
+  System.Win.Registry, System.Net.HttpClientComponent,
   Vcl.Graphics, Vcl.Imaging.pngimage, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
   Vcl.StdCtrls;
 
@@ -646,7 +646,7 @@ begin
       raise Exception.Create('Nepodařilo se získat obrazovku pro snímek.');
     try
       Captured := BitBlt(Bitmap.Canvas.Handle, 0, 0, W, H, ScreenDC, X, Y,
-        SRCCOPY or CAPTUREBLT);
+      SRCCOPY or $40000000);
     finally
       ReleaseDC(0, ScreenDC);
     end;
@@ -738,6 +738,7 @@ begin
   FScreenshotPath := TPath.Combine(TPath.GetTempPath,
     'TRITON_bug_' + IntToStr(Int64(GetTickCount64)) + '.png');
   try
+   try
     // Dialog se během snímání skryje, aby screenshot zachytil obrazovku,
     // nikoli samotný formulář hlášení.
     Hide;
@@ -821,6 +822,7 @@ begin
     on E: Exception do
       MessageDlg('Hlášení se nepodařilo odeslat:' + sLineBreak + E.Message,
         mtError, [mbOK], 0);
+    end;
   finally
     btnOdeslat.Enabled := True;
     btnZavrit.Enabled := True;

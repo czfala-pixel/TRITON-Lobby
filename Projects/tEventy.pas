@@ -272,4 +272,6 @@ begin
   LB.Canvas.TextRect(Rect, Rect.Left + 6, Rect.Top + 3, LineText);
 end;
 
+
 end.
+

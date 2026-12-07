@@ -18,13 +18,16 @@ object FormBug: TFormBug
     Width = 488
     Height = 48
     AutoSize = False
-    Caption = 'Hl'#225'sen'#237' ode'#353'le popis, verzi, syst'#233'mov'#233' a hardwarov'#233' '#250'daje, provozn'#237' '#250'daje TRITON Lobby (doba b'#283'hu, pracovn'#237' pam'#283#357', vl'#225'kna), screenshot cel'#233' obrazovky a error.log, pokud existuje.'
+    Caption = 
+      'Hl'#225'sen'#237' ode'#353'le popis, verzi, syst'#233'mov'#233' a hardwarov'#233' '#250'daje, provo' +
+      'zn'#237' '#250'daje TRITON Lobby (doba b'#283'hu, pracovn'#237' pam'#283#357', vl'#225'kna), scre' +
+      'enshot cel'#233' obrazovky a error.log, pokud existuje.'
     WordWrap = True
   end
   object lblPopis: TLabel
     Left = 16
     Top = 75
-    Width = 200
+    Width = 103
     Height = 15
     Caption = 'Popi'#353't'#283', co se stalo:'
   end
@@ -41,7 +44,10 @@ object FormBug: TFormBug
     Top = 298
     Width = 488
     Height = 42
-    Caption = 'Souhlas'#237'm s odesl'#225'n'#237'm popisu, screenshotu obrazovky, syst'#233'mov'#253'ch, hardwarov'#253'ch a provozn'#237'ch '#250'daj'#367' aplikace a error.log p'#345'es Discord.'
+    Caption = 
+      'Souhlas'#237'm s odesl'#225'n'#237'm popisu, screenshotu obrazovky, syst'#233'mov'#253'ch' +
+      ', hardwarov'#253'ch a provozn'#237'ch '#250'daj'#367' aplikace a error.log p'#345'es Disc' +
+      'ord.'
     TabOrder = 1
     WordWrap = True
   end
