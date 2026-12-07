@@ -142,20 +142,11 @@ object LobbyForm: TLobbyForm
     Left = 152
   end
   object TrayIcon1: TTrayIcon
-    PopupMenu = PopupMenu1
     OnDblClick = TrayIcon1DblClick
     Left = 152
     Top = 152
   end
   object PopupMenu1: TPopupMenu
-    object miOtevrit: TMenuItem
-      Caption = 'Otev'#345#237't'
-      OnClick = miOtevritClick
-    end
-    object miUkoncit: TMenuItem
-      Caption = 'Ukon'#269#it'
-      OnClick = miUkoncitClick
-    end
     Left = 152
     Top = 56
   end

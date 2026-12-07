@@ -4,11 +4,9 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, Winapi.ActiveX,
-  System.SysUtils, System.Classes, System.Variants, System.IOUtils,
-  System.JSON, System.Net.HttpClient, System.Net.Mime, System.Win.ComObj,
-  System.Win.Registry, System.Net.HttpClientComponent,
-  Vcl.Graphics, Vcl.Imaging.pngimage, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
-  Vcl.StdCtrls;
+  System.SysUtils, System.Classes, System.Variants, System.IOUtils, System.UITypes,
+  System.JSON, System.Net.Mime, System.Net.HttpClient, System.Net.HttpClientComponent, System.Win.ComObj, System.Win.Registry,
+  Vcl.Graphics, Vcl.Imaging.pngimage, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls;
 
 type
   TFormBug = class(TForm)
@@ -646,7 +644,7 @@ begin
       raise Exception.Create('Nepodařilo se získat obrazovku pro snímek.');
     try
       Captured := BitBlt(Bitmap.Canvas.Handle, 0, 0, W, H, ScreenDC, X, Y,
-      SRCCOPY or $40000000);
+        SRCCOPY or $40000000);
     finally
       ReleaseDC(0, ScreenDC);
     end;
@@ -738,7 +736,7 @@ begin
   FScreenshotPath := TPath.Combine(TPath.GetTempPath,
     'TRITON_bug_' + IntToStr(Int64(GetTickCount64)) + '.png');
   try
-   try
+    try
     // Dialog se během snímání skryje, aby screenshot zachytil obrazovku,
     // nikoli samotný formulář hlášení.
     Hide;
