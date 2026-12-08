@@ -3,14 +3,16 @@ unit tElementy;
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, tRuny,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Grids, Vcl.StdCtrls, Vcl.ExtCtrls;
 
 type
   TElementyForm = class(TForm)
+    btnKalkulackaRun: TButton;
     procedure FormCreate(Sender: TObject);
   private
-    FScrollBox: TScrollBox;
+   FScrollBox: TScrollBox;
+    procedure BtnKalkulackaRunClick(Sender: TObject);
     procedure GridDrawCell(Sender: TObject; ACol, ARow: Integer; Rect: TRect; State: TGridDrawState);
     procedure VykresliBarevnyRozpis(ACanvas: TCanvas; ARect: TRect; const AText: string);
     procedure VykresliTextSTucnymElementem(ACanvas: TCanvas; ARect: TRect; const AText: string);
@@ -290,7 +292,7 @@ begin
 
   Inc(YRight, gPrehled.Height + 16);
 
-  // --- 3. ROZVOJ / BIOLOG / MYTHIC ALCHA ---
+// --- 3. ROZVOJ / BIOLOG / MYTHIC ALCHA + TLAÈÍTKO KALKULAÈKA ---
   gZdroje := VytvorGrid(FScrollBox, RightColX, YRight, 2, 3, TAG_ZDROJE);
   gZdroje.ColWidths[0] := 160;
   gZdroje.ColWidths[1] := 110;
@@ -301,6 +303,15 @@ begin
   gZdroje.Cells[0, 0] := 'ROZVOJ';       gZdroje.Cells[1, 0] := '20%';
   gZdroje.Cells[0, 1] := 'BIOLOG';       gZdroje.Cells[1, 1] := '15%';
   gZdroje.Cells[0, 2] := 'MYTHIC ALCHA'; gZdroje.Cells[1, 2] := '27%';
+
+  // Tlaèítko ve volném prostoru vpravo (zarovnané na výšku s gZdroje i pravým okrajem)
+  with VytvorBanner(FScrollBox, RightColX + gZdroje.Width + 16, YRight,
+    RightWidth - gZdroje.Width - 16, gZdroje.Height,
+    CLR_TMAVE_SEDA, clWhite, 'KALKULAÈKA RUN (ODOLNOSTI)', 12) do
+  begin
+    Cursor := crHandPoint;
+    OnClick := BtnKalkulackaRunClick;
+  end;
 
   Inc(YRight, gZdroje.Height + 16);
 
@@ -314,6 +325,13 @@ begin
     'VÝBAVA',
     'Možnost alternativy, natoèit 2 elementy do náramku a do Helmy jenom jeden',
     'Nutnost natoèit elementy i do schopkového setu!!!', True);
+end;
+
+  procedure TElementyForm.BtnKalkulackaRunClick(Sender: TObject);
+begin
+  if not Assigned(fRuny) then
+    Application.CreateForm(TfRuny, fRuny);
+  fRuny.Show;
 end;
 
 procedure TElementyForm.VykresliBarevnyRozpis(ACanvas: TCanvas; ARect: TRect; const AText: string);
@@ -524,80 +542,4 @@ begin
 end;
 
 end.
-(************* Copied from AI Chat Window ***************
-procedure TElementyForm.SestavCelyPrehled;
-var
-  gPrehled, gZdroje, gRuny, gPrumka, gSchopka: TStringGrid;
-    i, LeftColX, RightColX, YLeft, YRight, SetWidth, RightWidth: Integer;
-    begin
-      // =========================================================================
-        // LEVÝ SLOUPEC: UPOZORNÌNÍ + PRÙMKA SET + SCHOPKA SET
-          // =========================================================================
-            LeftColX := 16;
-              YLeft := 16;
-                SetWidth := 632;
 
-                  // Èervený banner nahoøe
-                    VytvorBanner(FScrollBox, LeftColX,
-                    YLeft, SetWidth, 32,
-                        RGB(210, 35, 35), clWhite, 'VE VÝBAVÌ SE LIŠÍ JENOM TOÈKA NA HELMU!!', 11);
-                          Inc(YLeft, 42);
-
-                            // --- PRÙMKA SET (12 øádkù: 0..11) ---
-                              VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 34, CLR_TMAVE_SEDA, clWhite, 'PRÙMKA SET', 14);
-                                Inc(YLeft, 34);
-
-                                  gPrumka := VytvorGrid(FScrollBox, LeftColX, YLeft, 3, 12, TAG_PRUMKA);
-                                    for i := 0 to 2 do gPrumka.ColWidths[i] := 210;
-                                      gPrumka.DefaultRowHeight := 24;
-                                        gPrumka.Width := SetWidth;
-                                          gPrumka.Height := (12 * 24) + 2;
-
-                                            gPrumka.Cells[0, 0] := 'BRNKO';                       gPrumka.Cells[1, 0] := 'HELMA';                       gPrumka.Cells[2, 0]
-                                            := 'NÁRAMEK';
-                                              gPrumka.Cells[0, 1] := 'Odolnost proti vìtru 15%';    gPrumka.Cells[1, 1] := 'Odolnost proti vìtru 15%';    gPrumka.Cells[2, 1] := 'Odolnost proti ohni 15%';
-                                                gPrumka.Cells[0, 2] := 'Odolnost proti blesku 15%';   gPrumka.Cells[1, 2] := 'Odolnost proti blesku 15%';   gPrumka.Cells[2, 2] := 'Silný proti zvíøatùm 20%';
-                                                  gPrumka.Cells[0, 3] := 'Odolnost proti ohni 15%';     gPrumka.Cells[1, 3] := 'Silný proti zvíøatùm 20%';    gPrumka.Cells[2, 3] := 'Silný proti ïáblu 20%';
-                                                    gPrumka.Cells[0, 4] := 'Silný proti meteorùm 7%';     gPrumka.Cells[1, 4] := 'Silný proti ïáblu 20%';       gPrumka.Cells[2, 4] := 'Silný proti
-                                                    bossùm 7%';
-                                                      gPrumka.Cells[0, 5] := '';                            gPrumka.Cells[1, 5] := 'Kritický útok 5%';            gPrumka.Cells[2, 5] := '20% drop bonus';
-
-                                                        gPrumka.Cells[0, 6]  := 'NÁUŠNICE';                    gPrumka.Cells[1, 6]  := 'BOTY';                        gPrumka.Cells[2, 6]  := 'ŠTÍT';
-                                                          gPrumka.Cells[0, 7]  := 'Silný proti zvíøatùm 20%';    gPrumka.Cells[1, 7]  := 'Silný proti meteorùm 7%';     gPrumka.Cells[2, 7]  := 'Silný proti zvíøatùm 20%';
-                                                            gPrumka.Cells[0, 8]  := 'Silný proti ïáblu 20%';       gPrumka.Cells[1, 8]  := '12% na kritický zásah';       gPrumka.Cells[2, 8]  := 'Silný proti ïáblu 20%';
-
-                                                             gPrumka.Cells[0, 9]  := 'Silný proti meteorùm 7%';     gPrumka.Cells[1, 9]  := 'NÁHRDELNÍK';                  gPrumka.Cells[2, 9]  := 'Silný proti bossùm 7%';
-                                                               gPrumka.Cells[0, 10] := 'Silný proti bossùm 7%';       gPrumka.Cells[1, 10] := 'Silný proti meteorùm 7%';     gPrumka.Cells[2, 10] := 'Kritický útok 5%';
-                                                                 gPrumka.Cells[0, 11] := '20% drop bonus';              gPrumka.Cells[1, 11] := '12% na kritický zásah';       gPrumka.Cells[2, 11] := '';
-
-                                                                   Inc(YLeft, gPrumka.Height + 20);
-
-                                                                     // --- SCHOPKA SET (12 øádkù: 0..11) ---
-                                                                       VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 34, CLR_TMAVE_SEDA, clWhite, 'SCHOPKA SET', 14);
-
-                                                                        Inc(YLeft, 34);
-
-                                                                          gSchopka := VytvorGrid(FScrollBox, LeftColX, YLeft, 3, 12, TAG_SCHOPKA);
-                                                                            for i := 0 to 2 do gSchopka.ColWidths[i] := 210;
-                                                                              gSchopka.DefaultRowHeight := 24;
-                                                                                gSchopka.Width := SetWidth;
-                                                                                  gSchopka.Height := (12 * 24) + 2;
-
-                                                                                    gSchopka.Cells[0, 0] := 'BRNKO';                       gSchopka.Cells[1, 0] := 'HELMA';                       gSchopka.Cells[2, 0] := 'NÁRAMEK';
-                                                                                      gSchopka.Cells[0, 1] := 'Odolnost proti vìtru 15%';    gSchopka.Cells[1, 1] := 'Odolnost proti vìtru 15%';    gSchopka.Cells[2, 1] := 'Odolnost proti ohni 15%';
-                                                                                        gSchopka.Cells[0, 2] := 'Odolnost proti blesku 15%';   gSchopka.Cells[1, 2] :=
-                                                                                        'Odolnost proti blesku 15%';   gSchopka.Cells[2, 2] := 'Silný proti zvíøatùm 20%';
-                                                                                          gSchopka.Cells[0, 3] := 'Odolnost proti ohni 15%';     gSchopka.Cells[1, 3] := 'Silný proti zvíøatùm 20%';    gSchopka.Cells[2, 3] := 'Silný proti ïáblu 20%';
-                                                                                            gSchopka.Cells[0, 4] := 'Silný proti meteorùm 7%';     gSchopka.Cells[1, 4] := 'Silný proti ïáblu 20%';       gSchopka.Cells[2, 4] := 'Silný proti bossùm 7%';
-                                                                                              gSchopka.Cells[0, 5] := 'Rychlost kouzla 20%';         gSchopka.Cells[1, 5] := 'Silný proti bossùm 7%';       gSchopka.Cells[2, 5] := '20% drop bonus';
-
-                                                                                                gSchopka.Cells[0, 6]  := 'NÁUŠNICE';                    gSchopka.Cells[1, 6]  :=
-                                                                                                'BOTY';                        gSchopka.Cells[2, 6]  := 'ŠTÍT';
-                                                                                                  gSchopka.Cells[0, 7]  := 'Silný proti zvíøatùm 20%';    gSchopka.Cells[1, 7]  := '12% na kritický zásah';       gSchopka.Cells[2, 7]  := 'Silný proti zvíøatùm 20%';
-                                                                                                    gSchopka.Cells[0, 8]  := 'Silný proti ïáblu 20%';       gSchopka.Cells[1, 8]  := 'NÁHRDELNÍK';                  gSchopka.Cells[2, 8]  := 'Silný proti ïáblu 20%';
-                                                                                                      gSchopka.Cells[0, 9]  := 'Silný proti meteorùm 7%';     gSchopka.Cells[1, 9]  := '12% na kritický zásah';       gSchopka.Cells[2, 9]  := 'Silný proti bossùm 7%';
-                                                                                                        gSchopka.Cells[0, 10] := 'Silný proti bossùm 7%';       gSchopka.Cells[1, 10] :=
-                                                                                                        '';                            gSchopka.Cells[2, 10] := 'Kritický útok 5%';
-                                                                                                          gSchopka.Cells[0, 11] := '20% drop bonus';              gSchopka.Cells[1, 11] := '';                            gSchopka.Cells[2, 11] := '';
-
-                                                                                                          *)

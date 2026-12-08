@@ -3,20 +3,23 @@ unit tElementy;
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, tRuny,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Grids, Vcl.StdCtrls, Vcl.ExtCtrls;
 
 type
   TElementyForm = class(TForm)
+    btnKalkulackaRun: TButton;
     procedure FormCreate(Sender: TObject);
   private
     FScrollBox: TScrollBox;
+    procedure BtnKalkulackaRunClick(Sender: TObject);
     procedure GridDrawCell(Sender: TObject; ACol, ARow: Integer; Rect: TRect; State: TGridDrawState);
     procedure VykresliBarevnyRozpis(ACanvas: TCanvas; ARect: TRect; const AText: string);
     procedure VykresliTextSTucnymElementem(ACanvas: TCanvas; ARect: TRect; const AText: string);
     procedure VykresliBunku(ACanvas: TCanvas; ARect: TRect; BgColor, TextColor: TColor;
       FontStyle: TFontStyles; const AText: string; Align: TAlignment = taCenter;
       ZvyraznitElement: Boolean = False; DrawBorder: Boolean = True);
+    function BarvaElementu(const AText: string; DefaultColor: TColor = clWhite): TColor;
     function VytvorGrid(AParent: TWinControl; ALeft, ATop, ACols, ARows, ATag: Integer): TStringGrid;
     function VytvorBanner(AParent: TWinControl; ALeft, ATop, AWidth, AHeight: Integer;
       BgColor, TextColor: TColor; const AText: string; FontSize: Integer = 11;
@@ -38,19 +41,41 @@ const
   // Tag identifikátory jednotlivých tabulek
   TAG_PREHLED   = 1;
   TAG_ZDROJE    = 2;
-  TAG_TOCENI    = 3;
   TAG_RUNY      = 4;
   TAG_PRUMKA    = 5;
   TAG_SCHOPKA   = 6;
 
-  // Barvy z pøedlohy
-  CLR_ZELENA_HLAVICKA = $00A8D7B6; // RGB(182, 215, 168)
-  CLR_FIALOVA_BANNER  = $009E4653; // RGB(83, 70, 158)
-  CLR_CERVENA_JASNA   = $000000FF; // RGB(255, 0, 0)
-  CLR_CERVENA_TMAVA   = $00000099; // RGB(153, 0, 0)
-  CLR_ZLUTA_PODHLAV   = $0099E5FF; // RGB(255, 229, 153)
-  CLR_ZLUTA_SVETLA    = $00CCF2FF; // RGB(255, 242, 204)
-  CLR_MODRA_ROZDIL    = $00E89E6D; // RGB(109, 158, 232)
+  // Barvy hlavièek a neutrálních prvkù
+  CLR_TMAVE_SEDA        = $00514137; // Antracitová tmavì šedá (hlavní nadpisy) - RGB(55, 65, 81)
+  CLR_PODHLAVICKA_SEDA  = $0068635F; // Neutrální bøidlicovì šedá (èásti výbavy) - RGB(95, 99, 104)
+  CLR_ZLUTA_SVETLA      = $00CCF2FF; // RGB(255, 242, 204)
+  CLR_MODRA_ROZDIL      = $00E89E6D; // RGB(109, 158, 232)
+
+  // Barvy jednotlivých elementù (formát $00BBGGRR)
+  CLR_EL_VITR           = $00D7F0CD; // Jemná mátovì zelená - RGB(205, 240, 215)
+  CLR_EL_BLESK          = $00B2F2FF; // Teplá žlutá - RGB(255, 242, 178)
+  CLR_EL_OHEN           = $00BCCCFF; // Korálovì oranžovo-èervená - RGB(255, 204, 188)
+  CLR_EL_TEMNOTA        = $00E9D2D9; // Levandulovì fialová - RGB(217, 210, 233)
+  CLR_EL_ZEME           = $00CDDEEB; // Pískovì hnìdá - RGB(235, 222, 205)
+  CLR_EL_LED            = $00FCEAD2; // Ledovì modrá - RGB(210, 238, 252)
+
+function TElementyForm.BarvaElementu(const AText: string; DefaultColor: TColor): TColor;
+begin
+  if Pos('vìtru', AText) > 0 then
+    Result := CLR_EL_VITR
+  else if Pos('blesku', AText) > 0 then
+    Result := CLR_EL_BLESK
+  else if Pos('ohni', AText) > 0 then
+    Result := CLR_EL_OHEN
+  else if Pos('temnotì', AText) > 0 then
+    Result := CLR_EL_TEMNOTA
+  else if Pos('zemi', AText) > 0 then
+    Result := CLR_EL_ZEME
+  else if Pos('ledu', AText) > 0 then
+    Result := CLR_EL_LED
+  else
+    Result := DefaultColor;
+end;
 
 procedure TElementyForm.FormCreate(Sender: TObject);
 begin
@@ -150,7 +175,7 @@ end;
 
 procedure TElementyForm.SestavCelyPrehled;
 var
-  gPrehled, gZdroje, gToceni, gRuny, gPrumka, gSchopka: TStringGrid;
+  gPrehled, gZdroje, gRuny, gPrumka, gSchopka: TStringGrid;
   i, LeftColX, RightColX, YLeft, YRight, SetWidth, RightWidth: Integer;
 begin
   // =========================================================================
@@ -162,11 +187,11 @@ begin
 
   // Èervený banner nahoøe
   VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 32,
-    RGB(210, 35, 35), clWhite, 'VE VÝBAVÌ SE LIŠÍ JENOM BONUSY NA HELMU!!', 11);
+    RGB(210, 35, 35), clWhite, 'VE VÝBAVÌ SE LIŠÍ JENOM TOÈKA NA HELMU!!', 11);
   Inc(YLeft, 42);
 
   // --- PRÙMKA SET (12 øádkù: 0..11) ---
-  VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 34, RGB(41, 45, 48), clBlack, 'PRÙMKA SET', 14);
+  VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 34, CLR_TMAVE_SEDA, clWhite, 'PRÙMKA SET', 14);
   Inc(YLeft, 34);
 
   gPrumka := VytvorGrid(FScrollBox, LeftColX, YLeft, 3, 12, TAG_PRUMKA);
@@ -179,20 +204,20 @@ begin
   gPrumka.Cells[0, 1] := 'Odolnost proti vìtru 15%';    gPrumka.Cells[1, 1] := 'Odolnost proti vìtru 15%';    gPrumka.Cells[2, 1] := 'Odolnost proti ohni 15%';
   gPrumka.Cells[0, 2] := 'Odolnost proti blesku 15%';   gPrumka.Cells[1, 2] := 'Odolnost proti blesku 15%';   gPrumka.Cells[2, 2] := 'Silný proti zvíøatùm 20%';
   gPrumka.Cells[0, 3] := 'Odolnost proti ohni 15%';     gPrumka.Cells[1, 3] := 'Silný proti zvíøatùm 20%';    gPrumka.Cells[2, 3] := 'Silný proti ïáblu 20%';
-  gPrumka.Cells[0, 4] := 'Silný proti kamenùm metin 7%';gPrumka.Cells[1, 4] := 'Silný proti ïáblu 20%';       gPrumka.Cells[2, 4] := 'Silný proti bossùm 7%';
+  gPrumka.Cells[0, 4] := 'Silný proti meteorùm 7%';     gPrumka.Cells[1, 4] := 'Silný proti ïáblu 20%';       gPrumka.Cells[2, 4] := 'Silný proti bossùm 7%';
   gPrumka.Cells[0, 5] := '';                            gPrumka.Cells[1, 5] := 'Kritický útok 5%';            gPrumka.Cells[2, 5] := '20% drop bonus';
 
   gPrumka.Cells[0, 6]  := 'NÁUŠNICE';                    gPrumka.Cells[1, 6]  := 'BOTY';                        gPrumka.Cells[2, 6]  := 'ŠTÍT';
-  gPrumka.Cells[0, 7]  := 'Silný proti zvíøatùm 20%';    gPrumka.Cells[1, 7]  := 'Silný proti kamenùm metin 7%';gPrumka.Cells[2, 7]  := 'Silný proti zvíøatùm 20%';
+  gPrumka.Cells[0, 7]  := 'Silný proti zvíøatùm 20%';    gPrumka.Cells[1, 7]  := 'Silný proti meteorùm 7%';     gPrumka.Cells[2, 7]  := 'Silný proti zvíøatùm 20%';
   gPrumka.Cells[0, 8]  := 'Silný proti ïáblu 20%';       gPrumka.Cells[1, 8]  := '12% na kritický zásah';       gPrumka.Cells[2, 8]  := 'Silný proti ïáblu 20%';
-  gPrumka.Cells[0, 9]  := 'Silný proti kamenùm metin 7%';gPrumka.Cells[1, 9]  := 'NÁHRDELNÍK';                  gPrumka.Cells[2, 9]  := 'Silný proti bossùm 7%';
-  gPrumka.Cells[0, 10] := 'Silný proti bossùm 7%';       gPrumka.Cells[1, 10] := 'Silný proti kamenùm metin 7%';gPrumka.Cells[2, 10] := 'Kritický útok 5%';
+  gPrumka.Cells[0, 9]  := 'Silný proti meteorùm 7%';     gPrumka.Cells[1, 9]  := 'NÁHRDELNÍK';                  gPrumka.Cells[2, 9]  := 'Silný proti bossùm 7%';
+  gPrumka.Cells[0, 10] := 'Silný proti bossùm 7%';       gPrumka.Cells[1, 10] := 'Silný proti meteorùm 7%';     gPrumka.Cells[2, 10] := 'Kritický útok 5%';
   gPrumka.Cells[0, 11] := '20% drop bonus';              gPrumka.Cells[1, 11] := '12% na kritický zásah';       gPrumka.Cells[2, 11] := '';
 
   Inc(YLeft, gPrumka.Height + 20);
 
   // --- SCHOPKA SET (12 øádkù: 0..11) ---
-  VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 34, CLR_ZELENA_HLAVICKA, clBlack, 'SCHOPKA SET', 14);
+  VytvorBanner(FScrollBox, LeftColX, YLeft, SetWidth, 34, CLR_TMAVE_SEDA, clWhite, 'SCHOPKA SET', 14);
   Inc(YLeft, 34);
 
   gSchopka := VytvorGrid(FScrollBox, LeftColX, YLeft, 3, 12, TAG_SCHOPKA);
@@ -205,31 +230,29 @@ begin
   gSchopka.Cells[0, 1] := 'Odolnost proti vìtru 15%';    gSchopka.Cells[1, 1] := 'Odolnost proti vìtru 15%';    gSchopka.Cells[2, 1] := 'Odolnost proti ohni 15%';
   gSchopka.Cells[0, 2] := 'Odolnost proti blesku 15%';   gSchopka.Cells[1, 2] := 'Odolnost proti blesku 15%';   gSchopka.Cells[2, 2] := 'Silný proti zvíøatùm 20%';
   gSchopka.Cells[0, 3] := 'Odolnost proti ohni 15%';     gSchopka.Cells[1, 3] := 'Silný proti zvíøatùm 20%';    gSchopka.Cells[2, 3] := 'Silný proti ïáblu 20%';
-  gSchopka.Cells[0, 4] := 'Silný proti kamenùm metin 7%';gSchopka.Cells[1, 4] := 'Silný proti ïáblu 20%';       gSchopka.Cells[2, 4] := 'Silný proti bossùm 7%';
+  gSchopka.Cells[0, 4] := 'Silný proti meteorùm 7%';     gSchopka.Cells[1, 4] := 'Silný proti ïáblu 20%';       gSchopka.Cells[2, 4] := 'Silný proti bossùm 7%';
   gSchopka.Cells[0, 5] := 'Rychlost kouzla 20%';         gSchopka.Cells[1, 5] := 'Silný proti bossùm 7%';       gSchopka.Cells[2, 5] := '20% drop bonus';
 
   gSchopka.Cells[0, 6]  := 'NÁUŠNICE';                    gSchopka.Cells[1, 6]  := 'BOTY';                        gSchopka.Cells[2, 6]  := 'ŠTÍT';
   gSchopka.Cells[0, 7]  := 'Silný proti zvíøatùm 20%';    gSchopka.Cells[1, 7]  := '12% na kritický zásah';       gSchopka.Cells[2, 7]  := 'Silný proti zvíøatùm 20%';
   gSchopka.Cells[0, 8]  := 'Silný proti ïáblu 20%';       gSchopka.Cells[1, 8]  := 'NÁHRDELNÍK';                  gSchopka.Cells[2, 8]  := 'Silný proti ïáblu 20%';
-  gSchopka.Cells[0, 9]  := 'Silný proti kamenùm metin 7%';gSchopka.Cells[1, 9]  := '12% na kritický zásah';       gSchopka.Cells[2, 9]  := 'Silný proti bossùm 7%';
+  gSchopka.Cells[0, 9]  := 'Silný proti meteorùm 7%';     gSchopka.Cells[1, 9]  := '12% na kritický zásah';       gSchopka.Cells[2, 9]  := 'Silný proti bossùm 7%';
   gSchopka.Cells[0, 10] := 'Silný proti bossùm 7%';       gSchopka.Cells[1, 10] := '';                            gSchopka.Cells[2, 10] := 'Kritický útok 5%';
   gSchopka.Cells[0, 11] := '20% drop bonus';              gSchopka.Cells[1, 11] := '';                            gSchopka.Cells[2, 11] := '';
 
   // =========================================================================
-  // PRAVÝ SLOUPEC: TOÈENÍ (BRNKO/HELMA/NÁRAMEK) -> RUNY -> PØEHLED -> ZDROJE
+  // PRAVÝ SLOUPEC: RUNY -> PØEHLED -> ZDROJE -> POZNÁMKY
   // =========================================================================
   RightColX := LeftColX + SetWidth + 24;
   YRight := 16;
   RightWidth := 642;
 
- 
-
-  // --- 2. RUNY ---
-  VytvorBanner(FScrollBox, RightColX, YRight, RightWidth, 34, CLR_ZELENA_HLAVICKA, clBlack, 'RUNY', 14);
+  // --- 1. RUNY ---
+  VytvorBanner(FScrollBox, RightColX, YRight, RightWidth, 34, CLR_TMAVE_SEDA, clWhite, 'RUNY', 14);
   Inc(YRight, 34);
   VytvorBanner(FScrollBox, RightColX, YRight, RightWidth, 26, clWhite, clBlack, 'Staèí mít 28+ (2x III + 1x II)', 10);
   Inc(YRight, 26);
-  VytvorBanner(FScrollBox, RightColX, YRight, RightWidth, 26, CLR_CERVENA_TMAVA, clBlack, 'HELMA, ŠTÍT A BOTY', 10);
+  VytvorBanner(FScrollBox, RightColX, YRight, RightWidth, 26, CLR_PODHLAVICKA_SEDA, clWhite, 'HELMA, ŠTÍT A BOTY', 10);
   Inc(YRight, 26);
 
   gRuny := VytvorGrid(FScrollBox, RightColX, YRight, 3, 1, TAG_RUNY);
@@ -246,7 +269,7 @@ begin
 
   Inc(YRight, gRuny.Height + 16);
 
-  // --- 3. HLAVNÍ PØEHLED ELEMENTÙ (90+ NENÍ CAP!) ---
+  // --- 2. HLAVNÍ PØEHLED ELEMENTÙ (90+ NENÍ CAP!) ---
   gPrehled := VytvorGrid(FScrollBox, RightColX, YRight, 3, 7, TAG_PREHLED);
   gPrehled.ColWidths[0] := 310;
   gPrehled.ColWidths[1] := 140;
@@ -269,7 +292,7 @@ begin
 
   Inc(YRight, gPrehled.Height + 16);
 
-  // --- 4. ROZVOJ / BIOLOG / MYTHIC ALCHA ---
+// --- 3. ROZVOJ / BIOLOG / MYTHIC ALCHA + TLAÈÍTKO KALKULAÈKA ---
   gZdroje := VytvorGrid(FScrollBox, RightColX, YRight, 2, 3, TAG_ZDROJE);
   gZdroje.ColWidths[0] := 160;
   gZdroje.ColWidths[1] := 110;
@@ -281,9 +304,18 @@ begin
   gZdroje.Cells[0, 1] := 'BIOLOG';       gZdroje.Cells[1, 1] := '15%';
   gZdroje.Cells[0, 2] := 'MYTHIC ALCHA'; gZdroje.Cells[1, 2] := '27%';
 
+  // Tlaèítko ve volném prostoru vpravo (zarovnané na výšku s gZdroje i pravým okrajem)
+  with VytvorBanner(FScrollBox, RightColX + gZdroje.Width + 16, YRight,
+    RightWidth - gZdroje.Width - 16, gZdroje.Height,
+    CLR_TMAVE_SEDA, clWhite, 'KALKULAÈKA RUN (ODOLNOSTI)', 12) do
+  begin
+    Cursor := crHandPoint;
+    OnClick := BtnKalkulackaRunClick;
+  end;
+
   Inc(YRight, gZdroje.Height + 16);
 
-  // --- 5. POZNÁMKY ---
+  // --- 4. POZNÁMKY ---
   YRight := VytvorPoznamku(FScrollBox, RightColX, YRight, 640,
     'RUNY',
     'Vždycky mìnit equip podle bosse',
@@ -444,13 +476,21 @@ begin
   case Grid.Tag of
     TAG_PREHLED:
       begin
-        if ARow = 0 then Bg := CLR_ZELENA_HLAVICKA else Bg := clWhite;
+        if ARow = 0 then
+        begin
+          VykresliBunku(Grid.Canvas, Rect, CLR_TMAVE_SEDA, clWhite, [fsBold], Txt, taCenter);
+          Exit;
+        end;
+
+        if ACol = 2 then Bg := BarvaElementu(Txt, clWhite)
+        else Bg := clWhite;
+
         if ACol = 0 then
         begin
           VykresliBunku(Grid.Canvas, Rect, Bg, clBlack, [fsBold], '', taCenter);
           VykresliBarevnyRozpis(Grid.Canvas, Rect, Txt);
         end
-        else if (ACol = 2) and (ARow > 0) then
+        else if ACol = 2 then
           VykresliBunku(Grid.Canvas, Rect, Bg, clBlack, [], Txt, taCenter, True)
         else
           VykresliBunku(Grid.Canvas, Rect, Bg, clBlack, [fsBold], Txt, taCenter);
@@ -473,21 +513,8 @@ begin
           VykresliBunku(Grid.Canvas, Rect, clWhite, clBlack, [fsBold], Txt, taRightJustify);
       end;
 
-    TAG_TOCENI:
-      begin
-        if ARow = 0 then
-        begin
-          if ACol = 0 then Bg := CLR_CERVENA_JASNA else Bg := CLR_CERVENA_TMAVA;
-          VykresliBunku(Grid.Canvas, Rect, Bg, clBlack, [fsBold], Txt, taCenter);
-        end
-        else if ARow = 1 then
-          VykresliBunku(Grid.Canvas, Rect, CLR_ZLUTA_PODHLAV, clBlack, [], Txt, taCenter)
-        else
-          VykresliBunku(Grid.Canvas, Rect, clWhite, clBlack, [], Txt, taCenter, Txt <> '', Txt <> '');
-      end;
-
     TAG_RUNY:
-      VykresliBunku(Grid.Canvas, Rect, clWhite, clBlack, [], Txt, taCenter, True);
+      VykresliBunku(Grid.Canvas, Rect, BarvaElementu(Txt, clWhite), clBlack, [], Txt, taCenter, True);
 
     TAG_PRUMKA, TAG_SCHOPKA:
       begin
@@ -498,14 +525,11 @@ begin
         end;
 
         if (ARow = 0) or (ARow = 6) or (Txt = 'NÁHRDELNÍK') then
-        begin
-          if ACol = 0 then Bg := CLR_CERVENA_JASNA else Bg := CLR_CERVENA_TMAVA;
-          VykresliBunku(Grid.Canvas, Rect, Bg, clBlack, [fsBold], Txt);
-        end
+          VykresliBunku(Grid.Canvas, Rect, CLR_PODHLAVICKA_SEDA, clWhite, [fsBold], Txt)
         else if (ARow = 5) and (ACol = 1) then
           VykresliBunku(Grid.Canvas, Rect, CLR_MODRA_ROZDIL, clBlack, [], Txt)
         else
-          VykresliBunku(Grid.Canvas, Rect, clWhite, clBlack, [], Txt, taCenter, True);
+          VykresliBunku(Grid.Canvas, Rect, BarvaElementu(Txt, clWhite), clBlack, [], Txt, taCenter, True);
       end;
   end;
 end;

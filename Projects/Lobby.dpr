@@ -10,7 +10,8 @@ uses
   Vcl.Styles,
   tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
   tBug in 'tBug.pas' {FormBug},
-  tElementy in 'tElementy.pas' {ElementyForm};
+  tElementy in 'tElementy.pas' {ElementyForm},
+  tRuny in 'tRuny.pas' {Form2};
 
 {$R *.res}
 
@@ -27,6 +28,7 @@ begin
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TFormBug, FormBug);
   Application.CreateForm(TElementyForm, ElementyForm);
+  Application.CreateForm(TfRuny, fRuny);
   Application.OnException := FormBug.HandleApplicationException;
   Application.Run;
 end.

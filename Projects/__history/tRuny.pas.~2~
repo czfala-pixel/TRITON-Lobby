@@ -1,0 +1,171 @@
+﻿unit tRuny;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls;
+
+type
+  TfRuny = class(TForm)
+    lblNadpis: TLabel;
+    // Helma
+    gbHelma: TGroupBox;
+    lblHelmaElement: TLabel;
+    lblHelmaRuna: TLabel;
+    cbHelmaElement: TComboBox;
+    cbHelmaRuna: TComboBox;
+    // Štít
+    gbStit: TGroupBox;
+    lblStitElement: TLabel;
+    lblStitRuna: TLabel;
+    cbStitElement: TComboBox;
+    cbStitRuna: TComboBox;
+    // Boty
+    gbBoty: TGroupBox;
+    lblBotyElement: TLabel;
+    lblBotyRuna: TLabel;
+    cbBotyElement: TComboBox;
+    cbBotyRuna: TComboBox;
+    // Výsledky a tlačítka
+    pnlVysledek: TPanel;
+    lblVysledekTemnota: TLabel;
+    lblVysledekZeme: TLabel;
+    lblVysledekLed: TLabel;
+    btnReset: TButton;
+    btnZavrit: TButton;
+    procedure FormCreate(Sender: TObject);
+    procedure RunaChange(Sender: TObject);
+    procedure btnResetClick(Sender: TObject);
+    procedure btnZavritClick(Sender: TObject);
+  private
+    procedure NaplnElementy(ACombo: TComboBox);
+    procedure NaplnRuny(ACombo: TComboBox);
+    function HodnotaRuny(AIndex: Integer): Integer;
+    procedure PrepocitejOdolnosti;
+  public
+    { Public declarations }
+  end;
+
+var
+  fRuny: TfRuny;
+
+implementation
+
+{$R *.dfm}
+
+procedure TfRuny.NaplnElementy(ACombo: TComboBox);
+begin
+  ACombo.Items.BeginUpdate;
+  try
+    ACombo.Items.Clear;
+    ACombo.Items.Add('Žádný');
+    ACombo.Items.Add('Temnota');
+    ACombo.Items.Add('Země');
+    ACombo.Items.Add('Led');
+    ACombo.ItemIndex := 0;
+  finally
+    ACombo.Items.EndUpdate;
+  end;
+end;
+
+procedure TfRuny.NaplnRuny(ACombo: TComboBox);
+begin
+  ACombo.Items.BeginUpdate;
+  try
+    ACombo.Items.Clear;
+    ACombo.Items.Add('Žádná (0 %)');
+    ACombo.Items.Add('Runa I (6 %)');
+    ACombo.Items.Add('Runa II (8 %)');
+    ACombo.Items.Add('Runa III (10 %)');
+    ACombo.ItemIndex := 0;
+  finally
+    ACombo.Items.EndUpdate;
+  end;
+end;
+
+function TfRuny.HodnotaRuny(AIndex: Integer): Integer;
+begin
+  case AIndex of
+    1: Result := 6;   // Runa I
+    2: Result := 8;   // Runa II
+    3: Result := 10;  // Runa III
+  else
+    Result := 0;      // Žádná
+  end;
+end;
+
+procedure TfRuny.FormCreate(Sender: TObject);
+begin
+  NaplnElementy(cbHelmaElement);
+  NaplnRuny(cbHelmaRuna);
+
+  NaplnElementy(cbStitElement);
+  NaplnRuny(cbStitRuna);
+
+  NaplnElementy(cbBotyElement);
+  NaplnRuny(cbBotyRuna);
+
+  PrepocitejOdolnosti;
+end;
+
+procedure TfRuny.PrepocitejOdolnosti;
+var
+  CelkemTemnota, CelkemZeme, CelkemLed: Integer;
+
+  procedure ZapocitejCast(AElementCombo, ARunaCombo: TComboBox);
+  var
+    Hodnota: Integer;
+  begin
+    // Zablokuje výběr runy, pokud není vybrán žádný element
+    ARunaCombo.Enabled := AElementCombo.ItemIndex > 0;
+    if not ARunaCombo.Enabled then
+      Exit;
+
+    Hodnota := HodnotaRuny(ARunaCombo.ItemIndex);
+    case AElementCombo.ItemIndex of
+      1: Inc(CelkemTemnota, Hodnota); // Temnota
+      2: Inc(CelkemZeme, Hodnota);    // Země
+      3: Inc(CelkemLed, Hodnota);     // Led
+    end;
+  end;
+
+begin
+  CelkemTemnota := 0;
+  CelkemZeme := 0;
+  CelkemLed := 0;
+
+  ZapocitejCast(cbHelmaElement, cbHelmaRuna);
+  ZapocitejCast(cbStitElement, cbStitRuna);
+  ZapocitejCast(cbBotyElement, cbBotyRuna);
+
+  lblVysledekTemnota.Caption := Format('Odolnost temnota' + sLineBreak + '%d %%', [CelkemTemnota]);
+  lblVysledekZeme.Caption    := Format('Odolnost země' + sLineBreak + '%d %%', [CelkemZeme]);
+  lblVysledekLed.Caption     := Format('Odolnost led' + sLineBreak + '%d %%', [CelkemLed]);
+end;
+
+procedure TfRuny.RunaChange(Sender: TObject);
+begin
+  PrepocitejOdolnosti;
+end;
+
+procedure TfRuny.btnResetClick(Sender: TObject);
+begin
+  cbHelmaElement.ItemIndex := 0;
+  cbHelmaRuna.ItemIndex := 0;
+
+  cbStitElement.ItemIndex := 0;
+  cbStitRuna.ItemIndex := 0;
+
+  cbBotyElement.ItemIndex := 0;
+  cbBotyRuna.ItemIndex := 0;
+
+  PrepocitejOdolnosti;
+end;
+
+procedure TfRuny.btnZavritClick(Sender: TObject);
+begin
+  Close;
+end;
+
+end.

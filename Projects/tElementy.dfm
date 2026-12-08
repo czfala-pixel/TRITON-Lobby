@@ -12,4 +12,13 @@ object ElementyForm: TElementyForm
   Font.Style = []
   OnCreate = FormCreate
   TextHeight = 15
+  object btnKalkulackaRun: TButton
+    Left = 560
+    Top = 272
+    Width = 75
+    Height = 25
+    Caption = 'btnKalkulackaRun'
+    TabOrder = 0
+    OnClick = FormCreate
+  end
 end

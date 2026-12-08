@@ -121,7 +121,7 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Hint = 'WORK IN PROGRESS'
-    Caption = 'Bonusy'#13#10'WORK IN PROGRESS'
+    Caption = 'Elementy'
     ParentShowHint = False
     ShowHint = True
     TabOrder = 9
