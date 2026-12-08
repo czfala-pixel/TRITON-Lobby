@@ -115,18 +115,17 @@ object LobbyForm: TLobbyForm
     TabOrder = 8
     OnClick = btnVylepsovaniClick
   end
-  object btnBonusy: TButton
+  object btnElementy: TButton
     Left = 24
     Top = 158
     Width = 121
     Height = 41
     Hint = 'WORK IN PROGRESS'
     Caption = 'Bonusy'#13#10'WORK IN PROGRESS'
-    Enabled = False
     ParentShowHint = False
     ShowHint = True
     TabOrder = 9
-    OnClick = btnBonusyClick
+    OnClick = btnElementyClick
   end
   object btnMazel: TButton
     Left = 24

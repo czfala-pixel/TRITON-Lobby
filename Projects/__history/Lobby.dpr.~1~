@@ -1,0 +1,32 @@
+program Lobby;
+
+uses
+  Vcl.Forms,
+  tLobby in 'tLobby.pas' {LobbyForm},
+  tDochazka in 'tDochazka.pas' {Form1},
+  tEventy in 'tEventy.pas' {FormEventy},
+  tHerbareni in 'tHerbareni.pas' {SecondaryForm},
+  Vcl.Themes,
+  Vcl.Styles,
+  tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
+  tBonusy in 'tBonusy.pas' {Bonusy},
+  tBug in 'tBug.pas' {FormBug};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.Title := 'Lobby';
+  TStyleManager.TrySetStyle('Aqua Light Slate');
+  Application.CreateForm(TLobbyForm, LobbyForm);
+  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TFormEventy, FormEventy);
+  Application.CreateForm(TSecondaryForm, SecondaryForm);
+  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+  Application.CreateForm(TfrmBonusy, frmBonusy);
+  Application.CreateForm(TFormBug, FormBug);
+  Application.OnException := FormBug.HandleApplicationException;
+  Application.Run;
+end.

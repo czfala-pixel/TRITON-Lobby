@@ -9,8 +9,8 @@ uses
   Vcl.Themes,
   Vcl.Styles,
   tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
-  tBonusy in 'tBonusy.pas' {Bonusy},
-  tBug in 'tBug.pas' {FormBug};
+  tBug in 'tBug.pas' {FormBug},
+  tElementy in 'tElementy.pas' {ElementyForm};
 
 {$R *.res}
 
@@ -25,8 +25,8 @@ begin
   Application.CreateForm(TSecondaryForm, SecondaryForm);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
   Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
-  Application.CreateForm(TfrmBonusy, frmBonusy);
   Application.CreateForm(TFormBug, FormBug);
+  Application.CreateForm(TElementyForm, ElementyForm);
   Application.OnException := FormBug.HandleApplicationException;
   Application.Run;
 end.

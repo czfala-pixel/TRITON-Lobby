@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.ShellAPI,
   System.SysUtils, System.Variants, System.Classes, System.UITypes, System.JSON, System.Net.HttpClient, System.Net.HttpClientComponent, System.IOUtils, System.Net.URLClient, System.Hash,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus,
-  tDochazka, tHerbareni, tEventy, tVylepsovani, tBonusy, tBug;
+  tDochazka, tHerbareni, tEventy, tVylepsovani, tElementy, tBug;
 
 type
   TLobbyForm = class(TForm)
@@ -20,7 +20,7 @@ type
     btnHelper: TButton;
     btnOsvicenstvi: TButton;
     btnVylepsovani: TButton;
-    btnBonusy: TButton;
+    btnElementy: TButton;
     btnMazel: TButton;
     btnBugReport: TButton;
     Timer1: TTimer;
@@ -35,13 +35,13 @@ type
     procedure btnHelperClick(Sender: TObject);
     procedure btnOsvicenstviClick(Sender: TObject);
     procedure btnVylepsovaniClick(Sender: TObject);
-    procedure btnBonusyClick(Sender: TObject);
     procedure btnBugReportClick(Sender: TObject);
     procedure ApplicationEvents1Minimize(Sender: TObject);
     procedure TrayIcon1DblClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure btnMazelClick(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
+    procedure btnElementyClick(Sender: TObject);
 
   private
     SekundMazel: Integer;
@@ -135,7 +135,7 @@ end;
 
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '3.3.2.1';
+  CURRENT_APP_VERSION = '3.4.1.1';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -327,10 +327,10 @@ begin
   HideToTray;
 end;
 
-procedure TLobbyForm.btnBonusyClick(Sender: TObject);
+procedure TLobbyForm.btnElementyClick(Sender: TObject);
 begin
-  frmBonusy.Show;
-  frmBonusy.BringToFront;
+  ElementyForm.Show;
+  ElementyForm.BringToFront;
 end;
 
 procedure TLobbyForm.btnBugReportClick(Sender: TObject);

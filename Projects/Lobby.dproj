@@ -128,10 +128,10 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_MinorVer>3</VerInfo_MinorVer>
-        <VerInfo_Release>2</VerInfo_Release>
+        <VerInfo_MinorVer>4</VerInfo_MinorVer>
+        <VerInfo_Release>1</VerInfo_Release>
         <VerInfo_Locale>1029</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=Hajp;FileDescription=Lobby pro TRITON;FileVersion=3.3.2.1;InternalName=Lobby;LegalCopyright=Copyright © Hajp 2026. Všechna práva vyhrazena;LegalTrademarks=;OriginalFilename=lobby.exe;ProgramID=com.embarcadero.triton;ProductName=Lobby;ProductVersion=3.3.2.1;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Hajp;FileDescription=Lobby pro TRITON;FileVersion=3.4.1.1;InternalName=Lobby;LegalCopyright=Copyright © Hajp 2026. Všechna práva vyhrazena;LegalTrademarks=;OriginalFilename=lobby.exe;ProgramID=com.embarcadero.triton;ProductName=Lobby;ProductVersion=3.4.1.1;Comments=</VerInfo_Keys>
         <Icon_MainIcon>Icons\Lobby_Icon.ico</Icon_MainIcon>
         <UWP_DelphiLogo44>Icons\logo Triton miniatura.png</UWP_DelphiLogo44>
         <UWP_DelphiLogo150>Icons\logo Triton miniatura.png</UWP_DelphiLogo150>
@@ -163,15 +163,14 @@
             <Form>frmVylepsovani</Form>
             <FormType>dfm</FormType>
         </DCCReference>
-        <DCCReference Include="tBonusy.pas">
-            <Form>Bonusy</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
         <DCCReference Include="tBug.pas">
             <Form>FormBug</Form>
             <FormType>dfm</FormType>
         </DCCReference>
-        <None Include="..\Release\update.json"/>
+        <DCCReference Include="tElementy.pas">
+            <Form>ElementyForm</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
@@ -200,9 +199,9 @@
             <Deployment Version="5">
                 <DeployFile LocalName="..\..\..\..\Desktop\logo Triton miniatura.png" Configuration="Release" Class="UWP_DelphiLogo44"/>
                 <DeployFile LocalName="..\..\..\GitHub\TRITON Lobby\Release\update.json" Configuration="Release" Class="ProjectFile"/>
-                <DeployFile LocalName="..\Release\update.json" Configuration="Release" Class="ProjectFile">
+                <DeployFile LocalName="..\Release\Lobby.exe" Configuration="Release" Class="ProjectOutput">
                     <Platform Name="Win64">
-                        <RemoteDir>.\</RemoteDir>
+                        <RemoteName>Lobby.exe</RemoteName>
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>
@@ -215,12 +214,6 @@
                 </DeployFile>
                 <DeployFile LocalName="Win32\Debug\Lobby.exe" Configuration="Debug" Class="ProjectOutput"/>
                 <DeployFile LocalName="Win64\Release\Lobby.exe" Configuration="Release" Class="ProjectOutput"/>
-                <DeployFile LocalName="Win64\Release\Lobby.exe" Configuration="Release" Class="ProjectOutput">
-                    <Platform Name="Win64">
-                        <RemoteName>Lobby.exe</RemoteName>
-                        <Overwrite>true</Overwrite>
-                    </Platform>
-                </DeployFile>
                 <DeployClass Name="AdditionalDebugSymbols">
                     <Platform Name="iOSSimulator">
                         <Operation>1</Operation>

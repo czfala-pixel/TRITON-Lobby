@@ -1,2 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<BorlandProject/>
+<BorlandProject>
+  <Transactions>
+    <Transaction>2026.12.07 23:47:38.795,=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
+    <Transaction>2026.12.07 23:48:19.522,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tElementy.pas=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
+    <Transaction>2026.12.07 23:48:19.522,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tElementy.dfm=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.dfm</Transaction>
+    <Transaction>2026.12.07 23:48:29.832,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tBonusy.pas=</Transaction>
+    <Transaction>2026.12.07 23:52:30.956,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Release\update.json=</Transaction>
+  </Transactions>
+</BorlandProject>
