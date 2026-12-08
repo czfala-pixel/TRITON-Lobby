@@ -131,13 +131,12 @@
         <VerInfo_MinorVer>4</VerInfo_MinorVer>
         <VerInfo_Release>1</VerInfo_Release>
         <VerInfo_Locale>1029</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=Hajp;FileDescription=Lobby pro TRITON;FileVersion=3.4.1.1;InternalName=Lobby;LegalCopyright=Copyright © Hajp 2026. Všechna práva vyhrazena;LegalTrademarks=;OriginalFilename=lobby.exe;ProgramID=com.embarcadero.triton;ProductName=Lobby;ProductVersion=3.4.1.1;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Hajp;FileDescription=Lobby pro TRITON;FileVersion=3.4.1.0;InternalName=Lobby;LegalCopyright=Copyright © Hajp 2026. Všechna práva vyhrazena;LegalTrademarks=;OriginalFilename=lobby.exe;ProgramID=com.embarcadero.triton;ProductName=Lobby;ProductVersion=3.4.1.0;Comments=</VerInfo_Keys>
         <Icon_MainIcon>Icons\Lobby_Icon.ico</Icon_MainIcon>
         <UWP_DelphiLogo44>Icons\logo Triton miniatura.png</UWP_DelphiLogo44>
         <UWP_DelphiLogo150>Icons\logo Triton miniatura.png</UWP_DelphiLogo150>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_MajorVer>3</VerInfo_MajorVer>
-        <VerInfo_Build>1</VerInfo_Build>
     </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">
