@@ -51,6 +51,7 @@ type
     procedure miOtevritClick(Sender: TObject);
     procedure miUkoncitClick(Sender: TObject);
     procedure miMazelClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
 
   private
     SekundMazel: Integer;
@@ -215,7 +216,6 @@ begin
             lblUpdateStatus.Caption := 'Stahuji verzi ' + RemoteVer + '...';
           Application.ProcessMessages;
 
-          // Zde se určuje dočasný název staženého souboru v %TEMP%
           TempFile := TPath.Combine(TPath.GetTempPath, 'LobbyUpdate_' + RemoteVer + '.exe');
           if FileExists(TempFile) then
             DeleteFile(PChar(TempFile));
@@ -253,7 +253,6 @@ begin
         Http.Free;
       end;
 
-      // Všechny zdroje jsou uvolněny, nyní přepíšeme původní Lobby.exe a restartujeme
       if ReadyToRestart then
       begin
         if Assigned(lblUpdateStatus) then
@@ -262,7 +261,7 @@ begin
           pbUpdate.Position := 100;
         Application.ProcessMessages;
 
-        ReplaceAndRestartLobby(TempFile, True); // True = zobrazí okno s průběhem aktualizace
+        ReplaceAndRestartLobby(TempFile, True);
       end;
     except
       on E: Exception do
@@ -278,21 +277,36 @@ begin
 end;
 
 
+procedure TLobbyForm.FormCreate(Sender: TObject);
+begin
+  TrayIcon1.Icon.Assign(Application.Icon);
+  TrayIcon1.PopupMenu := PopupMenu1;
+  if TrayIcon1.Hint = '' then
+    TrayIcon1.Hint := 'TRITON Lobby';
+end;
+
 procedure TLobbyForm.HideToTray;
 var
   I: Integer;
 begin
+  // Pojistka, kdyby nebyl v .dfm připojený OnCreate
+  if TrayIcon1.Icon.Empty then
+    TrayIcon1.Icon.Assign(Application.Icon);
+  if TrayIcon1.PopupMenu = nil then
+    TrayIcon1.PopupMenu := PopupMenu1;
+
+  TrayIcon1.Visible := True;
+
   for I := 0 to Screen.FormCount - 1 do
   begin
     if Screen.Forms[I].Visible then
     begin
-      Screen.Forms[I].Tag := 1;  // Zapamatuje si otevřené okno
+      Screen.Forms[I].Tag := 1;
       Screen.Forms[I].Hide;
     end
     else
       Screen.Forms[I].Tag := 0;
   end;
-  TrayIcon1.Visible := True;
 end;
 
 procedure TLobbyForm.miMazelClick(Sender: TObject);
@@ -307,9 +321,10 @@ end;
 
 procedure TLobbyForm.miUkoncitClick(Sender: TObject);
 begin
-  FForceClose := True; TrayIcon1.Visible := False; Close;
+  FForceClose := True;
+  TrayIcon1.Visible := False;
+  Close;
 end;
-
 
 procedure TLobbyForm.RestoreFromTray;
 var
@@ -343,17 +358,22 @@ end;
 
 procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
+  if FForceClose then
+  begin
+    CanClose := True;
+    TrayIcon1.Visible := False;
+    Exit;
+  end;
+
   if MessageDlg('Chcete nechat běžet na pozadí?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
-    if FForceClose then
-
     CanClose := False;
     HideToTray;
   end
   else
   begin
     CanClose := True;
-    TrayIcon1.Visible := False; // Uklidí ikonu vedle hodin před úplným ukončením
+    TrayIcon1.Visible := False;
   end;
 end;
 
@@ -407,8 +427,9 @@ var
 begin
   SekundMazel := 2 * 3600; // 2 hodiny = 7200 sekund
   CasStr := FormatujCasHHMMSS(SekundMazel);
-  btnMazel.Caption := CasStr; // Zobrazí 02:00:00
+  btnMazel.Caption := CasStr;
   TrayIcon1.Hint := 'TRITON Lobby' + sLineBreak + 'Krmení mazlíčka: ' + CasStr;
+  miMazel.Caption := 'Resetovat krmení (' + CasStr + ')';
   Timer1.Enabled := True;
 end;
 
@@ -422,14 +443,15 @@ begin
     CasStr := FormatujCasHHMMSS(SekundMazel);
     btnMazel.Caption := CasStr;
     TrayIcon1.Hint := 'TRITON Lobby' + sLineBreak + 'Krmení mazlíčka: ' + CasStr;
+    miMazel.Caption := 'Resetovat krmení (' + CasStr + ')';
 
     if SekundMazel = 0 then
     begin
       Timer1.Enabled := False;
       btnMazel.Caption := 'Krmení mazlíčka';
       TrayIcon1.Hint := 'TRITON Lobby';
+      miMazel.Caption := 'Krmení mazlíčka';
 
-      // Zvukové upozornění + okno vždy navrchu i při minimalizaci do traye
       MessageBeep(MB_ICONINFORMATION);
       TThread.CreateAnonymousThread(
         procedure

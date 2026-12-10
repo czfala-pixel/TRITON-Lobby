@@ -11,6 +11,7 @@ object LobbyForm: TLobbyForm
   Font.Name = 'Tahoma'
   Font.Style = []
   OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
   TextHeight = 13
   object lblUpdateStatus: TLabel
     Left = 96
@@ -115,18 +116,17 @@ object LobbyForm: TLobbyForm
     TabOrder = 8
     OnClick = btnVylepsovaniClick
   end
-  object btnBonusy: TButton
+  object btnElementy: TButton
     Left = 24
     Top = 158
     Width = 121
     Height = 41
     Hint = 'WORK IN PROGRESS'
-    Caption = 'Bonusy'#13#10'WORK IN PROGRESS'
-    Enabled = False
+    Caption = 'Elementy'
     ParentShowHint = False
     ShowHint = True
     TabOrder = 9
-    OnClick = btnBonusyClick
+    OnClick = btnElementyClick
   end
   object btnMazel: TButton
     Left = 24
@@ -142,6 +142,7 @@ object LobbyForm: TLobbyForm
     Left = 152
   end
   object TrayIcon1: TTrayIcon
+    Hint = 'TRITON Lobby'
     OnDblClick = TrayIcon1DblClick
     Left = 152
     Top = 152
@@ -149,6 +150,19 @@ object LobbyForm: TLobbyForm
   object PopupMenu1: TPopupMenu
     Left = 152
     Top = 56
+    object miOtevrit: TMenuItem
+      Caption = 'Otev'#345#237't'
+      OnClick = miOtevritClick
+    end
+    object miUkoncit: TMenuItem
+      Caption = 'Ukon'#269'it'
+      OnClick = miUkoncitClick
+    end
+    object miMazel: TMenuItem
+      Caption = 'Krmen'#237' mazl'#237#269'ka'
+      Default = True
+      OnClick = miMazelClick
+    end
   end
   object ApplicationEvents1: TApplicationEvents
     OnMinimize = ApplicationEvents1Minimize
