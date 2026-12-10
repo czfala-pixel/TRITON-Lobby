@@ -141,6 +141,7 @@ object LobbyForm: TLobbyForm
     Left = 152
   end
   object TrayIcon1: TTrayIcon
+    Hint = 'TRITON Lobby'
     OnDblClick = TrayIcon1DblClick
     Left = 152
     Top = 152
@@ -148,6 +149,19 @@ object LobbyForm: TLobbyForm
   object PopupMenu1: TPopupMenu
     Left = 152
     Top = 56
+    object miOtevrit: TMenuItem
+      Caption = 'Otev'#345#237't'
+      OnClick = miOtevritClick
+    end
+    object miUkoncit: TMenuItem
+      Caption = 'Ukon'#269'it'
+      OnClick = miUkoncitClick
+    end
+    object miMazel: TMenuItem
+      Caption = 'Krmen'#237' mazl'#237#269'ka'
+      Default = True
+      OnClick = miMazelClick
+    end
   end
   object ApplicationEvents1: TApplicationEvents
     OnMinimize = ApplicationEvents1Minimize

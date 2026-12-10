@@ -8,6 +8,9 @@ uses
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus,
   tDochazka, tHerbareni, tEventy, tVylepsovani, tElementy, tBug;
 
+const
+  WM_RESTORE_LOBBY = WM_USER + 101;
+
 type
   TLobbyForm = class(TForm)
     btnDochazka: TButton;
@@ -27,6 +30,9 @@ type
     TrayIcon1: TTrayIcon;
     PopupMenu1: TPopupMenu;
     ApplicationEvents1: TApplicationEvents;
+    miOtevrit: TMenuItem;
+    miUkoncit: TMenuItem;
+    miMazel: TMenuItem;
 
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
@@ -42,13 +48,18 @@ type
     procedure btnMazelClick(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
     procedure btnElementyClick(Sender: TObject);
+    procedure miOtevritClick(Sender: TObject);
+    procedure miUkoncitClick(Sender: TObject);
+    procedure miMazelClick(Sender: TObject);
 
   private
     SekundMazel: Integer;
+    FForceClose: Boolean;
     function FormatujCasHHMMSS(Sekund: Integer): string;
     procedure OpenUrl(const AUrl: string);
     procedure HideToTray;
     procedure RestoreFromTray;
+    procedure WMRestoreLobby(var Msg: TMessage); message WM_RESTORE_LOBBY;
   public
 
   end;
@@ -135,7 +146,7 @@ end;
 
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '4.1.1.1';
+  CURRENT_APP_VERSION = '4.2.1.0';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -268,21 +279,37 @@ end;
 
 
 procedure TLobbyForm.HideToTray;
-  var
+var
   I: Integer;
+begin
+  for I := 0 to Screen.FormCount - 1 do
   begin
-    for I := 0 to Screen.FormCount -1 do
-    begin
-      if Screen.Forms[I].Visible then
+    if Screen.Forms[I].Visible then
     begin
       Screen.Forms[I].Tag := 1;  // Zapamatuje si otevřené okno
       Screen.Forms[I].Hide;
     end
     else
       Screen.Forms[I].Tag := 0;
-    end;
-      TrayIcon1.Visible := True;
   end;
+  TrayIcon1.Visible := True;
+end;
+
+procedure TLobbyForm.miMazelClick(Sender: TObject);
+begin
+  btnMazelClick(Sender);
+end;
+
+procedure TLobbyForm.miOtevritClick(Sender: TObject);
+begin
+  RestoreFromTray;
+end;
+
+procedure TLobbyForm.miUkoncitClick(Sender: TObject);
+begin
+  FForceClose := True; TrayIcon1.Visible := False; Close;
+end;
+
 
 procedure TLobbyForm.RestoreFromTray;
 var
@@ -296,11 +323,17 @@ begin
       Screen.Forms[I].WindowState := wsNormal;
       Screen.Forms[I].Tag := 0;
     end;
-        TrayIcon1.Visible := False;
-        Application.BringToFront;
   end;
 
+  TrayIcon1.Visible := False;
+  Application.Restore;
   Application.BringToFront;
+  SetForegroundWindow(Handle);
+end;
+
+procedure TLobbyForm.WMRestoreLobby(var Msg: TMessage);
+begin
+  RestoreFromTray;
 end;
 
 procedure TLobbyForm.TrayIcon1DblClick(Sender: TObject);
@@ -312,6 +345,8 @@ procedure TLobbyForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
   if MessageDlg('Chcete nechat běžet na pozadí?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
+    if FForceClose then
+
     CanClose := False;
     HideToTray;
   end
@@ -367,23 +402,32 @@ begin
 end;
 
 procedure TLobbyForm.btnMazelClick(Sender: TObject);
+var
+  CasStr: string;
 begin
   SekundMazel := 2 * 3600; // 2 hodiny = 7200 sekund
-  btnMazel.Caption := FormatujCasHHMMSS(SekundMazel); // Zobrazí 02:00:00
+  CasStr := FormatujCasHHMMSS(SekundMazel);
+  btnMazel.Caption := CasStr; // Zobrazí 02:00:00
+  TrayIcon1.Hint := 'TRITON Lobby' + sLineBreak + 'Krmení mazlíčka: ' + CasStr;
   Timer1.Enabled := True;
 end;
 
 procedure TLobbyForm.Timer1Timer(Sender: TObject);
+var
+  CasStr: string;
 begin
   if SekundMazel > 0 then
   begin
     Dec(SekundMazel);
-    btnMazel.Caption := FormatujCasHHMMSS(SekundMazel);
+    CasStr := FormatujCasHHMMSS(SekundMazel);
+    btnMazel.Caption := CasStr;
+    TrayIcon1.Hint := 'TRITON Lobby' + sLineBreak + 'Krmení mazlíčka: ' + CasStr;
 
     if SekundMazel = 0 then
     begin
       Timer1.Enabled := False;
       btnMazel.Caption := 'Krmení mazlíčka';
+      TrayIcon1.Hint := 'TRITON Lobby';
 
       // Zvukové upozornění + okno vždy navrchu i při minimalizaci do traye
       MessageBeep(MB_ICONINFORMATION);
@@ -429,6 +473,5 @@ begin
   frmVylepsovani.Show;
   frmVylepsovani.BringToFront;
 end;
-
 
 end.

@@ -1,6 +1,8 @@
 program Lobby;
 
 uses
+  Winapi.Windows,
+  Winapi.Messages,
   Vcl.Forms,
   tLobby in 'tLobby.pas' {LobbyForm},
   tDochazka in 'tDochazka.pas' {Form1},
@@ -15,20 +17,44 @@ uses
 
 {$R *.res}
 
+const
+  APP_MUTEX_NAME = 'Global\TRITON_Lobby_SingleInstance_Mutex';
+  WM_RESTORE_LOBBY = WM_USER + 101;
+
+var
+  MutexHandle: THandle;
+  ExistingWnd: HWND;
+
 begin
-  Application.Initialize;
-  Application.MainFormOnTaskbar := True;
-  Application.Title := 'Lobby';
-  TStyleManager.TrySetStyle('Aqua Light Slate');
-  Application.CreateForm(TLobbyForm, LobbyForm);
-  Application.CreateForm(TForm1, Form1);
-  Application.CreateForm(TFormEventy, FormEventy);
-  Application.CreateForm(TSecondaryForm, SecondaryForm);
-  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
-  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
-  Application.CreateForm(TFormBug, FormBug);
-  Application.CreateForm(TElementyForm, ElementyForm);
-  Application.CreateForm(TfRuny, fRuny);
-  Application.OnException := FormBug.HandleApplicationException;
-  Application.Run;
+  // Kontrola, zda aplikace už nebìží (napø. na pozadí v trayi)
+  MutexHandle := CreateMutex(nil, True, APP_MUTEX_NAME);
+  if (MutexHandle <> 0) and (GetLastError = ERROR_ALREADY_EXISTS) then
+  begin
+    ExistingWnd := FindWindow('TLobbyForm', nil);
+    if ExistingWnd <> 0 then
+      PostMessage(ExistingWnd, WM_RESTORE_LOBBY, 0, 0);
+
+    CloseHandle(MutexHandle);
+    Exit;
+  end;
+
+  try
+    Application.Initialize;
+    Application.MainFormOnTaskbar := True;
+    Application.Title := 'Lobby';
+    TStyleManager.TrySetStyle('Aqua Light Slate');
+    Application.CreateForm(TLobbyForm, LobbyForm);
+    Application.CreateForm(TForm1, Form1);
+    Application.CreateForm(TFormEventy, FormEventy);
+    Application.CreateForm(TSecondaryForm, SecondaryForm);
+    Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+    Application.CreateForm(TFormBug, FormBug);
+    Application.CreateForm(TElementyForm, ElementyForm);
+    Application.CreateForm(TfRuny, fRuny);
+    Application.OnException := FormBug.HandleApplicationException;
+    Application.Run;
+  finally
+    if MutexHandle <> 0 then
+      CloseHandle(MutexHandle);
+  end;
 end.
