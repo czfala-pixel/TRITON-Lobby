@@ -13,7 +13,8 @@ uses
   tVylepsovani in 'tVylepsovani.pas' {frmVylepsovani},
   tBug in 'tBug.pas' {FormBug},
   tElementy in 'tElementy.pas' {ElementyForm},
-  tRuny in 'tRuny.pas' {Form2};
+  tRuny in 'tRuny.pas' {Form2},
+  tMakro in 'tMakro.pas' {Form3};
 
 {$R *.res}
 
@@ -44,14 +45,15 @@ begin
     Application.Title := 'Lobby';
     TStyleManager.TrySetStyle('Aqua Light Slate');
     Application.CreateForm(TLobbyForm, LobbyForm);
-    Application.CreateForm(TForm1, Form1);
-    Application.CreateForm(TFormEventy, FormEventy);
-    Application.CreateForm(TSecondaryForm, SecondaryForm);
-    Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
-    Application.CreateForm(TFormBug, FormBug);
-    Application.CreateForm(TElementyForm, ElementyForm);
-    Application.CreateForm(TfRuny, fRuny);
-    Application.OnException := FormBug.HandleApplicationException;
+  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TFormEventy, FormEventy);
+  Application.CreateForm(TSecondaryForm, SecondaryForm);
+  Application.CreateForm(TfrmVylepsovani, frmVylepsovani);
+  Application.CreateForm(TFormBug, FormBug);
+  Application.CreateForm(TElementyForm, ElementyForm);
+  Application.CreateForm(TfRuny, fRuny);
+  Application.CreateForm(TFormMakro, FormMakro);
+  Application.OnException := FormBug.HandleApplicationException;
     Application.Run;
   finally
     if MutexHandle <> 0 then

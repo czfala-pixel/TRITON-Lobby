@@ -137,6 +137,15 @@ object LobbyForm: TLobbyForm
     TabOrder = 10
     OnClick = btnMazelClick
   end
+  object btnMakro: TButton
+    Left = 136
+    Top = 271
+    Width = 75
+    Height = 14
+    Caption = 'btnMakro'
+    TabOrder = 12
+    OnClick = btnMakroClick
+  end
   object Timer1: TTimer
     OnTimer = Timer1Timer
     Left = 152

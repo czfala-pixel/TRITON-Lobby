@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.ShellAPI,
   System.SysUtils, System.Variants, System.Classes, System.UITypes, System.JSON, System.Net.HttpClient, System.Net.HttpClientComponent, System.IOUtils, System.Net.URLClient, System.Hash,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus,
-  tDochazka, tHerbareni, tEventy, tVylepsovani, tElementy, tBug;
+  tDochazka, tHerbareni, tEventy, tVylepsovani, tElementy, tBug, tMakro;
 
 const
   WM_RESTORE_LOBBY = WM_USER + 101;
@@ -33,6 +33,7 @@ type
     miOtevrit: TMenuItem;
     miUkoncit: TMenuItem;
     miMazel: TMenuItem;
+    btnMakro: TButton;
 
     procedure btnDochazkaClick(Sender: TObject);
     procedure btnHerbareniClick(Sender: TObject);
@@ -52,6 +53,7 @@ type
     procedure miUkoncitClick(Sender: TObject);
     procedure miMazelClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
+    procedure btnMakroClick(Sender: TObject);
 
   private
     SekundMazel: Integer;
@@ -419,6 +421,12 @@ begin
   Minuty := (Sekund mod 3600) div 60;
   Sekundy := Sekund mod 60;
   Result := Format('%.2d:%.2d:%.2d', [Hodin, Minuty, Sekundy]);
+end;
+
+procedure TLobbyForm.btnMakroClick(Sender: TObject);
+begin
+  FormMakro.Show;
+  FormMakro.BringToFront;
 end;
 
 procedure TLobbyForm.btnMazelClick(Sender: TObject);

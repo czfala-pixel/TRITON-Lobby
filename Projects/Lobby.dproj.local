@@ -1,13 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <BorlandProject>
 	<Transactions>
+    <Transaction>1899.12.30 00:00:00.000.795,=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.440,=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
     <Transaction>1899.12.30 00:00:00.000.742,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tRuny.dfm=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.dfm</Transaction>
     <Transaction>1899.12.30 00:00:00.000.742,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tRuny.pas=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
     <Transaction>1899.12.30 00:00:00.000.522,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.dfm=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tElementy.dfm</Transaction>
     <Transaction>1899.12.30 00:00:00.000.956,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Release\update.json=</Transaction>
     <Transaction>1899.12.30 00:00:00.000.832,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tBonusy.pas=</Transaction>
     <Transaction>1899.12.30 00:00:00.000.522,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tElementy.pas</Transaction>
-    <Transaction>1899.12.30 00:00:00.000.795,=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
-    <Transaction>1899.12.30 00:00:00.000.440,=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit2.pas</Transaction>
+    <Transaction>2026.12.11 01:13:13.812,=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit3.pas</Transaction>
+    <Transaction>2026.12.11 01:14:55.682,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tMakro.dfm=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit3.dfm</Transaction>
+    <Transaction>2026.12.11 01:14:55.682,C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\tMakro.pas=C:\Users\czfal\Documents\GitHub\TRITON Lobby\Projects\Unit3.pas</Transaction>
   </Transactions>
 </BorlandProject>
