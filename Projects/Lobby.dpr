@@ -1,5 +1,7 @@
 program Lobby;
 
+{$R *.dres}
+
 uses
   Winapi.Windows,
   Winapi.Messages,

@@ -178,6 +178,306 @@
             <Form>Form3</Form>
             <FormType>dfm</FormType>
         </DCCReference>
+        <RcItem Include="Icons\bitmap.bmp">
+            <ResourceType>BITMAP</ResourceType>
+            <ResourceId>Bitmap_1</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\cor draconis.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_1</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Černá perla.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_2</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Dobyvatelova sekera.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_3</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Element blesku.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_4</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Element ledu.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_5</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Element ohně.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_6</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Element temnoty.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_7</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Element větru.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_8</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Element země.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_9</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Fénixovo vejce.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_10</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Fialová perla.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_11</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Fosílie klepeta.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_12</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Gnollí tesák.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_13</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Helma goblina.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_14</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Jehla škorpiona.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_15</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen ledové energie.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_16</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen mága smrti.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_17</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen marnosti.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_18</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen ohnivé energie.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_19</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen pohlcení.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_20</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen prastaré jungle.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_21</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen prastarých orků.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_22</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen smrti.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_23</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen temné energie.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_24</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen utrpení.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_25</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen větrné energie.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_26</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kámen zuřivosti.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_27</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Klepeta škorpiona.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_28</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Klepeto krabího vůdce.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_29</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Kormidlo černé perly.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_30</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Krabí krunýř.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_31</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Krev zlatého draka.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_32</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Krystal dračího prince.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_33</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Křídlo dračího prince.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_34</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Lebka goblina.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_35</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Lebka vůdce gnollů.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_36</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Lobby_Icon.ico">
+            <ResourceType>ICON</ResourceType>
+            <ResourceId>Icon_36</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\logo Triton miniatura.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_37</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Lopata.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_38</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Měšec rubínů.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_39</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Modrý krystal katakomb.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_40</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Ocas škorpiona.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_41</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Oranžový krystal katakomb.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_42</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Pánev kuchařky.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_43</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Pirátský poklad.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_44</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Plotev giganta.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_45</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Rozbitá loďka.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_46</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Runa ledové sféry.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_47</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Runa ohnivé sféry.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_48</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Runa temné sféry.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_49</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Runa větrné sféry.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_50</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Sekera goblina.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_51</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Šavle piráta.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_52</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Škorpioní noha.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_53</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Tesák dračího krále.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_54</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek golema blesku.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_55</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek golema ledu.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_56</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek golema ohně.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_57</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek golema temnoty.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_58</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek golema větru.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_59</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek golema země.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_60</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Úlomek meteoritu.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_61</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Yang.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_62</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zelená perla.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_63</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zelený krystal katakomb.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_64</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatá cihla.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_65</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatá mince.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_66</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatá truhla.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_67</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatý drahokam.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_68</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatý krumpáč.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_69</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatý křišťál.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_70</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatý meč.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_71</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zlatý pouštní klíč.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_72</ResourceId>
+        </RcItem>
+        <RcItem Include="Icons\Zub prastarého orka.png">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>PngImage_73</ResourceId>
+        </RcItem>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
@@ -212,10 +512,453 @@
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>
-                <DeployFile LocalName="Icons\logo Triton miniatura.png" Configuration="Release" Class="UWP_DelphiLogo44">
+                <DeployFile LocalName="Icons\Dobyvatelova sekera.png" Configuration="Release" Class="ProjectFile">
                     <Platform Name="Win64">
-                        <RemoteDir>Assets\</RemoteDir>
-                        <RemoteName>Logo44x44.png</RemoteName>
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Element blesku.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Element ledu.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Element ohně.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Element temnoty.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Element větru.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Element země.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Fialová perla.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Fosílie klepeta.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Fénixovo vejce.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Gnollí tesák.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Helma goblina.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Jehla škorpiona.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Klepeta škorpiona.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Klepeto krabího vůdce.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kormidlo černé perly.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Krabí krunýř.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Krev zlatého draka.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Krystal dračího prince.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen ledové energie.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen marnosti.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen mága smrti.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen ohnivé energie.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen pohlcení.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen prastaré jungle.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen prastarých orků.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen smrti.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen temné energie.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen utrpení.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen větrné energie.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Kámen zuřivosti.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Křídlo dračího prince.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Lebka goblina.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Lebka vůdce gnollů.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Lobby_Icon.ico" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Lopata.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Modrý krystal katakomb.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Měšec rubínů.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Ocas škorpiona.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Oranžový krystal katakomb.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Pirátský poklad.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Plotev giganta.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Pánev kuchařky.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Rozbitá loďka.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Runa ledové sféry.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Runa ohnivé sféry.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Runa temné sféry.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Runa větrné sféry.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Sekera goblina.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Tesák dračího krále.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Yang.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zelená perla.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zelený krystal katakomb.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatá cihla.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatá mince.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatá truhla.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatý drahokam.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatý krumpáč.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatý křišťál.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatý meč.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zlatý pouštní klíč.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Zub prastarého orka.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\bitmap.bmp" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\cor draconis.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\logo Triton miniatura.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek golema blesku.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek golema ledu.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek golema ohně.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek golema temnoty.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek golema větru.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek golema země.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Úlomek meteoritu.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Černá perla.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Šavle piráta.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Icons\Škorpioní noha.png" Configuration="Release" Class="ProjectFile">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>

@@ -27,6 +27,8 @@ type
     lblStav: TLabel;
     TimerSync: TTimer;
     Label1: TLabel;
+    lblObtiznost: TLabel;
+    cbObtiznost: TComboBox;
     procedure FormCreate(Sender: TObject);
     procedure GridDochazkaDrawCell(Sender: TObject; ACol, ARow: Integer;
       Rect: TRect; State: TGridDrawState);
@@ -45,10 +47,10 @@ type
     FUpdating: Boolean;
     FOdemknuto: Boolean;
     procedure AktualizujStavOdemknuti;
-    function OverHesloVedení: Boolean;
+    function OverHesloVedeni: Boolean;
     procedure NastavHlavickuGridu(const DatumPondeli: TDate);
     procedure PrepocitatRadek(ARow: Integer);
-    procedure PridatRadekDoGridu(const Jmeno: string; const Dny: array of Boolean; Zaplaceno: Boolean);
+    procedure PridatRadekDoGridu(const Jmeno: string; const Dny: array of Integer; Zaplaceno: Boolean);
     function AktualniKlicTydne: string;
     procedure NactiSeznamTydnuZCloudu;
     procedure NactiTydenZCloudu(const KlicTydne: string);
@@ -63,12 +65,22 @@ const
   // SEM VLOŽ SVOU ADRESU Z FIREBASE (bez lomítka na konci)
   FIREBASE_URL = 'https://triton-dungeon-default-rtdb.europe-west1.firebasedatabase.app';
   ZAKLADNI_POPLATEK = 3.00;
-  SLEVA_ZA_DEN = 0.40;
+
+  // Hodnoty pro obtížnosti (index 1 = Lehký, 2 = Střední, 3 = Těžký)
+  PRISPEVEK_B: array[1..3] of Double = (0.20, 0.40, 0.60);
+  PRISPEVEK_KAMENY: array[1..3] of Integer = (75, 100, 125);
+
+  // Sloupce gridu
+  COL_JMENO = 0;
+  COL_DEN_START = 1;
+  COL_DEN_END = 7;
+  COL_SLEVA = 8;
+  COL_POPLATEK = 9;
+  COL_KAMENY = 10;
+  COL_ZAPLACENO = 11;
 
   // SHA-256 otisk hesla vedení (výchozí heslo: TRITON2026)
-  // Pro změnu hesla si vygeneruj nový SHA-256 otisk malými písmeny (hex)
   HESLO_VEDENI_SHA256 = 'cd44141c6cb89a1af36e937aab5edb97c2386ed4e615af6b12051a44a9248861';
-
 
 implementation
 
@@ -76,17 +88,26 @@ implementation
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
-  GridDochazka.ColWidths[0] := 150; // Jméno
-  for var i := 1 to 7 do
-    GridDochazka.ColWidths[i] := 85; // Dny
-  GridDochazka.ColWidths[8] := 85;  // Sleva
-  GridDochazka.ColWidths[9] := 85;  // Poplatek
-  GridDochazka.ColWidths[10] := 80; // Zaplaceno
+  GridDochazka.ColCount := 12;
+  GridDochazka.ColWidths[COL_JMENO] := 150;
+  for var i := COL_DEN_START to COL_DEN_END do
+    GridDochazka.ColWidths[i] := 85;
+  GridDochazka.ColWidths[COL_SLEVA] := 85;
+  GridDochazka.ColWidths[COL_POPLATEK] := 85;
+  GridDochazka.ColWidths[COL_KAMENY] := 105;
+  GridDochazka.ColWidths[COL_ZAPLACENO] := 80;
 
-  GridDochazka.Cells[0, 0] := 'Člen cechu';
-  GridDochazka.Cells[8, 0] := 'Sleva';
-  GridDochazka.Cells[9, 0] := 'Poplatek';
-  GridDochazka.Cells[10, 0] := 'Zaplaceno';
+  GridDochazka.Cells[COL_JMENO, 0] := 'Člen cechu';
+  GridDochazka.Cells[COL_SLEVA, 0] := 'Přispěl (B)';
+  GridDochazka.Cells[COL_POPLATEK, 0] := 'Doplatit';
+  GridDochazka.Cells[COL_KAMENY, 0] := 'Kámen Atlantidy';
+  GridDochazka.Cells[COL_ZAPLACENO, 0] := 'Zaplaceno';
+
+  cbObtiznost.Items.Clear;
+  cbObtiznost.Items.Add('Lehký (0,2B + 75)');
+  cbObtiznost.Items.Add('Střední (0,4B + 100)');
+  cbObtiznost.Items.Add('Těžký (0,6B + 125)');
+  cbObtiznost.ItemIndex := 1; // Výchozí: Střední
 
   FOdemknuto := False;
   AktualizujStavOdemknuti;
@@ -101,6 +122,7 @@ begin
   edtNovyClen.Enabled := FOdemknuto;
   btnPridatClena.Enabled := FOdemknuto;
   btnSmazatClena.Enabled := FOdemknuto;
+  cbObtiznost.Enabled := FOdemknuto;
 
   if FOdemknuto then
   begin
@@ -116,7 +138,7 @@ begin
   end;
 end;
 
-function TForm1.OverHesloVedení: Boolean;
+function TForm1.OverHesloVedeni: Boolean;
 var
   ZadaneHeslo, HashZadane: string;
 begin
@@ -139,7 +161,7 @@ begin
     FOdemknuto := False;
     AktualizujStavOdemknuti;
   end
-  else if OverHesloVedení then
+  else if OverHesloVedeni then
   begin
     FOdemknuto := True;
     AktualizujStavOdemknuti;
@@ -149,7 +171,7 @@ end;
 procedure TForm1.NastavHlavickuGridu(const DatumPondeli: TDate);
 begin
   for var i := 0 to 6 do
-    GridDochazka.Cells[i + 1, 0] := FormatDateTime('d.m.yyyy', DatumPondeli + i);
+    GridDochazka.Cells[COL_DEN_START + i, 0] := FormatDateTime('d.m.yyyy', DatumPondeli + i);
 end;
 
 function TForm1.AktualniKlicTydne: string;
@@ -162,28 +184,36 @@ end;
 
 procedure TForm1.PrepocitatRadek(ARow: Integer);
 var
-  Col, Ucasti: Integer;
-  Sleva, Poplatek: Double;
+  Col, Obtiznost, CelkemKameny: Integer;
+  PrispelB, Doplatit: Double;
 begin
-  Ucasti := 0;
-  for Col := 1 to 7 do
-    if GridDochazka.Cells[Col, ARow] = '1' then
-      Inc(Ucasti);
+  PrispelB := 0.0;
+  CelkemKameny := 0;
 
-  Sleva := Ucasti * SLEVA_ZA_DEN;
-  Poplatek := ZAKLADNI_POPLATEK - Sleva;
-  if Poplatek < 0 then
-    Poplatek := 0.00;
+  for Col := COL_DEN_START to COL_DEN_END do
+  begin
+    Obtiznost := StrToIntDef(GridDochazka.Cells[Col, ARow], 0);
+    if Obtiznost in [1..3] then
+    begin
+      PrispelB := PrispelB + PRISPEVEK_B[Obtiznost];
+      CelkemKameny := CelkemKameny + PRISPEVEK_KAMENY[Obtiznost];
+    end;
+  end;
 
-  GridDochazka.Cells[8, ARow] := FormatFloat('0.00', Sleva) + 'B';
-  GridDochazka.Cells[9, ARow] := FormatFloat('0.00', Poplatek) + 'B';
+  Doplatit := ZAKLADNI_POPLATEK - PrispelB;
+  if Doplatit < 0 then
+    Doplatit := 0.00;
+
+  GridDochazka.Cells[COL_SLEVA, ARow] := FormatFloat('0.00', PrispelB) + 'B';
+  GridDochazka.Cells[COL_POPLATEK, ARow] := FormatFloat('0.00', Doplatit) + 'B';
+  GridDochazka.Cells[COL_KAMENY, ARow] := IntToStr(CelkemKameny) + ' ks';
 end;
 
-procedure TForm1.PridatRadekDoGridu(const Jmeno: string; const Dny: array of Boolean; Zaplaceno: Boolean);
+procedure TForm1.PridatRadekDoGridu(const Jmeno: string; const Dny: array of Integer; Zaplaceno: Boolean);
 var
-  R: Integer;
+  R, Val: Integer;
 begin
-  if (GridDochazka.RowCount = 2) and (GridDochazka.Cells[0, 1] = '') then
+  if (GridDochazka.RowCount = 2) and (GridDochazka.Cells[COL_JMENO, 1] = '') then
     R := 1
   else
   begin
@@ -191,17 +221,20 @@ begin
     GridDochazka.RowCount := R + 1;
   end;
 
-  GridDochazka.Cells[0, R] := Jmeno;
+  GridDochazka.Cells[COL_JMENO, R] := Jmeno;
   for var i := 0 to 6 do
-    if (i <= High(Dny)) and Dny[i] then
-      GridDochazka.Cells[i + 1, R] := '1'
+  begin
+    if (i <= High(Dny)) and (Dny[i] in [1..3]) then
+      Val := Dny[i]
     else
-      GridDochazka.Cells[i + 1, R] := '0';
+      Val := 0;
+    GridDochazka.Cells[COL_DEN_START + i, R] := IntToStr(Val);
+  end;
 
   if Zaplaceno then
-    GridDochazka.Cells[10, R] := '1'
+    GridDochazka.Cells[COL_ZAPLACENO, R] := '1'
   else
-    GridDochazka.Cells[10, R] := '0';
+    GridDochazka.Cells[COL_ZAPLACENO, R] := '0';
 
   PrepocitatRadek(R);
 end;
@@ -211,73 +244,135 @@ procedure TForm1.GridDochazkaDrawCell(Sender: TObject; ACol, ARow: Integer;
 var
   CheckRect: TRect;
   CheckState: UINT;
-  TextStr: string;
+  TextStr, KodObtiznosti: string;
+  Obtiznost: Integer;
 begin
-  if (ARow > 0) and ((ACol in [1..7]) or (ACol = 10)) and (GridDochazka.Cells[0, ARow] <> '') then
+  if (ARow > 0) and (GridDochazka.Cells[COL_JMENO, ARow] <> '') then
   begin
-    GridDochazka.Canvas.Brush.Color := clWindow;
-    if ACol = 10 then
+    // Dny v týdnu (1..7)
+    if ACol in [COL_DEN_START..COL_DEN_END] then
     begin
-      if GridDochazka.Cells[10, ARow] = '1' then
+      Obtiznost := StrToIntDef(GridDochazka.Cells[ACol, ARow], 0);
+      case Obtiznost of
+        1: begin
+             GridDochazka.Canvas.Brush.Color := $00FFF2E6; // Světle modrá (Lehký)
+             KodObtiznosti := 'L';
+           end;
+        2: begin
+             GridDochazka.Canvas.Brush.Color := $00E6FFE6; // Světle zelená (Střední)
+             KodObtiznosti := 'S';
+           end;
+        3: begin
+             GridDochazka.Canvas.Brush.Color := $00E6F0FF; // Světle oranžová (Těžký)
+             KodObtiznosti := 'T';
+           end;
+      else
+        GridDochazka.Canvas.Brush.Color := clWindow;
+        KodObtiznosti := '';
+      end;
+
+      GridDochazka.Canvas.FillRect(Rect);
+
+      CheckRect := Rect;
+      InflateRect(CheckRect, -((Rect.Width - 16) div 2), -((Rect.Height - 16) div 2));
+      if KodObtiznosti <> '' then
+        OffsetRect(CheckRect, -10, 0);
+
+      CheckState := DFCS_BUTTONCHECK;
+      if Obtiznost in [1..3] then
+        CheckState := CheckState or DFCS_CHECKED;
+
+      DrawFrameControl(GridDochazka.Canvas.Handle, CheckRect, DFC_BUTTON, CheckState);
+
+      if KodObtiznosti <> '' then
+      begin
+        GridDochazka.Canvas.Font.Style := [fsBold];
+        GridDochazka.Canvas.Font.Color := clWindowText;
+        GridDochazka.Canvas.TextOut(CheckRect.Right + 5, Rect.Top + 6, KodObtiznosti);
+      end;
+    end
+    // Sloupec Zaplaceno
+    else if ACol = COL_ZAPLACENO then
+    begin
+      if GridDochazka.Cells[COL_ZAPLACENO, ARow] = '1' then
         GridDochazka.Canvas.Brush.Color := $00E6FFE6
       else
         GridDochazka.Canvas.Brush.Color := $00E6E6FF;
+
+      GridDochazka.Canvas.FillRect(Rect);
+      CheckRect := Rect;
+      InflateRect(CheckRect, -((Rect.Width - 16) div 2), -((Rect.Height - 16) div 2));
+
+      CheckState := DFCS_BUTTONCHECK;
+      if GridDochazka.Cells[COL_ZAPLACENO, ARow] = '1' then
+        CheckState := CheckState or DFCS_CHECKED;
+
+      DrawFrameControl(GridDochazka.Canvas.Handle, CheckRect, DFC_BUTTON, CheckState);
+    end
+    // Tučné zvýraznění sloupce Doplatit a Kameny
+    else if (ACol = COL_POPLATEK) or (ACol = COL_KAMENY) then
+    begin
+      GridDochazka.Canvas.Brush.Color := clWindow;
+      GridDochazka.Canvas.FillRect(Rect);
+      GridDochazka.Canvas.Font.Style := [fsBold];
+      TextStr := GridDochazka.Cells[ACol, ARow];
+      GridDochazka.Canvas.TextOut(Rect.Left + 8, Rect.Top + 5, TextStr);
     end;
-
-    GridDochazka.Canvas.FillRect(Rect);
-    CheckRect := Rect;
-    InflateRect(CheckRect, -((Rect.Width - 16) div 2), -((Rect.Height - 16) div 2));
-
-    CheckState := DFCS_BUTTONCHECK;
-    if GridDochazka.Cells[ACol, ARow] = '1' then
-      CheckState := CheckState or DFCS_CHECKED;
-
-    DrawFrameControl(GridDochazka.Canvas.Handle, CheckRect, DFC_BUTTON, CheckState);
-  end
-  else if (ARow > 0) and (ACol = 9) then
-  begin
-    GridDochazka.Canvas.Brush.Color := clWindow;
-    GridDochazka.Canvas.FillRect(Rect);
-    GridDochazka.Canvas.Font.Style := [fsBold];
-    TextStr := GridDochazka.Cells[ACol, ARow];
-    GridDochazka.Canvas.TextOut(Rect.Left + 8, Rect.Top + 5, TextStr);
   end;
 end;
 
 procedure TForm1.GridDochazkaMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 var
-  Col, Row: Integer;
+  Col, Row, ZvolenaObtiznost: Integer;
 begin
   if Button <> mbLeft then Exit;
-  if not FOdemknuto then Exit; // V režimu jen ke čtení nelze přepínat docházku ani platby
+  if not FOdemknuto then Exit;
 
   GridDochazka.MouseToCell(X, Y, Col, Row);
 
-  if (Row > 0) and (GridDochazka.Cells[0, Row] <> '') and ((Col in [1..7]) or (Col = 10)) then
+  if (Row > 0) and (GridDochazka.Cells[COL_JMENO, Row] <> '') then
   begin
-    if GridDochazka.Cells[Col, Row] = '1' then
-      GridDochazka.Cells[Col, Row] := '0'
-    else
-      GridDochazka.Cells[Col, Row] := '1';
+    if Col in [COL_DEN_START..COL_DEN_END] then
+    begin
+      ZvolenaObtiznost := cbObtiznost.ItemIndex + 1; // 1 = Lehký, 2 = Střední, 3 = Těžký
+      if not (ZvolenaObtiznost in [1..3]) then
+        ZvolenaObtiznost := 2;
 
-    PrepocitatRadek(Row);
-    GridDochazka.Invalidate;
-    UlozTydenDoCloudu;
+      // Pokud už je buňka zaškrtnutá, kliknutím ji odškrtneme; jinak nastavíme zvolenou obtížnost
+      if StrToIntDef(GridDochazka.Cells[Col, Row], 0) > 0 then
+        GridDochazka.Cells[Col, Row] := '0'
+      else
+        GridDochazka.Cells[Col, Row] := IntToStr(ZvolenaObtiznost);
+
+      PrepocitatRadek(Row);
+      GridDochazka.Invalidate;
+      UlozTydenDoCloudu;
+    end
+    else if Col = COL_ZAPLACENO then
+    begin
+      if GridDochazka.Cells[COL_ZAPLACENO, Row] = '1' then
+        GridDochazka.Cells[COL_ZAPLACENO, Row] := '0'
+      else
+        GridDochazka.Cells[COL_ZAPLACENO, Row] := '1';
+
+      GridDochazka.Invalidate;
+      UlozTydenDoCloudu;
+    end;
   end;
 end;
 
 procedure TForm1.btnPridatClenaClick(Sender: TObject);
 var
   Jmeno: string;
-  PrazdneDny: array[0..6] of Boolean;
+  PrazdneDny: array[0..6] of Integer;
 begin
   if not FOdemknuto then Exit;
 
   Jmeno := Trim(edtNovyClen.Text);
   if Jmeno = '' then Exit;
 
-  for var i := 0 to 6 do PrazdneDny[i] := False;
+  for var i := 0 to 6 do PrazdneDny[i] := 0;
   PridatRadekDoGridu(Jmeno, PrazdneDny, False);
   edtNovyClen.Clear;
   GridDochazka.Invalidate;
@@ -291,19 +386,19 @@ begin
   if not FOdemknuto then Exit;
 
   SelRow := GridDochazka.Row;
-  if (SelRow <= 0) or (GridDochazka.Cells[0, SelRow] = '') then Exit;
+  if (SelRow <= 0) or (GridDochazka.Cells[COL_JMENO, SelRow] = '') then Exit;
 
-  if MessageDlg('Opravdu odebrat člena "' + GridDochazka.Cells[0, SelRow] + '" z tohoto týdne?',
+  if MessageDlg('Opravdu odebrat člena "' + GridDochazka.Cells[COL_JMENO, SelRow] + '" z tohoto týdne?',
     mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
     if GridDochazka.RowCount = 2 then
     begin
-      for var c := 0 to 10 do GridDochazka.Cells[c, 1] := '';
+      for var c := 0 to GridDochazka.ColCount - 1 do GridDochazka.Cells[c, 1] := '';
     end
     else
     begin
       for var r := SelRow to GridDochazka.RowCount - 2 do
-        for var c := 0 to 10 do
+        for var c := 0 to GridDochazka.ColCount - 1 do
           GridDochazka.Cells[c, r] := GridDochazka.Cells[c, r + 1];
       GridDochazka.RowCount := GridDochazka.RowCount - 1;
     end;
@@ -334,10 +429,10 @@ begin
 
   for var r := 1 to GridDochazka.RowCount - 1 do
   begin
-    if GridDochazka.Cells[0, r] <> '' then
+    if GridDochazka.Cells[COL_JMENO, r] <> '' then
     begin
-      for var c := 1 to 7 do GridDochazka.Cells[c, r] := '0';
-      GridDochazka.Cells[10, r] := '0';
+      for var c := COL_DEN_START to COL_DEN_END do GridDochazka.Cells[c, r] := '0';
+      GridDochazka.Cells[COL_ZAPLACENO, r] := '0';
       PrepocitatRadek(r);
     end;
   end;
@@ -367,16 +462,16 @@ begin
   try
     for var r := 1 to GridDochazka.RowCount - 1 do
     begin
-      if GridDochazka.Cells[0, r] <> '' then
+      if GridDochazka.Cells[COL_JMENO, r] <> '' then
       begin
         JsonClen := TJSONObject.Create;
         JsonArrDny := TJSONArray.Create;
-        for var c := 1 to 7 do
-          JsonArrDny.Add(GridDochazka.Cells[c, r] = '1');
+        for var c := COL_DEN_START to COL_DEN_END do
+          JsonArrDny.Add(StrToIntDef(GridDochazka.Cells[c, r], 0));
 
         JsonClen.AddPair('dny', JsonArrDny);
-        JsonClen.AddPair('zaplaceno', TJSONBool.Create(GridDochazka.Cells[10, r] = '1'));
-        JsonRoot.AddPair(GridDochazka.Cells[0, r], JsonClen);
+        JsonClen.AddPair('zaplaceno', TJSONBool.Create(GridDochazka.Cells[COL_ZAPLACENO, r] = '1'));
+        JsonRoot.AddPair(GridDochazka.Cells[COL_JMENO, r], JsonClen);
       end;
     end;
 
@@ -450,10 +545,10 @@ end;
 procedure TForm1.NactiTydenZCloudu(const KlicTydne: string);
 var
   Http: THTTPClient;
-  JsonVal: TJSONValue;
+  JsonVal, ItemVal: TJSONValue;
   JsonObj, JsonClen: TJSONObject;
   JsonDny: TJSONArray;
-  Dny: array[0..6] of Boolean;
+  Dny: array[0..6] of Integer;
   Zaplaceno: Boolean;
   JsonText: string;
   StreamResp: TStringStream;
@@ -475,7 +570,7 @@ begin
     end;
 
     GridDochazka.RowCount := 2;
-    for var c := 0 to 10 do GridDochazka.Cells[c, 1] := '';
+    for var c := 0 to GridDochazka.ColCount - 1 do GridDochazka.Cells[c, 1] := '';
 
     if (JsonText <> '') and (JsonText <> 'null') then
     begin
@@ -488,7 +583,18 @@ begin
           JsonClen := Pair.JsonValue as TJSONObject;
           JsonDny := JsonClen.GetValue('dny') as TJSONArray;
           for var i := 0 to 6 do
-            Dny[i] := (JsonDny <> nil) and (i < JsonDny.Count) and (JsonDny.Items[i] is TJSONTrue);
+          begin
+            Dny[i] := 0;
+            if (JsonDny <> nil) and (i < JsonDny.Count) then
+            begin
+              ItemVal := JsonDny.Items[i];
+              // Zpětná kompatibilita se starým formátem (true = výchozí střední 2)
+              if ItemVal is TJSONTrue then
+                Dny[i] := 2
+              else if ItemVal is TJSONNumber then
+                Dny[i] := TJSONNumber(ItemVal).AsInt;
+            end;
+          end;
 
           Zaplaceno := JsonClen.GetValue('zaplaceno') is TJSONTrue;
           PridatRadekDoGridu(Pair.JsonString.Value, Dny, Zaplaceno);
@@ -534,21 +640,22 @@ var
 begin
   SL := TStringList.Create;
   try
-    SL.Add('**TRITON – Přehled poplatků (' + AktualniKlicTydne + ')**');
+    SL.Add('**TRITON – Přehled příspěvků a poplatků (' + AktualniKlicTydne + ')**');
     SL.Add('```');
     for var r := 1 to GridDochazka.RowCount - 1 do
     begin
-      if GridDochazka.Cells[0, r] <> '' then
+      if GridDochazka.Cells[COL_JMENO, r] <> '' then
       begin
-        if GridDochazka.Cells[10, r] = '1' then
+        if GridDochazka.Cells[COL_ZAPLACENO, r] = '1' then
           StavPlatby := '[ZAPLACENO]'
         else
           StavPlatby := '[DLUŽÍ]    ';
 
-        SL.Add(Format('%-18s | Sleva: %-6s | Poplatek: %-6s | %s',
-          [GridDochazka.Cells[0, r],
-           GridDochazka.Cells[8, r],
-           GridDochazka.Cells[9, r],
+        SL.Add(Format('%-16s | Přispěl: %-6s | Kameny: %-7s | Doplatit: %-6s | %s',
+          [GridDochazka.Cells[COL_JMENO, r],
+           GridDochazka.Cells[COL_SLEVA, r],
+           GridDochazka.Cells[COL_KAMENY, r],
+           GridDochazka.Cells[COL_POPLATEK, r],
            StavPlatby]));
       end;
     end;
@@ -561,7 +668,3 @@ begin
 end;
 
 end.
-
-
-
-
