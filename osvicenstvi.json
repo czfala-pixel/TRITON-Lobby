@@ -1,0 +1,282 @@
+[
+  {
+    "odpoved": "Bakren",
+    "otazka": "V jednom z vedlejších měst, ve kterém se nachází skupina bojovníků bílé přísahy na severovýchodě mapy.",
+    "aliasy": [
+      "Poblíž města, jehož obyvatelé jsou uctívači černého větru a je známo pověstnou loukou.",
+      "V jednom z vedlejších měst, jehož boss obývá jihovýchodní část mapy.",
+      "V jednom z vedlejších měst, ve kterém se stařec nachází na jihozápadě mapy."
+    ]
+  },
+  {
+    "odpoved": "Bokrun",
+    "otazka": "V jednom z vedlejších měst, kde je brutální velitel v ruinách.",
+    "aliasy": [
+      "Ve vedlejším městě s nejvíce jezery.",
+      "V jednom z vedlejších měst, kterým neprotéká žádná řeka.",
+      "Blízko města, jehož obyvatelé uctívají černý vítr a je známé pověstnými vodopády na jihu města."
+    ]
+  },
+  {
+    "odpoved": "Joan",
+    "otazka": "Poblíž města, jehož západní část obklopuje moře.",
+    "aliasy": [
+      "V městské oblasti, kde lze nalézt Tigrise u pláže.",
+      "V městské oblasti, kde teleportér obývá okolí vysoké věže.",
+      "Ve městě se 2 jezery.",
+      "V oblasti, která má na severu nefunkční portál do jeskyně."
+    ]
+  },
+  {
+    "odpoved": "Pyungmoo",
+    "otazka": "V říši, která má malý ostrůvek na východ od pevniny.",
+    "aliasy": [
+      "Poblíž města, které leží na rohu dvou spojujících se řek.",
+      "Obchodní velmoc.",
+      "V říši s řekou pramenící v západních horách, která končí svou pouť vodopádem spadajícím přímo do prameniště další řeky.",
+      "Ve městě, ze kterého vedou 3 mosty.",
+      "V nejzalidnatější oblasti Stellarie."
+    ]
+  },
+  {
+    "odpoved": "Yaren",
+    "otazka": "V jednom z vedlejších měst, ve kterém se nachází nefunkční portál do opičí jeskyně na východní straně mapy.",
+    "aliasy": [
+      "Poblíž města, jehož obyvatelé jsou uctívači černého větru a je známé pověstnými vodopády v severní části mapy.",
+      "V jednom z vedlejších měst, které obklopuje řeka ze všech stran.",
+      "V jednom z vedlejších měst, ve kterém se nachází rozbitý most."
+    ]
+  },
+  {
+    "odpoved": "Yongan",
+    "otazka": "Ve městě, jehož jižní pláž obklopuje moře.",
+    "aliasy": [
+      "V hornatém městě se spoustou zeleně obklopeném řekou.",
+      "Poblíž města označeného rudou vlajkou.",
+      "Poblíž města s nejvíce rybáři."
+    ]
+  },
+  {
+    "odpoved": "Andunské katakomby",
+    "otazka": "V podzemí, kde lze všude cítit smrt a hnilobu.",
+    "aliasy": [
+      "V oblasti, ve které smrt mágové proměňují na život v utrpení.",
+      "V podzemí, kde lze spatřit mrtvoly ve zdech."
+    ]
+  },
+  {
+    "odpoved": "Červený les",
+    "otazka": "Lesnatá oblast, kde jsou pozůstatky koster dinosaurů.",
+    "aliasy": [
+      "V travnaté oblasti, kde se spousta lidí nedostane na konec mapy.",
+      "V oblasti, kde je těžké najít konec.",
+      "Průchod soutěskami prastarého stromu.",
+      "V lesnaté oblasti, ve které lze spatřit obří jehličnaté stromy."
+    ]
+  },
+  {
+    "odpoved": "Hřbitov",
+    "otazka": "V oblasti, o které se tvrdí, že v ní lze spatřit duchy.",
+    "aliasy": [
+      "V oblasti, která může vyvolávat pocity, že probíhá Halloween.",
+      "V oblasti, ze které mnoho lidí má noční můry ještě dlouhé týdny.",
+      "V temné oblasti, v jejímž pravém dolním rohu lze spatřit kostlivce."
+    ]
+  },
+  {
+    "odpoved": "Chrám Hwang",
+    "otazka": "V oblasti, jejíž místní jsou starodávní uctívači fanatismu.",
+    "aliasy": [
+      "V oblasti, ve které lze spatřit přerostlé žáby.",
+      "V oblasti, ve které se nachází vstup do jedné z nejstarších démonických oblastí.",
+      "V oblasti, kterou obývají obojživelní bojovníci.",
+      "V oblasti, ve které se boss dokáže po smrti znovuzrodit silnější a ovládá element větru.",
+      "V oblasti, na jejímž konci se nachází prastará věž."
+    ]
+  },
+  {
+    "odpoved": "Jeskyně Vyhnanství – I. patro",
+    "otazka": "V oblasti, kterou obývá jedna z nejmocnějších čarodějnic.",
+    "aliasy": [
+      "Ve starodávné jeskyni, kterou obývají stvůry z ledových krajin.",
+      "Ve starodávných katakombách, na jejichž konci se nachází vstup do dalších katakomb."
+    ]
+  },
+  {
+    "odpoved": "Jeskyně Vyhnanství – II. patro",
+    "otazka": "V oblasti, na jejímž konci se nachází vstup do dračí komnaty.",
+    "aliasy": [
+      "Ve starodávné jeskyni, kterou obývají uctívači ďábla.",
+      "V podzemních katakombách, které se skládají z více než 80 místností."
+    ]
+  },
+  {
+    "odpoved": "Lávové pole",
+    "otazka": "V údolí, kterým protékají řeky plné lávy.",
+    "aliasy": [
+      "V oblasti, kde lze na zemi spatřit pentagram.",
+      "V oblasti, ve které se monstra rodí z lávy."
+    ]
+  },
+  {
+    "odpoved": "Ledová země",
+    "otazka": "V oblasti, ve které řádí nakažlivý mor.",
+    "aliasy": [
+      "V oblasti se spoustou sněhu.",
+      "V mapě, ze které se lze přímo dostat do kouzelného lesa.",
+      "V oblasti, kde lze na krajích spatřit příšery vystavené radiaci.",
+      "V oblasti, ve které se teplota málokdy dostane nad nulu.",
+      "V oblasti, která může mnohým připomínat Severní pól."
+    ]
+  },
+  {
+    "odpoved": "Nefritový záliv",
+    "otazka": "Oblast, kde se na pláži objevují krabi a žraloci.",
+    "aliasy": [
+      "V oblasti, ve které se vyskytují příšery připomínající lidi křížené se žralokem.",
+      "V oblasti, ve které se nachází kult vrahů a zlodějů.",
+      "V oblasti, kterou na západě obklopuje pláž, na které je spoustu ztroskotaných lodí."
+    ]
+  },
+  {
+    "odpoved": "Ohnivá země",
+    "otazka": "V oblasti, kde se zapotíte i při nic nedělání.",
+    "aliasy": [
+      "V oblasti s kamennými mosty.",
+      "V oblasti, kde všechna tráva shořela po výbuchu sopky.",
+      "V oblasti, kterou si mnozí pletou se samotným peklem.",
+      "V ohnivé oblasti, kde lze spatřit pouze jeden druh meteorů."
+    ]
+  },
+  {
+    "odpoved": "Pavoučí jeskyně – II. patro",
+    "otazka": "V pavoučí jeskyni se spoustou barikád.",
+    "aliasy": [
+      "V oblasti, která se hemží hady a pavouky.",
+      "V pavoučí jeskyni s nejvíce místnostmi."
+    ]
+  },
+  {
+    "odpoved": "Pavoučí jeskyně – III. patro",
+    "otazka": "V pavoučí jeskyni, kde nejsou žádní hadi.",
+    "aliasy": [
+      "Oblast, která se hemží pavouky.",
+      "V pavoučí jeskyni, ve které lze nalézt líheň baronky.",
+      "V oblasti, která se hemží jedovatými pavouky."
+    ]
+  },
+  {
+    "odpoved": "Pavoučí jeskyně – II. i III. patro",
+    "otazka": "V oblasti, ze které mnozí odchází s arachnofobií."
+  },
+  {
+    "odpoved": "Pohoří Gnollů",
+    "otazka": "V oblasti, kterou obývají bojovníci malého vzrůstu připomínající hyeny křížené s člověkem.",
+    "aliasy": [
+      "V malém údolí obklopeném vysokými horami.",
+      "V oblasti s civilizací obrů.",
+      "V údolí, které obývají 2 různé druhy monster."
+    ]
+  },
+  {
+    "odpoved": "Poušť Yongbi",
+    "otazka": "V oblasti, ve které místní obyvatelé umírají žízní.",
+    "aliasy": [
+      "V oblasti se spoustou písku.",
+      "Oblast, kde jsou banditi.",
+      "V oblasti, kde lze spatřit vstup bránou zasypaný kameny.",
+      "V oblasti, kterou lze považovat za domov štírů a hadů.",
+      "V oblasti, ze které se lze přímo dostat do míst obývaných primáty."
+    ]
+  },
+  {
+    "odpoved": "Přeludný ostrov",
+    "otazka": "V oblasti, která je obklopena oceánem ze všech stran.",
+    "aliasy": [
+      "V oblasti, kde lze spatřit nejvíce druhů meteorů.",
+      "V oblasti, která je rozdělena na 4 systematické části."
+    ]
+  },
+  {
+    "odpoved": "Příroda",
+    "otazka": "V oblasti, o které se tvrdí, že se vás příroda snaží zabít.",
+    "aliasy": [
+      "V oblasti, která může svým tvarem připomínat Útes Gautama.",
+      "Místo, kde se doslova příroda probouzí k životu.",
+      "V oblasti, kde lze spatřit oživlé houby."
+    ]
+  },
+  {
+    "odpoved": "Saharská poušť",
+    "otazka": "V oblasti, jejíž značnou část tvoří civilizace prastarých hadů.",
+    "aliasy": [
+      "V oblasti s ještěřími válečníky.",
+      "V oblasti, ve které se nachází Šalamounova hrobka.",
+      "V rozsáhlé oblasti, která je po celé své délce víceméně rovinka a je rozdělená na 3 části."
+    ]
+  },
+  {
+    "odpoved": "Sunshine",
+    "otazka": "V oblasti, ve které se nachází aktivní sopka uprostřed mapy.",
+    "aliasy": [
+      "V oblasti, ve které slunce vypálilo veškerou vegetaci.",
+      "V oblasti, kterou obývají pouze 2 národy ezoteriků tmavší rasy.",
+      "V malé mapě, která může připomínat Ohnivou zemi."
+    ]
+  },
+  {
+    "odpoved": "Údolí Draků",
+    "otazka": "V oblasti, ve které se nachází věž, od které je výhled na celé údolí.",
+    "aliasy": [
+      "V oblasti, kterou stráží dračí bojovníci.",
+      "V oblasti, ve které ze začátku procházíte obydlenou oblastí a poté se dostanete do volné přírody."
+    ]
+  },
+  {
+    "odpoved": "Údolí Orků",
+    "otazka": "V oblasti, v jejímž středu se nachází prastarý chrám.",
+    "aliasy": [
+      "V oblasti skládající se z několika ostrovů.",
+      "V oblasti, ve které se vyskytují příšery připomínající přerostlé gobliny.",
+      "V oblasti, o které se dá říct, že čím více se blížíte ke středu, tím potkáváte silnější příšery.",
+      "V oblasti, ve které se nachází vstup do prastaré jeskyně."
+    ]
+  },
+  {
+    "odpoved": "Útes Gautama",
+    "otazka": "V oblasti, kde se vyskytuje chrám uctívaný starodávnou civilizací primátů.",
+    "aliasy": [
+      "V oblasti, kde lze nalézt starodávné kyklopy.",
+      "V mapě, ve které lze uprostřed spatřit ostrov, na kterém se nachází svatyně.",
+      "V oblasti, kterou sdílí opice s orky."
+    ]
+  },
+  {
+    "odpoved": "Zelený les",
+    "otazka": "Oblast, kde je vstup do nejstrašidelnějšího lesa.",
+    "aliasy": [
+      "V oblasti, která je mnohými přezdívaná jako kouzelný les.",
+      "V lesnaté oblasti, ve které si každý myslí, že se točí v kruzích."
+    ]
+  },
+  {
+    "odpoved": "Zombieland",
+    "otazka": "V oblasti plné živých mrtvých.",
+    "aliasy": [
+      "V oblasti, o které se tvrdí, že si místní pochutnávají na mozcích.",
+      "V mapě, na jejímž konci se nachází vstup do katedrály schované ve skále.",
+      "V oblasti s mnoha hroby."
+    ]
+  },
+  {
+    "odpoved": "Červený les / Zelený les",
+    "otazka": "V lesnaté oblasti, která je rozpůlená řekou na 2 části.",
+    "aliasy": [
+      "V oblasti, ve které lze po krajích mapy spatřit vodopády."
+    ]
+  },
+  {
+    "odpoved": "Ledová země / Poušť Yongbi / Údolí Orků",
+    "otazka": "V oblasti, kde lze spatřit meteory, z nichž vychází příšery, které do dané mapy nepatří."
+  }
+]
