@@ -150,7 +150,7 @@ end;
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
   CURRENT_APP_VERSION = '4.3.2.0';
-  UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/blob/main/update.json';
+  UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
   Resp: IHTTPResponse;

@@ -96,7 +96,6 @@ object OsvForm: TOsvForm
     ReadOnly = True
     ScrollBars = ssVertical
     TabOrder = 1
-    ExplicitWidth = 223
   end
   object tsStayOnTop: TToggleSwitch
     Left = 8
@@ -106,7 +105,6 @@ object OsvForm: TOsvForm
     Anchors = [akLeft, akBottom]
     TabOrder = 2
     OnClick = tsStayOnTopClick
-    ExplicitTop = 197
   end
   object btnCopy: TStyledButton
     Left = 211
