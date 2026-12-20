@@ -16,7 +16,8 @@ uses
   tBug in 'tBug.pas' {FormBug},
   tElementy in 'tElementy.pas' {ElementyForm},
   tRuny in 'tRuny.pas' {Form2},
-  tMakro in 'tMakro.pas' {Form3};
+  tMakro in 'tMakro.pas' {Form3},
+  tOsvicenstvi in 'tOsvicenstvi.pas' {OsvForm};
 
 {$R *.res}
 
@@ -55,6 +56,7 @@ begin
   Application.CreateForm(TElementyForm, ElementyForm);
   Application.CreateForm(TfRuny, fRuny);
   Application.CreateForm(TFormMakro, FormMakro);
+  Application.CreateForm(TOsvForm, OsvForm);
   Application.OnException := FormBug.HandleApplicationException;
     Application.Run;
   finally

@@ -11,6 +11,7 @@ object LobbyForm: TLobbyForm
   Font.Height = -11
   Font.Name = 'Tahoma'
   Font.Style = []
+  FormStyle = fsStayOnTop
   Icon.Data = {
     0000010001002018000001002000880C00001600000028000000200000003000
     00000100200000000000000C0000130B0000130B000000000000000000000000
@@ -120,7 +121,7 @@ object LobbyForm: TLobbyForm
   object lblUpdateStatus: TLabel
     Left = 24
     Top = 310
-    Width = 297
+    Width = 3
     Height = 13
   end
   object btnDochazka: TButton

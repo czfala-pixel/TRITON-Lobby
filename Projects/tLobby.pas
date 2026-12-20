@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.ShellAPI,
   System.SysUtils, System.Variants, System.Classes, System.UITypes, System.JSON, System.Net.HttpClient, System.Net.HttpClientComponent, System.IOUtils, System.Net.URLClient, System.Hash,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.AppEvnts, Vcl.Menus,
-  tDochazka, tHerbareni, tEventy, tVylepsovani, tElementy, tBug, tMakro;
+  tDochazka, tHerbareni, tEventy, tVylepsovani, tElementy, tBug, tMakro, tOsvicenstvi;
 
 const
   WM_RESTORE_LOBBY = WM_USER + 101;
@@ -149,7 +149,7 @@ end;
 
 procedure TLobbyForm.btnAktualizovatClick(Sender: TObject);
 const
-  CURRENT_APP_VERSION = '4.2.1.0';
+  CURRENT_APP_VERSION = '4.3.2.0';
   UPDATE_JSON_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/releases/download/Lobby2/update.json';
 var
   Http: TNetHTTPClient;
@@ -495,7 +495,8 @@ end;
 
 procedure TLobbyForm.btnOsvicenstviClick(Sender: TObject);
 begin
-  OpenUrl('https://docs.google.com/document/d/1afPbFuS__nOqGtFhC083u6rACrxQP9raEN7OBCRNXk4/edit?tab=t.0');
+  OsvForm.Show;
+  OsvForm.BringToFront;
 end;
 
 procedure TLobbyForm.btnVylepsovaniClick(Sender: TObject);

@@ -128,10 +128,10 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_MinorVer>2</VerInfo_MinorVer>
-        <VerInfo_Release>1</VerInfo_Release>
+        <VerInfo_MinorVer>3</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_Locale>1029</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=Hajp;FileDescription=Lobby pro TRITON;FileVersion=4.2.1.0;InternalName=Lobby;LegalCopyright=Copyright © Hajp 2026. Všechna práva vyhrazena;LegalTrademarks=;OriginalFilename=lobby.exe;ProgramID=com.embarcadero.triton;ProductName=Lobby;ProductVersion=4.2.1.0;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Hajp;FileDescription=Lobby pro TRITON;FileVersion=4.3.2.0;InternalName=Lobby;LegalCopyright=Copyright © Hajp 2026. Všechna práva vyhrazena;LegalTrademarks=;OriginalFilename=lobby.exe;ProgramID=com.embarcadero.triton;ProductName=Lobby;ProductVersion=4.3.2.0;Comments=</VerInfo_Keys>
         <Icon_MainIcon>Icons\Lobby_Icon.ico</Icon_MainIcon>
         <UWP_DelphiLogo44>Icons\logo Triton miniatura.png</UWP_DelphiLogo44>
         <UWP_DelphiLogo150>Icons\logo Triton miniatura.png</UWP_DelphiLogo150>
@@ -176,6 +176,10 @@
         </DCCReference>
         <DCCReference Include="tMakro.pas">
             <Form>Form3</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="tOsvicenstvi.pas">
+            <Form>OsvForm</Form>
             <FormType>dfm</FormType>
         </DCCReference>
         <RcItem Include="Icons\bitmap.bmp">

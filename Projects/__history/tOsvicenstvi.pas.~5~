@@ -1,0 +1,1040 @@
+unit tOsvicenstvi;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, Winapi.ShellAPI,
+  System.SysUtils, System.Classes, System.Math, System.IOUtils, System.JSON,
+  System.Threading, System.Net.HttpClient, System.Net.HttpClientComponent,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.WinXCtrls, Vcl.Clipbrd,
+  Vcl.ButtonStylesAttributes, Vcl.StyledButton;
+
+
+const
+  WM_REASSERT_TOPMOST = WM_APP + 101;
+
+
+type
+  TOsvEntry = record
+    SourceText: string;        // p˘vodnÌ n·povÏda (v oknÏ se nezobrazuje)
+    Answer: string;            // odpovÏÔ (n·zev mapy / lokace)
+    RawLower: string;          // mal˝mi pÌsmeny S diakritikou
+    SearchIndex: string;       // mal˝mi pÌsmeny BEZ diakritiky
+    RawWords: TArray<string>;  // jednotliv· slova s diakritikou
+    NormWords: TArray<string>; // jednotliv· slova bez diakritiky
+  end;
+
+  TOsvForm = class(TForm)
+    sbSearch: TSearchBox;
+    btnRefresh: TStyledSpeedButton;
+    btnOpenGitHub: TStyledSpeedButton;
+    lblInfo: TLabel;
+    reOdpoved: TRichEdit;
+    tsStayOnTop: TToggleSwitch;
+    btnCopy: TStyledButton;
+    tmrDebounce: TTimer;
+    procedure FormCreate(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure sbSearchChange(Sender: TObject);
+    procedure sbSearchInvokeSearch(Sender: TObject);
+    procedure sbSearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure tmrDebounceTimer(Sender: TObject);
+    procedure tsStayOnTopClick(Sender: TObject);
+    procedure btnCopyClick(Sender: TObject);
+    procedure btnRefreshClick(Sender: TObject);
+    procedure btnOpenGitHubClick(Sender: TObject);
+    procedure FormResize(Sender: TObject);
+  protected
+    procedure CreateParams(var Params: TCreateParams); override;
+    procedure WMActivateApp(var Msg: TWMActivateApp); message WM_ACTIVATEAPP;
+    procedure WMReassertTopMost(var Msg: TMessage); message WM_REASSERT_TOPMOST;
+  private
+    FEntries: TArray<TOsvEntry>;
+    FMapCount: Integer;
+    FCacheFile: string;
+    FCurrentAnswer: string;
+    FIsLoading: Boolean;
+    FInitialRefreshDone: Boolean;
+    FStayOnTop: Boolean;
+    FLastLineFontSize: Integer;
+    FLastLineBold: Boolean;
+    procedure CenterRichEditVertically;
+    procedure AddEntry(const ASourceText, AAnswer: string);
+    function ParseJsonText(const ARawText: string; out AMapCount: Integer): Integer;
+    procedure LoadCache;
+    procedure SaveCache(const ARawText: string);
+    procedure RefreshFromWeb;
+    procedure HandleDownloadResult(ASuccess: Boolean; const ARawText, AErrMsg: string);
+    procedure ApplyStayOnTop;
+    procedure ClearAnswerDisplay;
+    procedure ShowFormattedAnswer(const AAnswer: string);
+    procedure UpdateResult;
+  public
+  end;
+
+var
+  OsvForm: TOsvForm;
+
+implementation
+
+{$R *.dfm}
+
+const
+  // Zkontroluj n·zev vÏtve (main / master) a cestu k souboru v repozit·¯i
+  JSON_RAW_URL  = 'https://raw.githubusercontent.com/czfala-pixel/TRITON-Lobby/main/osvicenstvi.json';
+  JSON_VIEW_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/blob/main/osvicenstvi.json';
+
+function NormalizeText(const S: string; KeepDiacritics: Boolean): string;
+const
+  FromChars  = '·‰ËÔÈÏÌÂæÚÛÙˆ‡¯öù˙˘¸˝û';
+  ToChars    = 'aacdeeillnooorrstuuuyz';
+  PunctChars = '.,!?;:()[]{}"''Ñìñó/\|';
+var
+  Src: string;
+  I, P, OutLen: Integer;
+  Ch: Char;
+  LastWasSpace: Boolean;
+begin
+  Src := S.ToLower;
+  SetLength(Result, Length(Src));
+  OutLen := 0;
+  LastWasSpace := True;
+
+  for I := 1 to Length(Src) do
+  begin
+    Ch := Src[I];
+    if (Ch <= ' ') or (Pos(Ch, PunctChars) > 0) then
+    begin
+      if not LastWasSpace then
+      begin
+        Inc(OutLen);
+        Result[OutLen] := ' ';
+        LastWasSpace := True;
+      end;
+    end
+    else
+    begin
+      if not KeepDiacritics then
+      begin
+        P := Pos(Ch, FromChars);
+        if (P > 0) and (P <= Length(ToChars)) then
+          Ch := ToChars[P];
+      end;
+      Inc(OutLen);
+      Result[OutLen] := Ch;
+      LastWasSpace := False;
+    end;
+  end;
+
+  if (OutLen > 0) and (Result[OutLen] = ' ') then
+    Dec(OutLen);
+
+  SetLength(Result, OutLen);
+end;
+
+function MeasureRichLineHeight(ARichEdit: TRichEdit; AFontSize: Integer;
+  ABold: Boolean): Integer;
+var
+  DC: HDC;
+  LogFont: TLogFont;
+  NewFont, OldFont: HFONT;
+  TM: TTextMetric;
+  PPI: Integer;
+begin
+  DC := GetDC(ARichEdit.Handle);
+  try
+    PPI := GetDeviceCaps(DC, LOGPIXELSY);
+    FillChar(LogFont, SizeOf(LogFont), 0);
+    LogFont.lfHeight := -MulDiv(AFontSize, PPI, 72);
+    if ABold then
+      LogFont.lfWeight := FW_BOLD
+    else
+      LogFont.lfWeight := FW_NORMAL;
+    StrPLCopy(LogFont.lfFaceName, ARichEdit.Font.Name, LF_FACESIZE - 1);
+
+    NewFont := CreateFontIndirect(LogFont);
+    OldFont := SelectObject(DC, NewFont);
+    try
+      GetTextMetrics(DC, TM);
+      Result := TM.tmHeight + TM.tmExternalLeading;
+    finally
+      SelectObject(DC, OldFont);
+      DeleteObject(NewFont);
+    end;
+  finally
+    ReleaseDC(ARichEdit.Handle, DC);
+  end;
+end;
+
+procedure TOsvForm.CenterRichEditVertically;
+const
+  PadX = 8;
+  PadY = 6;
+var
+  R: TRect;
+  ClientW, ClientH, LineCount, LastLineIdx, ContentH, TopPad, LastLineH: Integer;
+  PtFirst, PtLast: TPoint;
+begin
+  if not reOdpoved.HandleAllocated then
+    Exit;
+
+  ClientW := reOdpoved.ClientWidth;
+  ClientH := reOdpoved.ClientHeight;
+  if (ClientW <= PadX * 2) or (ClientH <= PadY * 2) then
+    Exit;
+
+  // 1. Reset form·tovacÌho obdÈlnÌku na plnou v˝öku kv˘li mÏ¯enÌ od Y = 0
+  R.Left := PadX;
+  R.Top := 0;
+  R.Right := ClientW - PadX;
+  R.Bottom := Max(ClientH, 10000);
+  SendMessage(reOdpoved.Handle, EM_SETRECTNP, 0, LPARAM(@R));
+  SendMessage(reOdpoved.Handle, WM_VSCROLL, SB_TOP, 0);
+
+  if reOdpoved.GetTextLen = 0 then
+  begin
+    R.Top := PadY;
+    R.Bottom := ClientH - PadY;
+    SendMessage(reOdpoved.Handle, EM_SETRECT, 0, LPARAM(@R));
+    Exit;
+  end;
+
+  // 2. ZmÏ¯enÌ skuteËnÈ v˝öky textu (funguje i p¯i zalomenÌ ¯·dk˘)
+  LineCount := SendMessage(reOdpoved.Handle, EM_GETLINECOUNT, 0, 0);
+  if LineCount <= 0 then
+    LineCount := 1;
+  LastLineIdx := SendMessage(reOdpoved.Handle, EM_LINEINDEX, LineCount - 1, 0);
+  if LastLineIdx < 0 then
+    LastLineIdx := 0;
+
+  PtFirst.X := 0;
+  PtFirst.Y := 0;
+  PtLast.X := 0;
+  PtLast.Y := 0;
+  // V Delphi 13 TRichEdit (RICHEDIT50W) p¯ijÌm· EM_POSFROMCHAR ukazatel na TPoint
+  SendMessage(reOdpoved.Handle, EM_POSFROMCHAR, WPARAM(@PtFirst), 0);
+  SendMessage(reOdpoved.Handle, EM_POSFROMCHAR, WPARAM(@PtLast), LastLineIdx);
+
+  LastLineH := MeasureRichLineHeight(reOdpoved, FLastLineFontSize, FLastLineBold);
+  ContentH := (PtLast.Y - PtFirst.Y) + LastLineH;
+
+  // 3. PosunutÌ hornÌho okraje do svislÈho st¯edu
+  if ContentH < ClientH then
+  begin
+    TopPad := Max(PadY, (ClientH - ContentH) div 2);
+    R.Top := TopPad;
+    R.Bottom := ClientH;
+  end
+  else
+  begin
+    R.Top := PadY;
+    R.Bottom := ClientH - PadY;
+  end;
+
+  SendMessage(reOdpoved.Handle, EM_SETRECT, 0, LPARAM(@R));
+  SendMessage(reOdpoved.Handle, WM_VSCROLL, SB_TOP, 0);
+end;
+
+procedure TOsvForm.FormResize(Sender: TObject);
+begin
+  if Assigned(reOdpoved) and reOdpoved.HandleAllocated then
+    CenterRichEditVertically;
+end;
+
+function LevenshteinDistance(const A, B: string): Integer;
+var
+  LenA, LenB, I, J, Cost: Integer;
+  Prev, Curr, Temp: TArray<Integer>;
+begin
+  LenA := Length(A);
+  LenB := Length(B);
+  if LenA = 0 then Exit(LenB);
+  if LenB = 0 then Exit(LenA);
+
+  SetLength(Prev, LenB + 1);
+  SetLength(Curr, LenB + 1);
+
+  for J := 0 to LenB do
+    Prev[J] := J;
+
+  for I := 1 to LenA do
+  begin
+    Curr[0] := I;
+    for J := 1 to LenB do
+    begin
+      if A[I] = B[J] then
+        Cost := 0
+      else
+        Cost := 1;
+      Curr[J] := Min(Min(Curr[J - 1] + 1, Prev[J] + 1), Prev[J - 1] + Cost);
+    end;
+    Temp := Prev;
+    Prev := Curr;
+    Curr := Temp;
+  end;
+
+  Result := Prev[LenB];
+end;
+
+function WordSimilarity(const A, B: string): Double;
+var
+  MaxLen: Integer;
+begin
+  MaxLen := Max(Length(A), Length(B));
+  if MaxLen = 0 then
+    Exit(1.0);
+  Result := 1.0 - (LevenshteinDistance(A, B) / MaxLen);
+end;
+
+function ScoreEntry(const Entry: TOsvEntry; const RawQuery, NormQuery: string;
+  const QRawTokens, QNormTokens: TArray<string>): Double;
+var
+  I, J, HitCount, DiacriticHits: Integer;
+  QTok, QRawTok, SWord: string;
+  BestTokScore, SumScore, Sim: Double;
+  HasDiacritic, BestRawMatch: Boolean;
+begin
+  Result := 0.0;
+  if (NormQuery = '') or (Length(QNormTokens) = 0) then
+    Exit;
+
+  // 1. P¯esn· shoda celÈho textu (s diakritikou m· p¯ednost)
+  if Entry.RawLower = RawQuery then
+    Exit(10000.0);
+  if Entry.SearchIndex = NormQuery then
+    Exit(9000.0);
+
+  // 2. Zdrojov˝ text zaËÌn· hledan˝m v˝razem
+  if Entry.SearchIndex.StartsWith(NormQuery) then
+  begin
+    Result := 7000.0 + (Length(NormQuery) / Max(1, Length(Entry.SearchIndex))) * 500.0;
+    if Entry.RawLower.StartsWith(RawQuery) then
+      Result := Result + 400.0;
+    Exit;
+  end;
+
+  // 3. Cel˝ hledan˝ v˝raz je souvislou souË·stÌ textu
+  if Pos(NormQuery, Entry.SearchIndex) > 0 then
+  begin
+    Result := 5500.0 + (Length(NormQuery) / Max(1, Length(Entry.SearchIndex))) * 500.0;
+    if Pos(RawQuery, Entry.RawLower) > 0 then
+      Result := Result + 400.0;
+    Exit;
+  end;
+
+  // 4. Porovn·nÌ po slovech (i na p¯esk·Ëku, nedopsan· slova, drobnÈ p¯eklepy)
+  HitCount := 0;
+  DiacriticHits := 0;
+  SumScore := 0.0;
+
+  for I := 0 to High(QNormTokens) do
+  begin
+    QTok := QNormTokens[I];
+    if I <= High(QRawTokens) then
+      QRawTok := QRawTokens[I]
+    else
+      QRawTok := QTok;
+
+    HasDiacritic := (QRawTok <> QTok);
+    BestTokScore := 0.0;
+    BestRawMatch := False;
+
+    for J := 0 to High(Entry.NormWords) do
+    begin
+      SWord := Entry.NormWords[J];
+      if SWord = QTok then
+      begin
+        if BestTokScore < 1.0 then
+        begin
+          BestTokScore := 1.0;
+          BestRawMatch := HasDiacritic and (J <= High(Entry.RawWords)) and
+            (Entry.RawWords[J] = QRawTok);
+        end
+        else if HasDiacritic and (not BestRawMatch) and (J <= High(Entry.RawWords)) and
+          (Entry.RawWords[J] = QRawTok) then
+          BestRawMatch := True;
+
+        if (not HasDiacritic) or BestRawMatch then
+          Break;
+      end
+      else if SWord.StartsWith(QTok) then
+      begin
+        if BestTokScore < 0.85 then
+        begin
+          BestTokScore := 0.85;
+          BestRawMatch := HasDiacritic and (J <= High(Entry.RawWords)) and
+            Entry.RawWords[J].StartsWith(QRawTok);
+        end
+        else if (BestTokScore = 0.85) and HasDiacritic and (not BestRawMatch) and
+          (J <= High(Entry.RawWords)) and Entry.RawWords[J].StartsWith(QRawTok) then
+          BestRawMatch := True;
+      end
+      else if (Length(QTok) >= 3) and (Abs(Length(SWord) - Length(QTok)) <= 2) then
+      begin
+        Sim := WordSimilarity(QTok, SWord);
+        if (Sim >= 0.70) and (Sim * 0.70 > BestTokScore) then
+        begin
+          BestTokScore := Sim * 0.70;
+          BestRawMatch := False;
+        end;
+      end
+      else if (Length(QTok) >= 3) and (Pos(QTok, SWord) > 0) then
+      begin
+        if BestTokScore < 0.60 then
+        begin
+          BestTokScore := 0.60;
+          BestRawMatch := False;
+        end;
+      end;
+    end;
+
+    if BestTokScore > 0.0 then
+    begin
+      Inc(HitCount);
+      SumScore := SumScore + BestTokScore;
+      if BestRawMatch then
+        Inc(DiacriticHits);
+    end;
+  end;
+
+  if HitCount = Length(QNormTokens) then
+  begin
+    Result := 2500.0 + (SumScore / Length(QNormTokens)) * 1800.0
+      + (SumScore / Max(1, Length(Entry.NormWords))) * 400.0
+      + DiacriticHits * 60.0;
+    Exit;
+  end;
+
+  if (Length(QNormTokens) >= 2) and (HitCount > 0) and
+     ((HitCount / Length(QNormTokens)) >= 0.5) then
+  begin
+    Result := 800.0 + (SumScore / Length(QNormTokens)) * 1400.0
+      + DiacriticHits * 40.0;
+    Exit;
+  end;
+
+  // 5. Z·loûnÌ porovn·nÌ celÈho ¯etÏzce (p¯eklepy, chybÏjÌcÌ mezery)
+  if Length(NormQuery) >= 4 then
+  begin
+    Sim := WordSimilarity(NormQuery, Entry.SearchIndex);
+    if Sim >= 0.55 then
+      Result := Sim * 500.0;
+  end;
+end;
+
+function TryGetJsonText(AObj: TJSONObject; const AKey: string; out AValue: string): Boolean;
+var
+  V: TJSONValue;
+begin
+  AValue := '';
+  V := AObj.GetValue(AKey);
+  Result := Assigned(V) and (not (V is TJSONNull)) and
+    (not (V is TJSONObject)) and (not (V is TJSONArray));
+  if Result then
+    AValue := V.Value;
+end;
+
+procedure AppendRichRun(ARichEdit: TRichEdit; const AText: string;
+  ASize: Integer; ABold: Boolean; AColor: TColor);
+begin
+  if AText = '' then
+    Exit;
+  ARichEdit.SelStart := ARichEdit.GetTextLen;
+  ARichEdit.SelLength := 0;
+  ARichEdit.SelAttributes.Size := ASize;
+  if ABold then
+    ARichEdit.SelAttributes.Style := [fsBold]
+  else
+    ARichEdit.SelAttributes.Style := [];
+  ARichEdit.SelAttributes.Color := AColor;
+  ARichEdit.SelText := AText;
+end;
+
+procedure AppendRichLine(ARichEdit: TRichEdit; const ALine: string;
+  ABaseSize: Integer; ABaseBold: Boolean; ABaseColor, ABoldColor: TColor;
+  AAddBreak: Boolean);
+var
+  Rest, Chunk: string;
+  StartPos, EndPos: Integer;
+begin
+  Rest := ALine;
+  while Rest <> '' do
+  begin
+    StartPos := Pos('**', Rest);
+    if StartPos = 0 then
+    begin
+      AppendRichRun(ARichEdit, Rest, ABaseSize, ABaseBold, ABaseColor);
+      Break;
+    end;
+
+    if StartPos > 1 then
+      AppendRichRun(ARichEdit, Copy(Rest, 1, StartPos - 1),
+        ABaseSize, ABaseBold, ABaseColor);
+
+    Delete(Rest, 1, StartPos + 1);
+    EndPos := Pos('**', Rest);
+    if EndPos = 0 then
+    begin
+      AppendRichRun(ARichEdit, '**' + Rest, ABaseSize, ABaseBold, ABaseColor);
+      Break;
+    end;
+
+    Chunk := Copy(Rest, 1, EndPos - 1);
+    AppendRichRun(ARichEdit, Chunk, ABaseSize, True, ABoldColor);
+    Delete(Rest, 1, EndPos + 1);
+  end;
+
+  if AAddBreak then
+    AppendRichRun(ARichEdit, sLineBreak, ABaseSize, False, ABaseColor);
+end;
+
+function GetAdaptiveAccentColor(ARichEdit: TRichEdit): TColor;
+var
+  Bg: COLORREF;
+  Luma: Integer;
+begin
+  Bg := ColorToRGB(ARichEdit.Color);
+  Luma := (Integer(GetRValue(Bg)) * 299 + Integer(GetGValue(Bg)) * 587 +
+           Integer(GetBValue(Bg)) * 114) div 1000;
+  if Luma < 128 then
+    Result := RGB(110, 195, 255) // svÏtle modr· na tmavÈm pozadÌ
+  else
+    Result := RGB(15, 76, 129);  // tmavÏ modr· na svÏtlÈm pozadÌ
+end;
+
+// Samostatn· procedura neuchov·v· Self -> bezpeËn· i p¯i zav¯enÌ okna bÏhem stahov·nÌ
+procedure DownloadJsonAsync(const AUrl: string);
+begin
+  TTask.Run(
+    procedure
+    var
+      Http: TNetHTTPClient;
+      Resp: IHTTPResponse;
+      RawText, ErrMsg: string;
+      Ok: Boolean;
+    begin
+      Ok := False;
+      RawText := '';
+      ErrMsg := '';
+      try
+        Http := TNetHTTPClient.Create(nil);
+        try
+          Http.HandleRedirects := True;
+          Http.ConnectionTimeout := 10000;
+          Http.ResponseTimeout := 20000;
+          Http.UserAgent := 'TRITON-Lobby';
+          Http.CustomHeaders['Cache-Control'] := 'no-cache';
+          Resp := Http.Get(AUrl);
+          if Assigned(Resp) and (Resp.StatusCode = 200) then
+          begin
+            RawText := Resp.ContentAsString(TEncoding.UTF8);
+            Ok := True;
+          end
+          else if Assigned(Resp) then
+            ErrMsg := Format('HTTP %d (%s)', [Resp.StatusCode, Resp.StatusText])
+          else
+            ErrMsg := 'é·dn· odpovÏÔ ze serveru.';
+        finally
+          Http.Free;
+        end;
+      except
+        on E: Exception do
+          ErrMsg := E.Message;
+      end;
+
+      TThread.Queue(nil,
+        procedure
+        begin
+          if Assigned(OsvForm) and (not (csDestroying in OsvForm.ComponentState)) then
+            OsvForm.HandleDownloadResult(Ok, RawText, ErrMsg);
+        end);
+    end);
+end;
+
+procedure TOsvForm.AddEntry(const ASourceText, AAnswer: string);
+var
+  Idx: Integer;
+begin
+  if Trim(ASourceText) = '' then
+    Exit;
+
+  Idx := Length(FEntries);
+  SetLength(FEntries, Idx + 1);
+  FEntries[Idx].SourceText := ASourceText;
+  FEntries[Idx].Answer := AAnswer;
+  FEntries[Idx].RawLower := NormalizeText(ASourceText, True);
+  FEntries[Idx].SearchIndex := NormalizeText(ASourceText, False);
+  FEntries[Idx].RawWords := FEntries[Idx].RawLower.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  FEntries[Idx].NormWords := FEntries[Idx].SearchIndex.Split([' '], TStringSplitOptions.ExcludeEmpty);
+end;
+
+function TOsvForm.ParseJsonText(const ARawText: string; out AMapCount: Integer): Integer;
+var
+  CleanText, Q, A, AliasText: string;
+  Root, ItemsVal, ItemVal, AliasVal, AliasItem: TJSONValue;
+  Arr, AliasArr: TJSONArray;
+  Obj: TJSONObject;
+  I, J, AddedForItem: Integer;
+begin
+  Result := 0;
+  AMapCount := 0;
+  SetLength(FEntries, 0);
+
+  // OdstranÏnÌ p¯ÌpadnÈho UTF-8 BOM
+  if (Length(ARawText) > 0) and (ARawText[1] = #$FEFF) then
+    CleanText := Copy(ARawText, 2, MaxInt)
+  else
+    CleanText := ARawText;
+
+  CleanText := Trim(CleanText);
+  if CleanText = '' then
+    Exit;
+
+  Root := TJSONObject.ParseJSONValue(CleanText);
+  if not Assigned(Root) then
+    Exit(-1); // syntaktick· chyba v JSONu
+
+  try
+    Arr := nil;
+    if Root is TJSONArray then
+      Arr := TJSONArray(Root)
+    else if Root is TJSONObject then
+    begin
+      ItemsVal := TJSONObject(Root).GetValue('polozky');
+      if not Assigned(ItemsVal) then
+        ItemsVal := TJSONObject(Root).GetValue('items');
+      if ItemsVal is TJSONArray then
+        Arr := TJSONArray(ItemsVal);
+    end;
+
+    if not Assigned(Arr) then
+      Exit(-1);
+
+    for I := 0 to Arr.Count - 1 do
+    begin
+      ItemVal := Arr.Items[I];
+      if not (ItemVal is TJSONObject) then
+        Continue;
+
+      Obj := TJSONObject(ItemVal);
+      if not TryGetJsonText(Obj, 'otazka', Q) then
+        TryGetJsonText(Obj, 'question', Q);
+      if not TryGetJsonText(Obj, 'odpoved', A) then
+        TryGetJsonText(Obj, 'answer', A);
+
+      Q := Trim(Q);
+      A := Trim(AdjustLineBreaks(A, tlbsCRLF));
+      if A = '' then
+        Continue;
+
+      AddedForItem := 0;
+      if Q <> '' then
+      begin
+        AddEntry(Q, A);
+        Inc(Result);
+        Inc(AddedForItem);
+      end;
+
+      // VolitelnÈ alternativnÌ n·povÏdy v poli "aliasy"
+      AliasVal := Obj.GetValue('aliasy');
+      if AliasVal is TJSONArray then
+      begin
+        AliasArr := TJSONArray(AliasVal);
+        for J := 0 to AliasArr.Count - 1 do
+        begin
+          AliasItem := AliasArr.Items[J];
+          if (AliasItem is TJSONString) or (AliasItem is TJSONNumber) then
+          begin
+            AliasText := Trim(AliasItem.Value);
+            if AliasText <> '' then
+            begin
+              AddEntry(AliasText, A);
+              Inc(Result);
+              Inc(AddedForItem);
+            end;
+          end;
+        end;
+      end;
+
+      if AddedForItem > 0 then
+        Inc(AMapCount);
+    end;
+  finally
+    Root.Free;
+  end;
+end;
+
+procedure TOsvForm.LoadCache;
+var
+  CachedText: string;
+  LoadedCount, LoadedMaps: Integer;
+begin
+  if (FCacheFile = '') or (not TFile.Exists(FCacheFile)) then
+    Exit;
+
+  try
+    CachedText := TFile.ReadAllText(FCacheFile, TEncoding.UTF8);
+    LoadedCount := ParseJsonText(CachedText, LoadedMaps);
+    if LoadedCount > 0 then
+    begin
+      FMapCount := LoadedMaps;
+      lblInfo.Caption := Format('NaËtena lok·lnÌ kopie (%d poloûek, %d n·povÏd).',
+        [FMapCount, LoadedCount]);
+    end
+    else
+    begin
+      SetLength(FEntries, 0);
+      FMapCount := 0;
+    end;
+  except
+    // Poökozenou nebo nedostupnou cache p¯eskoËÌme
+    SetLength(FEntries, 0);
+    FMapCount := 0;
+  end;
+end;
+
+procedure TOsvForm.SaveCache(const ARawText: string);
+begin
+  if FCacheFile = '' then
+    Exit;
+  try
+    ForceDirectories(ExtractFilePath(FCacheFile));
+    TFile.WriteAllText(FCacheFile, ARawText, TEncoding.UTF8);
+  except
+  end;
+end;
+
+procedure TOsvForm.RefreshFromWeb;
+begin
+  if FIsLoading then
+    Exit;
+
+  FIsLoading := True;
+  btnRefresh.Enabled := False;
+  lblInfo.Caption := 'Aktualizuji data z GitHubu...';
+  DownloadJsonAsync(JSON_RAW_URL);
+end;
+
+procedure TOsvForm.HandleDownloadResult(ASuccess: Boolean; const ARawText, AErrMsg: string);
+var
+  NewCount, NewMaps, BackupMapCount: Integer;
+  BackupEntries: TArray<TOsvEntry>;
+begin
+  FIsLoading := False;
+  btnRefresh.Enabled := True;
+
+  if not ASuccess then
+  begin
+    if Length(FEntries) > 0 then
+      lblInfo.Caption := Format('Offline reûim (%d poloûek, %d n·povÏd). Chyba: %s',
+        [FMapCount, Length(FEntries), AErrMsg])
+    else
+      lblInfo.Caption := Format('Nepoda¯ilo se st·hnout JSON (%s).', [AErrMsg]);
+    Exit;
+  end;
+
+  BackupEntries := FEntries;
+  BackupMapCount := FMapCount;
+  NewCount := ParseJsonText(ARawText, NewMaps);
+
+  if NewCount > 0 then
+  begin
+    FMapCount := NewMaps;
+    SaveCache(ARawText);
+    lblInfo.Caption := Format('Aktualizov·no (%d poloûek, %d n·povÏd).',
+      [FMapCount, NewCount]);
+    FCurrentAnswer := ''; // vynutÌ p¯ekreslenÌ odpovÏdi
+    if Trim(sbSearch.Text) <> '' then
+      UpdateResult;
+  end
+  else if NewCount = -1 then
+  begin
+    FEntries := BackupEntries;
+    FMapCount := BackupMapCount;
+    lblInfo.Caption := 'Staûen˝ soubor nenÌ platn˝ JSON (zkontroluj Ë·rky a uvozovky).';
+  end
+  else
+  begin
+    FEntries := BackupEntries;
+    FMapCount := BackupMapCount;
+    lblInfo.Caption := 'JSON neobsahuje û·dnÈ platnÈ poloûky.';
+  end;
+end;
+
+procedure TOsvForm.CreateParams(var Params: TCreateParams);
+begin
+  inherited CreateParams(Params);
+  // OdpojÌ okno od Lobby -> z˘stane viditelnÈ i kdyû Lobby minimalizujeö
+  Params.WndParent := 0;
+  if FStayOnTop then
+    Params.ExStyle := Params.ExStyle or WS_EX_TOPMOST;
+end;
+
+procedure TOsvForm.ApplyStayOnTop;
+var
+  InsertAfter: HWND;
+begin
+  FStayOnTop := (tsStayOnTop.State = tssOn);
+  if (not HandleAllocated) or (not Visible) then
+    Exit;
+
+  if FStayOnTop then
+    InsertAfter := HWND_TOPMOST
+  else
+    InsertAfter := HWND_NOTOPMOST;
+
+  // SWP_NOACTIVATE zajistÌ, ûe okno nikdy neukradne fokus ze hry
+  SetWindowPos(Handle, InsertAfter, 0, 0, 0, 0,
+    SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+end;
+
+procedure TOsvForm.WMActivateApp(var Msg: TWMActivateApp);
+begin
+  inherited;
+  // Po p¯epnutÌ do jinÈho programu/hry znovu potvrdÌ TOPMOST bez ztr·ty fokusu
+  if (not Msg.Active) and FStayOnTop and Visible then
+    PostMessage(Handle, WM_REASSERT_TOPMOST, 0, 0);
+end;
+
+procedure TOsvForm.WMReassertTopMost(var Msg: TMessage);
+begin
+  if FStayOnTop and Visible then
+    ApplyStayOnTop;
+end;
+
+procedure TOsvForm.ClearAnswerDisplay;
+begin
+  FCurrentAnswer := '';
+  btnCopy.Enabled := False;
+  reOdpoved.ReadOnly := False;
+  reOdpoved.Lines.BeginUpdate;
+  try
+    reOdpoved.Clear;
+  finally
+    reOdpoved.Lines.EndUpdate;
+    reOdpoved.ReadOnly := True;
+  end;
+end;
+
+procedure TOsvForm.ShowFormattedAnswer(const AAnswer: string);
+var
+  SL: TStringList;
+  I: Integer;
+  BaseColor, AccentColor: TColor;
+begin
+  if AAnswer = FCurrentAnswer then
+    Exit;
+
+  FCurrentAnswer := AAnswer;
+  // Pokud jsi btnCopy z formul·¯e odstranil, n·sledujÌcÌ ¯·dek vynech
+  // btnCopy.Enabled := (AAnswer <> '');
+
+  BaseColor := reOdpoved.Font.Color;
+  AccentColor := GetAdaptiveAccentColor(reOdpoved);
+
+  SL := TStringList.Create;
+  reOdpoved.ReadOnly := False;
+  reOdpoved.Lines.BeginUpdate;
+  try
+    reOdpoved.Clear;
+    reOdpoved.Paragraph.Alignment := taCenter;
+    SL.Text := AAnswer;
+
+    if SL.Count = 1 then
+    begin
+      FLastLineFontSize := 15;
+      FLastLineBold := True;
+      AppendRichLine(reOdpoved, SL[0], 15, True, AccentColor, AccentColor, False);
+    end
+    else
+    begin
+      FLastLineFontSize := 11;
+      FLastLineBold := False;
+      for I := 0 to SL.Count - 1 do
+      begin
+        if I = 0 then
+          AppendRichLine(reOdpoved, SL[I], 13, True, AccentColor, AccentColor,
+            I < SL.Count - 1)
+        else
+          AppendRichLine(reOdpoved, SL[I], 11, False, BaseColor, AccentColor,
+            I < SL.Count - 1);
+      end;
+    end;
+
+    reOdpoved.SelectAll;
+    reOdpoved.Paragraph.Alignment := taCenter;
+    reOdpoved.SelStart := 0;
+    reOdpoved.SelLength := 0;
+  finally
+    reOdpoved.Lines.EndUpdate;
+    reOdpoved.ReadOnly := True;
+    SL.Free;
+  end;
+
+  CenterRichEditVertically;
+end;
+
+procedure TOsvForm.UpdateResult;
+var
+  RawQuery, NormQuery: string;
+  QRawTokens, QNormTokens: TArray<string>;
+  I, BestIdx: Integer;
+  Score, BestScore: Double;
+begin
+  RawQuery := NormalizeText(sbSearch.Text, True);
+  NormQuery := NormalizeText(sbSearch.Text, False);
+
+  if NormQuery = '' then
+  begin
+    ClearAnswerDisplay;
+    if Length(FEntries) > 0 then
+      lblInfo.Caption := Format('Zadej hledan˝ text (%d poloûek, %d n·povÏd).',
+        [FMapCount, Length(FEntries)])
+    else
+      lblInfo.Caption := 'é·dn· data. Klikni na Obnovit pro staûenÌ z GitHubu.';
+    Exit;
+  end;
+
+  if Length(FEntries) = 0 then
+  begin
+    ClearAnswerDisplay;
+    lblInfo.Caption := 'é·dn· data k vyhled·v·nÌ. Klikni na Obnovit.';
+    Exit;
+  end;
+
+  QRawTokens := RawQuery.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  QNormTokens := NormQuery.Split([' '], TStringSplitOptions.ExcludeEmpty);
+
+  BestIdx := -1;
+  BestScore := 0.0;
+
+  for I := 0 to High(FEntries) do
+  begin
+    Score := ScoreEntry(FEntries[I], RawQuery, NormQuery, QRawTokens, QNormTokens);
+    if Score > BestScore then
+    begin
+      BestScore := Score;
+      BestIdx := I;
+    end;
+  end;
+
+  if BestIdx = -1 then
+  begin
+    ClearAnswerDisplay;
+    lblInfo.Caption := 'é·dn· shoda.';
+    Exit;
+  end;
+
+  ShowFormattedAnswer(FEntries[BestIdx].Answer);
+
+  if BestScore >= 9000.0 then
+    lblInfo.Caption := 'P¯esn· shoda.'
+  else if BestScore >= 5500.0 then
+    lblInfo.Caption := 'NejlepöÌ shoda.'
+  else if BestScore >= 2500.0 then
+    lblInfo.Caption := 'NejlepöÌ shoda (vÌceslovn·).'
+  else
+    lblInfo.Caption := 'NejpodobnÏjöÌ shoda.';
+end;
+
+procedure TOsvForm.FormCreate(Sender: TObject);
+begin
+  FCacheFile := TPath.Combine(TPath.Combine(TPath.GetHomePath, 'TRITON-Lobby'), 'osvicenstvi_cache.json');
+  sbSearch.TextHint := 'ZaËni ps·t (s diakritikou i bez)...';
+  btnRefresh.Hint := 'St·hnout aktu·lnÌ data z GitHubu';
+  btnOpenGitHub.Caption := 'GitHub';
+  btnOpenGitHub.Hint := 'Otev¯Ìt osvicenstvi.json na GitHubu';
+  reOdpoved.PlainText := False;
+  tmrDebounce.Enabled := False;
+  tmrDebounce.Interval := 120;
+
+  tsStayOnTop.StateCaptions.CaptionOn := 'Naho¯e: ZAP';
+  tsStayOnTop.StateCaptions.CaptionOff := 'Naho¯e: VYP';
+  tsStayOnTop.State := tssOff;
+
+  FLastLineFontSize := 15;
+  FLastLineBold := True;
+  FStayOnTop := False;
+
+  ClearAnswerDisplay;
+  lblInfo.Caption := 'P¯ipravuji data...';
+  LoadCache;
+end;
+
+procedure TOsvForm.FormShow(Sender: TObject);
+begin
+  ApplyStayOnTop;
+  // PrvnÌ staûenÌ bÏûÌ aû po p¯i¯azenÌ glob·lnÌ promÏnnÈ OsvForm
+  if not FInitialRefreshDone then
+  begin
+    FInitialRefreshDone := True;
+    RefreshFromWeb;
+  end;
+end;
+
+procedure TOsvForm.FormDestroy(Sender: TObject);
+begin
+  tmrDebounce.Enabled := False;
+  if OsvForm = Self then
+    OsvForm := nil;
+end;
+
+procedure TOsvForm.sbSearchChange(Sender: TObject);
+begin
+  tmrDebounce.Enabled := False;
+  if Trim(sbSearch.Text) = '' then
+    UpdateResult
+  else
+    tmrDebounce.Enabled := True;
+end;
+
+procedure TOsvForm.sbSearchInvokeSearch(Sender: TObject);
+begin
+  tmrDebounce.Enabled := False;
+  UpdateResult;
+end;
+
+procedure TOsvForm.sbSearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_ESCAPE then
+  begin
+    sbSearch.Text := '';
+    tmrDebounce.Enabled := False;
+    UpdateResult;
+    Key := 0;
+  end;
+end;
+
+procedure TOsvForm.tmrDebounceTimer(Sender: TObject);
+begin
+  tmrDebounce.Enabled := False;
+  UpdateResult;
+end;
+
+procedure TOsvForm.tsStayOnTopClick(Sender: TObject);
+begin
+  ApplyStayOnTop;
+end;
+
+procedure TOsvForm.btnCopyClick(Sender: TObject);
+begin
+  if FCurrentAnswer <> '' then
+  begin
+    Clipboard.AsText := StringReplace(FCurrentAnswer, '**', '', [rfReplaceAll]);
+    lblInfo.Caption := 'OdpovÏÔ zkopÌrov·na do schr·nky.';
+  end;
+end;
+
+procedure TOsvForm.btnRefreshClick(Sender: TObject);
+begin
+  RefreshFromWeb;
+end;
+
+procedure TOsvForm.btnOpenGitHubClick(Sender: TObject);
+begin
+  ShellExecute(Handle, 'open', PChar(JSON_VIEW_URL), nil, nil, SW_SHOWNORMAL);
+end;
+
+end.
