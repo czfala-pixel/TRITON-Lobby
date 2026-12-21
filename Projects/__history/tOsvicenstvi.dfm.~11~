@@ -10,10 +10,10 @@ object OsvForm: TOsvForm
   Font.Height = -12
   Font.Name = 'Segoe UI'
   Font.Style = []
-  FormStyle = fsStayOnTop
   Position = poScreenCenter
   OnCreate = FormCreate
   OnDestroy = FormDestroy
+  OnResize = FormResize
   OnShow = FormShow
   DesignSize = (
     290
@@ -28,8 +28,8 @@ object OsvForm: TOsvForm
     OnClick = btnRefreshClick
   end
   object btnOpenGitHub: TStyledSpeedButton
-    Left = 184
-    Top = 86
+    Left = 88
+    Top = 39
     Width = 65
     Height = 22
     Caption = 'btnOpenGitHub'
@@ -46,6 +46,18 @@ object OsvForm: TOsvForm
     Caption = 'lblInfo'
     WordWrap = True
     ExplicitWidth = 271
+  end
+  object btnScan: TStyledSpeedButton
+    Left = 26
+    Top = 86
+    Width = 226
+    Height = 27
+    Hint = 'Vybrat oblast obrazovky a vyhledat text'
+    Anchors = [akLeft, akTop, akRight]
+    Caption = 'Skenovat'
+    ParentShowHint = False
+    ShowHint = True
+    OnClick = btnScanClick
   end
   object sbSearch: TSearchBox
     Left = 8
@@ -75,7 +87,7 @@ object OsvForm: TOsvForm
     Anchors = [akLeft, akTop, akRight, akBottom]
     Font.Charset = EASTEUROPE_CHARSET
     Font.Color = clWindowText
-    Font.Height = -12
+    Font.Height = -20
     Font.Name = 'Segoe UI'
     Font.Style = []
     Lines.Strings = (
@@ -84,7 +96,6 @@ object OsvForm: TOsvForm
     ReadOnly = True
     ScrollBars = ssVertical
     TabOrder = 1
-    ExplicitWidth = 223
   end
   object tsStayOnTop: TToggleSwitch
     Left = 8
@@ -94,7 +105,6 @@ object OsvForm: TOsvForm
     Anchors = [akLeft, akBottom]
     TabOrder = 2
     OnClick = tsStayOnTopClick
-    ExplicitTop = 197
   end
   object btnCopy: TStyledButton
     Left = 211
@@ -104,6 +114,7 @@ object OsvForm: TOsvForm
     Anchors = [akRight, akBottom]
     Caption = 'Kop'#237'rovat'
     TabOrder = 3
+    Visible = False
     OnClick = btnCopyClick
   end
   object tmrDebounce: TTimer

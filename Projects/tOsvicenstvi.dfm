@@ -20,16 +20,17 @@ object OsvForm: TOsvForm
     249)
   TextHeight = 15
   object btnRefresh: TStyledSpeedButton
-    Left = 231
-    Top = 8
+    Left = 111
+    Top = 211
     Width = 55
     Height = 41
     Caption = 'Obnovit'
+    Visible = False
     OnClick = btnRefreshClick
   end
   object btnOpenGitHub: TStyledSpeedButton
-    Left = 88
-    Top = 39
+    Left = 48
+    Top = 151
     Width = 65
     Height = 22
     Caption = 'btnOpenGitHub'
@@ -38,32 +39,34 @@ object OsvForm: TOsvForm
   end
   object lblInfo: TLabel
     Left = 8
-    Top = 55
+    Top = 47
     Width = 274
     Height = 25
     Anchors = [akLeft, akTop, akRight]
     AutoSize = False
     Caption = 'lblInfo'
     WordWrap = True
-    ExplicitWidth = 271
   end
   object btnScan: TStyledSpeedButton
     Left = 26
-    Top = 86
+    Top = 80
     Width = 226
-    Height = 27
+    Height = 33
     Hint = 'Vybrat oblast obrazovky a vyhledat text'
     Anchors = [akLeft, akTop, akRight]
-    Caption = 'Skenovat'
+    Caption = 'Skenovat text z obrazovky'
     ParentShowHint = False
     ShowHint = True
+    Transparent = False
     OnClick = btnScanClick
+    StyleRadius = 30
+    StyleFamily = 'Bootstrap'
   end
   object sbSearch: TSearchBox
-    Left = 8
+    Left = 26
     Top = 8
-    Width = 217
-    Height = 25
+    Width = 226
+    Height = 33
     Anchors = [akLeft, akTop, akRight]
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText

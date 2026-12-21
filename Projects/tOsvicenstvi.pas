@@ -1081,11 +1081,12 @@ begin
 end;
 
 type
-  // Dynamický bezrámeèkový overlay pro výbìr oblasti (podporuje i více monitorù)
+  // Bezrámeèkový overlay pro výbìr oblasti s vlastním trvalým bufferem (bez blikání)
   TOcrOverlayForm = class(TForm)
   private
     FScreenBmp: TBitmap;
     FDarkBmp: TBitmap;
+    FBufferBmp: TBitmap;
     FDeskLeft: Integer;
     FDeskTop: Integer;
     FDeskWidth: Integer;
@@ -1093,12 +1094,16 @@ type
     FDragging: Boolean;
     FStartPt: TPoint;
     FEndPt: TPoint;
+    FLastSel: TRect;
+    FHintRect: TRect;
     FSelection: TRect;
     function NormalizedSelection(const P1, P2: TPoint): TRect;
+    procedure DrawHintBar(ACanvas: TCanvas);
+    procedure UpdateSelectionRegion(const ANewSel: TRect);
   protected
     procedure CreateParams(var Params: TCreateParams); override;
-    procedure Paint; override;
     procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
+    procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
@@ -1117,15 +1122,21 @@ begin
   Position := poDesigned;
   BorderStyle := bsNone;
   Cursor := crCross;
-  DoubleBuffered := True;
+  DoubleBuffered := False; // místo VCL double-bufferingu používáme trvalý FBufferBmp
+  ControlStyle := ControlStyle + [csOpaque];
+  StyleElements := [];     // VCL styly nebudou zasahovat do rámu ani pozadí overlaye
   KeyPreview := True;
   Color := clBlack;
+  SetRectEmpty(FLastSel);
+  SetRectEmpty(FHintRect);
+  SetRectEmpty(FSelection);
 end;
 
 destructor TOcrOverlayForm.Destroy;
 begin
-  FScreenBmp.Free;
+  FBufferBmp.Free;
   FDarkBmp.Free;
+  FScreenBmp.Free;
   inherited;
 end;
 
@@ -1133,6 +1144,7 @@ procedure TOcrOverlayForm.CreateParams(var Params: TCreateParams);
 begin
   inherited CreateParams(Params);
   Params.WndParent := 0;
+  Params.Style := Params.Style or WS_CLIPCHILDREN or WS_CLIPSIBLINGS;
   Params.ExStyle := Params.ExStyle or WS_EX_TOPMOST or WS_EX_TOOLWINDOW;
 end;
 
@@ -1142,6 +1154,32 @@ begin
   Result.Top := EnsureRange(Min(P1.Y, P2.Y), 0, FDeskHeight);
   Result.Right := EnsureRange(Max(P1.X, P2.X), 0, FDeskWidth);
   Result.Bottom := EnsureRange(Max(P1.Y, P2.Y), 0, FDeskHeight);
+end;
+
+procedure TOcrOverlayForm.DrawHintBar(ACanvas: TCanvas);
+const
+  HintText = 'Táhni myší pøes text  •  Pravé tlaèítko / Esc = zrušit';
+var
+  TW, TH, BaseX, BaseY: Integer;
+begin
+  ACanvas.Font.Name := 'Segoe UI';
+  ACanvas.Font.Size := 10;
+  ACanvas.Font.Style := [fsBold];
+  ACanvas.Font.Color := clWhite;
+  TW := ACanvas.TextWidth(HintText);
+  TH := ACanvas.TextHeight(HintText);
+  BaseX := -FDeskLeft + 18;
+  BaseY := -FDeskTop + 18;
+  FHintRect := Rect(BaseX, BaseY, BaseX + TW + 24, BaseY + TH + 14);
+
+  ACanvas.Brush.Style := bsSolid;
+  ACanvas.Brush.Color := RGB(25, 30, 38);
+  ACanvas.Pen.Color := RGB(0, 174, 255);
+  ACanvas.Pen.Width := 1;
+  ACanvas.RoundRect(FHintRect.Left, FHintRect.Top,
+    FHintRect.Right, FHintRect.Bottom, 8, 8);
+  ACanvas.Brush.Style := bsClear;
+  ACanvas.TextOut(FHintRect.Left + 12, FHintRect.Top + 7, HintText);
 end;
 
 procedure TOcrOverlayForm.CaptureDesktop;
@@ -1164,6 +1202,7 @@ begin
 
   FreeAndNil(FScreenBmp);
   FreeAndNil(FDarkBmp);
+  FreeAndNil(FBufferBmp);
 
   FScreenBmp := TBitmap.Create;
   FScreenBmp.PixelFormat := pf32bit;
@@ -1177,7 +1216,7 @@ begin
     ReleaseDC(0, ScreenDC);
   end;
 
-  // Pøedpøipravená ztmavená kopie -> plynulé pøekreslování bez blikání
+  // Ztmavená kopie obrazovky
   FDarkBmp := TBitmap.Create;
   FDarkBmp.PixelFormat := pf32bit;
   FDarkBmp.SetSize(FDeskWidth, FDeskHeight);
@@ -1197,7 +1236,88 @@ begin
     end;
   end;
 
+  // Trvalý pamìový buffer s pøedkresleným pozadím i nápovìdní lištou
+  FBufferBmp := TBitmap.Create;
+  FBufferBmp.PixelFormat := pf32bit;
+  FBufferBmp.SetSize(FDeskWidth, FDeskHeight);
+  BitBlt(FBufferBmp.Canvas.Handle, 0, 0, FDeskWidth, FDeskHeight,
+    FDarkBmp.Canvas.Handle, 0, 0, SRCCOPY);
+  DrawHintBar(FBufferBmp.Canvas);
+
+  SetRectEmpty(FLastSel);
   SetBounds(FDeskLeft, FDeskTop, FDeskWidth, FDeskHeight);
+end;
+
+procedure TOcrOverlayForm.UpdateSelectionRegion(const ANewSel: TRect);
+var
+  FullRect, PrevDirty, CurrDirty, Dirty, VisSel, HintDirty, Dummy: TRect;
+begin
+  if (not Assigned(FBufferBmp)) or (not Assigned(FDarkBmp)) or (not Assigned(FScreenBmp)) then
+    Exit;
+
+  if EqualRect(ANewSel, FLastSel) then
+    Exit;
+
+  FullRect := Rect(0, 0, FDeskWidth, FDeskHeight);
+
+  if not IsRectEmpty(FLastSel) then
+  begin
+    PrevDirty := FLastSel;
+    InflateRect(PrevDirty, 4, 4);
+    IntersectRect(PrevDirty, PrevDirty, FullRect);
+  end
+  else
+    SetRectEmpty(PrevDirty);
+
+  if not IsRectEmpty(ANewSel) then
+  begin
+    CurrDirty := ANewSel;
+    InflateRect(CurrDirty, 4, 4);
+    IntersectRect(CurrDirty, CurrDirty, FullRect);
+  end
+  else
+    SetRectEmpty(CurrDirty);
+
+  if IsRectEmpty(PrevDirty) then
+    Dirty := CurrDirty
+  else if IsRectEmpty(CurrDirty) then
+    Dirty := PrevDirty
+  else
+    UnionRect(Dirty, PrevDirty, CurrDirty);
+
+  FLastSel := ANewSel;
+
+  if IsRectEmpty(Dirty) then
+    Exit;
+
+  // 1. Obnovit pouze zmìnìný pruh/oblast ze ztmaveného pozadí
+  BitBlt(FBufferBmp.Canvas.Handle,
+    Dirty.Left, Dirty.Top, Dirty.Right - Dirty.Left, Dirty.Bottom - Dirty.Top,
+    FDarkBmp.Canvas.Handle, Dirty.Left, Dirty.Top, SRCCOPY);
+
+  // 2. Do bufferu zkopírovat ostrý výøez a nakreslit modrý rámeèek
+  if (ANewSel.Right > ANewSel.Left) and (ANewSel.Bottom > ANewSel.Top) then
+  begin
+    if IntersectRect(VisSel, ANewSel, Dirty) then
+      BitBlt(FBufferBmp.Canvas.Handle,
+        VisSel.Left, VisSel.Top, VisSel.Right - VisSel.Left, VisSel.Bottom - VisSel.Top,
+        FScreenBmp.Canvas.Handle, VisSel.Left, VisSel.Top, SRCCOPY);
+
+    FBufferBmp.Canvas.Pen.Color := RGB(0, 174, 255);
+    FBufferBmp.Canvas.Pen.Width := 2;
+    FBufferBmp.Canvas.Brush.Style := bsClear;
+    FBufferBmp.Canvas.Rectangle(ANewSel);
+  end;
+
+  // 3. Pokud výbìr zasahuje do nápovìdní lišty, vykreslit ji navrch
+  HintDirty := FHintRect;
+  InflateRect(HintDirty, 2, 2);
+  if IntersectRect(Dummy, Dirty, HintDirty) then
+    DrawHintBar(FBufferBmp.Canvas);
+
+  // 4. Aktualizovat na obrazovce jen Dirty oblast bez mazání pozadí (False)
+  if HandleAllocated then
+    InvalidateRect(Handle, @Dirty, False);
 end;
 
 function TOcrOverlayForm.BuildCroppedBitmap: TBitmap;
@@ -1215,47 +1335,33 @@ begin
   Msg.Result := 1;
 end;
 
-procedure TOcrOverlayForm.Paint;
-const
-  HintText = 'Táhni myší pøes text  •  Pravé tlaèítko / Esc = zrušit';
+procedure TOcrOverlayForm.WMPaint(var Msg: TWMPaint);
 var
-  R, HintRect: TRect;
-  TW, TH, BaseX, BaseY: Integer;
+  PS: TPaintStruct;
+  DC: HDC;
+  W, H: Integer;
 begin
-  if Assigned(FDarkBmp) then
-    Canvas.Draw(0, 0, FDarkBmp);
-
-  if FDragging and Assigned(FScreenBmp) then
+  if Msg.DC <> 0 then
   begin
-    R := NormalizedSelection(FStartPt, FEndPt);
-    if (R.Width > 0) and (R.Height > 0) then
-    begin
-      Canvas.CopyRect(R, FScreenBmp.Canvas, R);
-      Canvas.Pen.Color := RGB(0, 174, 255);
-      Canvas.Pen.Width := 2;
-      Canvas.Brush.Style := bsClear;
-      Canvas.Rectangle(R);
-    end;
+    if Assigned(FBufferBmp) then
+      BitBlt(Msg.DC, 0, 0, FDeskWidth, FDeskHeight,
+        FBufferBmp.Canvas.Handle, 0, 0, SRCCOPY);
+    Exit;
   end;
 
-  // Informaèní lišta v levém horním rohu hlavního monitoru
-  Canvas.Font.Name := 'Segoe UI';
-  Canvas.Font.Size := 10;
-  Canvas.Font.Style := [fsBold];
-  Canvas.Font.Color := clWhite;
-  TW := Canvas.TextWidth(HintText);
-  TH := Canvas.TextHeight(HintText);
-  BaseX := -FDeskLeft + 18;
-  BaseY := -FDeskTop + 18;
-  HintRect := Rect(BaseX, BaseY, BaseX + TW + 24, BaseY + TH + 14);
-
-  Canvas.Brush.Style := bsSolid;
-  Canvas.Brush.Color := RGB(25, 30, 38);
-  Canvas.Pen.Color := RGB(0, 174, 255);
-  Canvas.Pen.Width := 1;
-  Canvas.RoundRect(HintRect.Left, HintRect.Top, HintRect.Right, HintRect.Bottom, 8, 8);
-  Canvas.Brush.Style := bsClear;
-  Canvas.TextOut(HintRect.Left + 12, HintRect.Top + 7, HintText);
+  DC := BeginPaint(Handle, PS);
+  try
+    if Assigned(FBufferBmp) then
+    begin
+      W := PS.rcPaint.Right - PS.rcPaint.Left;
+      H := PS.rcPaint.Bottom - PS.rcPaint.Top;
+      if (W > 0) and (H > 0) then
+        BitBlt(DC, PS.rcPaint.Left, PS.rcPaint.Top, W, H,
+          FBufferBmp.Canvas.Handle, PS.rcPaint.Left, PS.rcPaint.Top, SRCCOPY);
+    end;
+  finally
+    EndPaint(Handle, PS);
+  end;
 end;
 
 procedure TOcrOverlayForm.MouseDown(Button: TMouseButton; Shift: TShiftState;
@@ -1272,7 +1378,7 @@ begin
     FStartPt := Point(X, Y);
     FEndPt := FStartPt;
     FDragging := True;
-    Invalidate;
+    UpdateSelectionRegion(NormalizedSelection(FStartPt, FEndPt));
   end;
 end;
 
@@ -1282,7 +1388,7 @@ begin
   if FDragging then
   begin
     FEndPt := Point(X, Y);
-    Invalidate;
+    UpdateSelectionRegion(NormalizedSelection(FStartPt, FEndPt));
   end;
 end;
 
