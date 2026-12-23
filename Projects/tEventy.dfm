@@ -11,6 +11,7 @@ object FormEventy: TFormEventy
   Font.Name = 'Tahoma'
   Font.Style = []
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   TextHeight = 13
   object Label1: TLabel
     AlignWithMargins = True
@@ -63,12 +64,19 @@ object FormEventy: TFormEventy
     Style = lbOwnerDrawFixed
     ItemHeight = 22
     TabOrder = 1
+    OnDblClick = ListBox1DblClick
     OnDrawItem = ListBox1DrawItem
   end
   object Timer1: TTimer
-    Interval = 300000
+    Interval = 10000
     OnTimer = Timer1Timer
     Left = 64
+    Top = 32
+  end
+  object TrayIcon1: TTrayIcon
+    BalloonFlags = bfInfo
+    Visible = True
+    Left = 104
     Top = 32
   end
 end

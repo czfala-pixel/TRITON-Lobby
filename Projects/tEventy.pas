@@ -13,20 +13,31 @@ type
     ListBox1: TListBox;
     Label1: TLabel;
     Timer1: TTimer;
+    TrayIcon1: TTrayIcon;
     procedure dnyChange(Sender: TObject);
     procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
+    procedure ListBox1DblClick(Sender: TObject);
     procedure ListBox1DrawItem(Control: TWinControl; Index: Integer;
       Rect: TRect; State: TOwnerDrawState);
   private
     { Private declarations }
+    FReminders: TStringList;
     function ParseHM(const S: string; out ATime: TTime): Boolean;
     function IsEventActiveNow(DayIndex: Integer; const Line: string): Boolean;
+    function IsEventUpcoming(DayIndex: Integer; const Line: string): Boolean;
+    function MakeReminderKey(DayIndex: Integer; const Line: string): string;
+    procedure ShowBalloonNotification(const ATitle, AText: string);
+    procedure CheckReminders;
   public
   end;
 
 var
   FormEventy: TFormEventy;
+
+const
+  REMINDER_MINUTES_BEFORE = 5; // Počet minut před začátkem eventu
 
 implementation
 
@@ -80,8 +91,127 @@ begin
   end;
 end;
 
+function TFormEventy.IsEventUpcoming(DayIndex: Integer; const Line: string): Boolean;
+var
+  TodayIndex: Integer;
+  StartStr: string;
+  StartTime: TTime;
+begin
+  Result := False;
+  if Length(Line) < 5 then
+    Exit;
+
+  TodayIndex := DayOfTheWeek(Now) - 1;
+
+  // Event v dnešním dni: musí být až v budoucnu
+  if DayIndex = TodayIndex then
+  begin
+    StartStr := Trim(Copy(Line, 1, 5));
+    if ParseHM(StartStr, StartTime) then
+      Result := Time < StartTime;
+  end
+  // Event v jiném dni týdne je brán jako nadcházející
+  else if DayIndex <> -1 then
+    Result := True;
+end;
+
+function TFormEventy.MakeReminderKey(DayIndex: Integer; const Line: string): string;
+begin
+  Result := IntToStr(DayIndex) + '|' + Line;
+end;
+
+procedure TFormEventy.ShowBalloonNotification(const ATitle, AText: string);
+begin
+  // Nastavení ikony z aplikace, pokud není explicitně přiřazená
+  if (TrayIcon1.Icon = nil) or TrayIcon1.Icon.Empty then
+    TrayIcon1.Icon := Application.Icon;
+
+  TrayIcon1.Visible := True;
+  TrayIcon1.BalloonTitle := ATitle;
+  TrayIcon1.BalloonHint := AText;
+  TrayIcon1.BalloonFlags := bfInfo;
+  TrayIcon1.BalloonTimeout := 10000;
+  TrayIcon1.ShowBalloonHint;
+end;
+
+procedure TFormEventy.CheckReminders;
+var
+  I, SepPos, DayIdx, TodayIdx: Integer;
+  Key, Line, StartStr, EndStr, EventName: string;
+  StartTime, EndTime, NotifyTime, NowTime: TTime;
+  TriggeredEvents: TStringList;
+begin
+  if (FReminders = nil) or (FReminders.Count = 0) then
+    Exit;
+
+  TodayIdx := DayOfTheWeek(Now) - 1;
+  NowTime := Time;
+  TriggeredEvents := TStringList.Create;
+  try
+    for I := FReminders.Count - 1 downto 0 do
+    begin
+      Key := FReminders[I];
+      SepPos := Pos('|', Key);
+      if SepPos = 0 then
+        Continue;
+
+      DayIdx := StrToIntDef(Copy(Key, 1, SepPos - 1), -1);
+      Line := Copy(Key, SepPos + 1, Length(Key));
+
+      // Kontrolujeme pouze eventy pro dnešní den
+      if DayIdx <> TodayIdx then
+        Continue;
+
+      if Length(Line) < 13 then
+        Continue;
+
+      StartStr := Trim(Copy(Line, 1, 5));
+      EndStr := Trim(Copy(Line, 9, 5));
+
+      if ParseHM(StartStr, StartTime) and ParseHM(EndStr, EndTime) then
+      begin
+        // Výpočet času pro notifikaci (o REMINDER_MINUTES_BEFORE minut dříve)
+        NotifyTime := StartTime - (REMINDER_MINUTES_BEFORE / MinsPerDay);
+        if NotifyTime < 0 then
+          NotifyTime := 0;
+
+        // Pokud nastal čas připomínky (mezi 5 minutami před začátkem a koncem eventu)
+        if (NowTime >= NotifyTime) and (NowTime <= EndTime) then
+        begin
+          EventName := Trim(Copy(Line, 14, Length(Line)));
+          if NowTime < StartTime then
+            TriggeredEvents.Add(StartStr + ' - ' + EventName + ' (za méně než ' + IntToStr(REMINDER_MINUTES_BEFORE) + ' min)')
+          else
+            TriggeredEvents.Add(StartStr + ' - ' + EventName + ' (právě začal!)');
+
+          FReminders.Delete(I);
+        end
+        // Pokud už event stihl skončit (např. PC bylo uspané), tiše připomínku odstraníme
+        else if NowTime > EndTime then
+          FReminders.Delete(I);
+      end;
+    end;
+
+    if TriggeredEvents.Count > 0 then
+    begin
+      ListBox1.Invalidate;
+      MessageBeep(MB_ICONINFORMATION);
+      ShowBalloonNotification('TRITON Eventy – Připomínka', Trim(TriggeredEvents.Text));
+    end;
+  finally
+    TriggeredEvents.Free;
+  end;
+end;
+
 procedure TFormEventy.FormCreate(Sender: TObject);
 begin
+  FReminders := TStringList.Create;
+  FReminders.Duplicates := dupIgnore;
+  FReminders.Sorted := True;
+
+  if (TrayIcon1.Icon = nil) or TrayIcon1.Icon.Empty then
+    TrayIcon1.Icon := Application.Icon;
+
   if dny.Items.Count = 0 then
   begin
     dny.Items.Add('Pondělí');
@@ -96,6 +226,12 @@ begin
   dny.ItemIndex := DayOfTheWeek(Now) - 1;
   if dny.ItemIndex <> -1 then
     dnyChange(Sender);
+end;
+
+procedure TFormEventy.FormDestroy(Sender: TObject);
+begin
+  TrayIcon1.Visible := False;
+  FReminders.Free;
 end;
 
 procedure TFormEventy.dnyChange(Sender: TObject);
@@ -225,6 +361,36 @@ begin
   ListBox1.Invalidate;
 end;
 
+procedure TFormEventy.ListBox1DblClick(Sender: TObject);
+var
+  Idx, RemIdx: Integer;
+  Line, Key: string;
+begin
+  Idx := ListBox1.ItemIndex;
+  if (Idx < 0) or (dny.ItemIndex < 0) then
+    Exit;
+
+  Line := ListBox1.Items[Idx];
+  Key := MakeReminderKey(dny.ItemIndex, Line);
+
+  RemIdx := FReminders.IndexOf(Key);
+  if RemIdx >= 0 then
+  begin
+    FReminders.Delete(RemIdx);
+    ListBox1.Invalidate;
+    Exit;
+  end;
+
+  if not IsEventUpcoming(dny.ItemIndex, Line) then
+  begin
+    ShowBalloonNotification('TRITON Eventy', 'Připomínku lze nastavit pouze na nadcházející event.');
+    Exit;
+  end;
+
+  FReminders.Add(Key);
+  ListBox1.Invalidate;
+end;
+
 procedure TFormEventy.Timer1Timer(Sender: TObject);
 begin
   // Pokud se změnil den (např. o půlnoci), přepneme na aktuální den
@@ -235,18 +401,23 @@ begin
   end
   else
     ListBox1.Invalidate;
+
+  CheckReminders;
 end;
 
 procedure TFormEventy.ListBox1DrawItem(Control: TWinControl; Index: Integer;
   Rect: TRect; State: TOwnerDrawState);
 var
   LB: TListBox;
-  LineText: string;
-  ActiveNow: Boolean;
+  LineText, Key: string;
+  ActiveNow, HasReminder: Boolean;
 begin
   LB := Control as TListBox;
   LineText := LB.Items[Index];
   ActiveNow := IsEventActiveNow(dny.ItemIndex, LineText);
+
+  Key := MakeReminderKey(dny.ItemIndex, LineText);
+  HasReminder := (FReminders <> nil) and (FReminders.IndexOf(Key) >= 0);
 
   if ActiveNow then
   begin
@@ -254,6 +425,13 @@ begin
     LB.Canvas.Font.Color := $001E8449;  // tmavě zelený text
     LB.Canvas.Font.Style := [fsBold];
     LineText := LineText + '   [PRÁVĚ PROBÍHÁ]';
+  end
+  else if HasReminder then
+  begin
+    LB.Canvas.Brush.Color := $00CCFFFF; // jemně žluté pozadí
+    LB.Canvas.Font.Color := $00006699;  // tmavě hnědý/zlatý text
+    LB.Canvas.Font.Style := [fsBold];
+    LineText := LineText + '   [PŘIPOMÍNKA -' + IntToStr(REMINDER_MINUTES_BEFORE) + 'm]';
   end
   else if odSelected in State then
   begin
