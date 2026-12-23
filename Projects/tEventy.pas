@@ -405,6 +405,7 @@ begin
   CheckReminders;
 end;
 
+
 procedure TFormEventy.ListBox1DrawItem(Control: TWinControl; Index: Integer;
   Rect: TRect; State: TOwnerDrawState);
 var

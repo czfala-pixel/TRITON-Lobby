@@ -75,7 +75,6 @@ object FormEventy: TFormEventy
   end
   object TrayIcon1: TTrayIcon
     BalloonFlags = bfInfo
-    Visible = True
     Left = 104
     Top = 32
   end
