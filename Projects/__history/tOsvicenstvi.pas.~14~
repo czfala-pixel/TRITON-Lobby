@@ -4,11 +4,11 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, Winapi.ShellAPI,
-  System.SysUtils, System.Classes, System.Math, System.IOUtils, System.JSON,
-  System.Threading, System.Net.HttpClient, System.Net.HttpClientComponent,
+  System.SysUtils, System.Classes, System.Math, System.IOUtils, System.JSON, System.Types,
+  System.Threading, System.Net.HttpClient, System.Net.HttpClientComponent, System.Generics.Collections,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.WinXCtrls, Vcl.Clipbrd,
-  Vcl.ButtonStylesAttributes, Vcl.StyledButton;
+  Vcl.ButtonStylesAttributes, Vcl.StyledButton, Vcl.Imaging.pngimage;
 
 
 const
@@ -34,6 +34,7 @@ type
     tsStayOnTop: TToggleSwitch;
     btnCopy: TStyledButton;
     tmrDebounce: TTimer;
+    btnScan: TStyledSpeedButton;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -46,6 +47,7 @@ type
     procedure btnRefreshClick(Sender: TObject);
     procedure btnOpenGitHubClick(Sender: TObject);
     procedure FormResize(Sender: TObject);
+    procedure btnScanClick(Sender: TObject);
   protected
     procedure CreateParams(var Params: TCreateParams); override;
     procedure WMActivateApp(var Msg: TWMActivateApp); message WM_ACTIVATEAPP;
@@ -58,8 +60,11 @@ type
     FIsLoading: Boolean;
     FInitialRefreshDone: Boolean;
     FStayOnTop: Boolean;
+    FAppliedTopMost: Boolean;
     FLastLineFontSize: Integer;
     FLastLineBold: Boolean;
+    FOcrRunning: Boolean;
+    procedure HandleOcrResult(ASuccess: Boolean; const AOcrText, ALang, AErrMsg: string);
     procedure CenterRichEditVertically;
     procedure AddEntry(const ASourceText, AAnswer: string);
     function ParseJsonText(const ARawText: string; out AMapCount: Integer): Integer;
@@ -766,28 +771,31 @@ end;
 procedure TOsvForm.CreateParams(var Params: TCreateParams);
 begin
   inherited CreateParams(Params);
-  // Odpojí okno od Lobby -> zùstane viditelné i když Lobby minimalizuješ
-  Params.WndParent := 0;
   if FStayOnTop then
+  begin
+    // Pøi zapnutém Nahoøe odpojí okno od Lobby -> zùstane nad hrami i po minimalizaci Lobby
+    Params.WndParent := 0;
     Params.ExStyle := Params.ExStyle or WS_EX_TOPMOST;
+  end
+  else
+  begin
+    // Pøi vypnutém Nahoøe zùstane svázané s Lobby -> vždy se otevøe nad ním
+    Params.ExStyle := Params.ExStyle and (not WS_EX_TOPMOST);
+    if Assigned(Application.MainForm) and (Application.MainForm <> Self) and
+       (not (csDestroying in Application.MainForm.ComponentState)) and
+       Application.MainForm.HandleAllocated then
+      Params.WndParent := Application.MainForm.Handle;
+  end;
 end;
 
 procedure TOsvForm.ApplyStayOnTop;
-var
-  InsertAfter: HWND;
 begin
   FStayOnTop := (tsStayOnTop.State = tssOn);
   if (not HandleAllocated) or (not Visible) then
     Exit;
 
-  if FStayOnTop then
-    InsertAfter := HWND_TOPMOST
-  else
-    InsertAfter := HWND_NOTOPMOST;
-
-  // SWP_NOACTIVATE zajistí, že okno nikdy neukradne fokus ze hry
-  SetWindowPos(Handle, InsertAfter, 0, 0, 0, 0,
-    SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+  // Odloží zmìnu handle až po dokonèení události OnClick na TToggleSwitch
+  PostMessage(Handle, WM_REASSERT_TOPMOST, 0, 0);
 end;
 
 procedure TOsvForm.WMActivateApp(var Msg: TWMActivateApp);
@@ -799,9 +807,42 @@ begin
 end;
 
 procedure TOsvForm.WMReassertTopMost(var Msg: TMessage);
+var
+  SavedAnswer: string;
+  InsertAfter: HWND;
 begin
-  if FStayOnTop and Visible then
-    ApplyStayOnTop;
+  if (csDestroying in ComponentState) or (csRecreating in ControlState) then
+    Exit;
+  if (not HandleAllocated) or (not Visible) then
+    Exit;
+
+  if FStayOnTop <> FAppliedTopMost then
+  begin
+    FAppliedTopMost := FStayOnTop;
+    SavedAnswer := FCurrentAnswer;
+
+    RecreateWnd;
+    if not HandleAllocated then
+      Exit;
+
+    // RecreateWnd resetuje EM_SETRECT v TRichEdit -> znovu naformátujeme a vycentrujeme
+    reOdpoved.HandleNeeded;
+    if SavedAnswer <> '' then
+    begin
+      FCurrentAnswer := '';
+      ShowFormattedAnswer(SavedAnswer);
+    end
+    else
+      CenterRichEditVertically;
+  end;
+
+  if FStayOnTop then
+    InsertAfter := HWND_TOPMOST
+  else
+    InsertAfter := HWND_TOP;
+
+  SetWindowPos(Handle, InsertAfter, 0, 0, 0, 0,
+    SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
 end;
 
 procedure TOsvForm.ClearAnswerDisplay;
@@ -957,6 +998,7 @@ begin
   FLastLineFontSize := 15;
   FLastLineBold := True;
   FStayOnTop := False;
+  FAppliedTopMost := False;
 
   ClearAnswerDisplay;
   lblInfo.Caption := 'Pøipravuji data...';
@@ -965,8 +1007,14 @@ end;
 
 procedure TOsvForm.FormShow(Sender: TObject);
 begin
-  ApplyStayOnTop;
-  // První stažení bìží až po pøiøazení globální promìnné OsvForm
+  FStayOnTop := (tsStayOnTop.State = tssOn);
+  if FStayOnTop <> FAppliedTopMost then
+    PostMessage(Handle, WM_REASSERT_TOPMOST, 0, 0)
+  else if FStayOnTop then
+    SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0,
+      SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+
+  // Pokud v FormShow spouštíš první naètení JSONu, nech tento blok:
   if not FInitialRefreshDone then
   begin
     FInitialRefreshDone := True;
@@ -1030,6 +1078,800 @@ end;
 procedure TOsvForm.btnRefreshClick(Sender: TObject);
 begin
   RefreshFromWeb;
+end;
+
+type
+  // Bezrámeèkový overlay pro výbìr oblasti s vlastním trvalým bufferem (bez blikání)
+  TOcrOverlayForm = class(TForm)
+  private
+    FScreenBmp: TBitmap;
+    FDarkBmp: TBitmap;
+    FBufferBmp: TBitmap;
+    FDeskLeft: Integer;
+    FDeskTop: Integer;
+    FDeskWidth: Integer;
+    FDeskHeight: Integer;
+    FDragging: Boolean;
+    FStartPt: TPoint;
+    FEndPt: TPoint;
+    FLastSel: TRect;
+    FHintRect: TRect;
+    FSelection: TRect;
+    function NormalizedSelection(const P1, P2: TPoint): TRect;
+    procedure DrawHintBar(ACanvas: TCanvas);
+    procedure UpdateSelectionRegion(const ANewSel: TRect);
+  protected
+    procedure CreateParams(var Params: TCreateParams); override;
+    procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
+    procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+  public
+    constructor CreateNew(AOwner: TComponent; Dummy: Integer = 0); override;
+    destructor Destroy; override;
+    procedure CaptureDesktop;
+    function BuildCroppedBitmap: TBitmap;
+  end;
+
+constructor TOcrOverlayForm.CreateNew(AOwner: TComponent; Dummy: Integer);
+begin
+  inherited CreateNew(AOwner, Dummy);
+  Scaled := False;
+  Position := poDesigned;
+  BorderStyle := bsNone;
+  Cursor := crCross;
+  DoubleBuffered := False; // místo VCL double-bufferingu používáme trvalý FBufferBmp
+  ControlStyle := ControlStyle + [csOpaque];
+  StyleElements := [];     // VCL styly nebudou zasahovat do rámu ani pozadí overlaye
+  KeyPreview := True;
+  Color := clBlack;
+  SetRectEmpty(FLastSel);
+  SetRectEmpty(FHintRect);
+  SetRectEmpty(FSelection);
+end;
+
+destructor TOcrOverlayForm.Destroy;
+begin
+  FBufferBmp.Free;
+  FDarkBmp.Free;
+  FScreenBmp.Free;
+  inherited;
+end;
+
+procedure TOcrOverlayForm.CreateParams(var Params: TCreateParams);
+begin
+  inherited CreateParams(Params);
+  Params.WndParent := 0;
+  Params.Style := Params.Style or WS_CLIPCHILDREN or WS_CLIPSIBLINGS;
+  Params.ExStyle := Params.ExStyle or WS_EX_TOPMOST or WS_EX_TOOLWINDOW;
+end;
+
+function TOcrOverlayForm.NormalizedSelection(const P1, P2: TPoint): TRect;
+begin
+  Result.Left := EnsureRange(Min(P1.X, P2.X), 0, FDeskWidth);
+  Result.Top := EnsureRange(Min(P1.Y, P2.Y), 0, FDeskHeight);
+  Result.Right := EnsureRange(Max(P1.X, P2.X), 0, FDeskWidth);
+  Result.Bottom := EnsureRange(Max(P1.Y, P2.Y), 0, FDeskHeight);
+end;
+
+procedure TOcrOverlayForm.DrawHintBar(ACanvas: TCanvas);
+const
+  HintText = 'Táhni myší pøes text  •  Pravé tlaèítko / Esc = zrušit';
+var
+  TW, TH, BaseX, BaseY: Integer;
+begin
+  ACanvas.Font.Name := 'Segoe UI';
+  ACanvas.Font.Size := 10;
+  ACanvas.Font.Style := [fsBold];
+  ACanvas.Font.Color := clWhite;
+  TW := ACanvas.TextWidth(HintText);
+  TH := ACanvas.TextHeight(HintText);
+  BaseX := -FDeskLeft + 18;
+  BaseY := -FDeskTop + 18;
+  FHintRect := Rect(BaseX, BaseY, BaseX + TW + 24, BaseY + TH + 14);
+
+  ACanvas.Brush.Style := bsSolid;
+  ACanvas.Brush.Color := RGB(25, 30, 38);
+  ACanvas.Pen.Color := RGB(0, 174, 255);
+  ACanvas.Pen.Width := 1;
+  ACanvas.RoundRect(FHintRect.Left, FHintRect.Top,
+    FHintRect.Right, FHintRect.Bottom, 8, 8);
+  ACanvas.Brush.Style := bsClear;
+  ACanvas.TextOut(FHintRect.Left + 12, FHintRect.Top + 7, HintText);
+end;
+
+procedure TOcrOverlayForm.CaptureDesktop;
+var
+  ScreenDC: HDC;
+  X, Y: Integer;
+  SrcPx, DstPx: PRGBQuad;
+begin
+  FDeskLeft := GetSystemMetrics(SM_XVIRTUALSCREEN);
+  FDeskTop := GetSystemMetrics(SM_YVIRTUALSCREEN);
+  FDeskWidth := GetSystemMetrics(SM_CXVIRTUALSCREEN);
+  FDeskHeight := GetSystemMetrics(SM_CYVIRTUALSCREEN);
+  if (FDeskWidth <= 0) or (FDeskHeight <= 0) then
+  begin
+    FDeskLeft := 0;
+    FDeskTop := 0;
+    FDeskWidth := Screen.Width;
+    FDeskHeight := Screen.Height;
+  end;
+
+  FreeAndNil(FScreenBmp);
+  FreeAndNil(FDarkBmp);
+  FreeAndNil(FBufferBmp);
+
+  FScreenBmp := TBitmap.Create;
+  FScreenBmp.PixelFormat := pf32bit;
+  FScreenBmp.SetSize(FDeskWidth, FDeskHeight);
+
+  ScreenDC := GetDC(0);
+  try
+    BitBlt(FScreenBmp.Canvas.Handle, 0, 0, FDeskWidth, FDeskHeight,
+      ScreenDC, FDeskLeft, FDeskTop, SRCCOPY);
+  finally
+    ReleaseDC(0, ScreenDC);
+  end;
+
+  // Ztmavená kopie obrazovky
+  FDarkBmp := TBitmap.Create;
+  FDarkBmp.PixelFormat := pf32bit;
+  FDarkBmp.SetSize(FDeskWidth, FDeskHeight);
+
+  for Y := 0 to FDeskHeight - 1 do
+  begin
+    SrcPx := PRGBQuad(FScreenBmp.ScanLine[Y]);
+    DstPx := PRGBQuad(FDarkBmp.ScanLine[Y]);
+    for X := 0 to FDeskWidth - 1 do
+    begin
+      DstPx.rgbBlue := Byte((Integer(SrcPx.rgbBlue) * 140) shr 8);
+      DstPx.rgbGreen := Byte((Integer(SrcPx.rgbGreen) * 140) shr 8);
+      DstPx.rgbRed := Byte((Integer(SrcPx.rgbRed) * 140) shr 8);
+      DstPx.rgbReserved := 255;
+      Inc(SrcPx);
+      Inc(DstPx);
+    end;
+  end;
+
+  // Trvalý pamìový buffer s pøedkresleným pozadím i nápovìdní lištou
+  FBufferBmp := TBitmap.Create;
+  FBufferBmp.PixelFormat := pf32bit;
+  FBufferBmp.SetSize(FDeskWidth, FDeskHeight);
+  BitBlt(FBufferBmp.Canvas.Handle, 0, 0, FDeskWidth, FDeskHeight,
+    FDarkBmp.Canvas.Handle, 0, 0, SRCCOPY);
+  DrawHintBar(FBufferBmp.Canvas);
+
+  SetRectEmpty(FLastSel);
+  SetBounds(FDeskLeft, FDeskTop, FDeskWidth, FDeskHeight);
+end;
+
+procedure TOcrOverlayForm.UpdateSelectionRegion(const ANewSel: TRect);
+var
+  FullRect, PrevDirty, CurrDirty, Dirty, VisSel, HintDirty, Dummy: TRect;
+begin
+  if (not Assigned(FBufferBmp)) or (not Assigned(FDarkBmp)) or (not Assigned(FScreenBmp)) then
+    Exit;
+
+  if EqualRect(ANewSel, FLastSel) then
+    Exit;
+
+  FullRect := Rect(0, 0, FDeskWidth, FDeskHeight);
+
+  if not IsRectEmpty(FLastSel) then
+  begin
+    PrevDirty := FLastSel;
+    InflateRect(PrevDirty, 4, 4);
+    IntersectRect(PrevDirty, PrevDirty, FullRect);
+  end
+  else
+    SetRectEmpty(PrevDirty);
+
+  if not IsRectEmpty(ANewSel) then
+  begin
+    CurrDirty := ANewSel;
+    InflateRect(CurrDirty, 4, 4);
+    IntersectRect(CurrDirty, CurrDirty, FullRect);
+  end
+  else
+    SetRectEmpty(CurrDirty);
+
+  if IsRectEmpty(PrevDirty) then
+    Dirty := CurrDirty
+  else if IsRectEmpty(CurrDirty) then
+    Dirty := PrevDirty
+  else
+    UnionRect(Dirty, PrevDirty, CurrDirty);
+
+  FLastSel := ANewSel;
+
+  if IsRectEmpty(Dirty) then
+    Exit;
+
+  // 1. Obnovit pouze zmìnìný pruh/oblast ze ztmaveného pozadí
+  BitBlt(FBufferBmp.Canvas.Handle,
+    Dirty.Left, Dirty.Top, Dirty.Right - Dirty.Left, Dirty.Bottom - Dirty.Top,
+    FDarkBmp.Canvas.Handle, Dirty.Left, Dirty.Top, SRCCOPY);
+
+  // 2. Do bufferu zkopírovat ostrý výøez a nakreslit modrý rámeèek
+  if (ANewSel.Right > ANewSel.Left) and (ANewSel.Bottom > ANewSel.Top) then
+  begin
+    if IntersectRect(VisSel, ANewSel, Dirty) then
+      BitBlt(FBufferBmp.Canvas.Handle,
+        VisSel.Left, VisSel.Top, VisSel.Right - VisSel.Left, VisSel.Bottom - VisSel.Top,
+        FScreenBmp.Canvas.Handle, VisSel.Left, VisSel.Top, SRCCOPY);
+
+    FBufferBmp.Canvas.Pen.Color := RGB(0, 174, 255);
+    FBufferBmp.Canvas.Pen.Width := 2;
+    FBufferBmp.Canvas.Brush.Style := bsClear;
+    FBufferBmp.Canvas.Rectangle(ANewSel);
+  end;
+
+  // 3. Pokud výbìr zasahuje do nápovìdní lišty, vykreslit ji navrch
+  HintDirty := FHintRect;
+  InflateRect(HintDirty, 2, 2);
+  if IntersectRect(Dummy, Dirty, HintDirty) then
+    DrawHintBar(FBufferBmp.Canvas);
+
+  // 4. Aktualizovat na obrazovce jen Dirty oblast bez mazání pozadí (False)
+  if HandleAllocated then
+    InvalidateRect(Handle, @Dirty, False);
+end;
+
+function TOcrOverlayForm.BuildCroppedBitmap: TBitmap;
+begin
+  Result := TBitmap.Create;
+  Result.PixelFormat := pf24bit;
+  Result.SetSize(FSelection.Width, FSelection.Height);
+  Result.Canvas.CopyRect(
+    Rect(0, 0, FSelection.Width, FSelection.Height),
+    FScreenBmp.Canvas, FSelection);
+end;
+
+procedure TOcrOverlayForm.WMEraseBkgnd(var Msg: TWMEraseBkgnd);
+begin
+  Msg.Result := 1;
+end;
+
+procedure TOcrOverlayForm.WMPaint(var Msg: TWMPaint);
+var
+  PS: TPaintStruct;
+  DC: HDC;
+  W, H: Integer;
+begin
+  if Msg.DC <> 0 then
+  begin
+    if Assigned(FBufferBmp) then
+      BitBlt(Msg.DC, 0, 0, FDeskWidth, FDeskHeight,
+        FBufferBmp.Canvas.Handle, 0, 0, SRCCOPY);
+    Exit;
+  end;
+
+  DC := BeginPaint(Handle, PS);
+  try
+    if Assigned(FBufferBmp) then
+    begin
+      W := PS.rcPaint.Right - PS.rcPaint.Left;
+      H := PS.rcPaint.Bottom - PS.rcPaint.Top;
+      if (W > 0) and (H > 0) then
+        BitBlt(DC, PS.rcPaint.Left, PS.rcPaint.Top, W, H,
+          FBufferBmp.Canvas.Handle, PS.rcPaint.Left, PS.rcPaint.Top, SRCCOPY);
+    end;
+  finally
+    EndPaint(Handle, PS);
+  end;
+end;
+
+procedure TOcrOverlayForm.MouseDown(Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  inherited;
+  if Button = mbRight then
+  begin
+    ModalResult := mrCancel;
+    Exit;
+  end;
+  if Button = mbLeft then
+  begin
+    FStartPt := Point(X, Y);
+    FEndPt := FStartPt;
+    FDragging := True;
+    UpdateSelectionRegion(NormalizedSelection(FStartPt, FEndPt));
+  end;
+end;
+
+procedure TOcrOverlayForm.MouseMove(Shift: TShiftState; X, Y: Integer);
+begin
+  inherited;
+  if FDragging then
+  begin
+    FEndPt := Point(X, Y);
+    UpdateSelectionRegion(NormalizedSelection(FStartPt, FEndPt));
+  end;
+end;
+
+procedure TOcrOverlayForm.MouseUp(Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  inherited;
+  if (Button = mbLeft) and FDragging then
+  begin
+    FDragging := False;
+    FEndPt := Point(X, Y);
+    FSelection := NormalizedSelection(FStartPt, FEndPt);
+    if (FSelection.Width >= 8) and (FSelection.Height >= 8) then
+      ModalResult := mrOk
+    else
+      ModalResult := mrCancel;
+  end;
+end;
+
+procedure TOcrOverlayForm.KeyDown(var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_ESCAPE then
+  begin
+    Key := 0;
+    ModalResult := mrCancel;
+  end;
+end;
+
+// Úprava výøezu pro herní fonty: zvìtšení, stupnì šedi, roztažení kontrastu,
+// automatická inverze svìtlého textu na tmavém pozadí a bílý okraj
+function PreprocessForOcr(ASrc: TBitmap): TBitmap;
+const
+  Pad = 16;
+var
+  Scale, W, H, X, Y, I, L, LowP, HighP, Range, Val: Integer;
+  WorkBmp: TBitmap;
+  Px: PRGBQuad;
+  Hist: array[0..255] of Integer;
+  SumLuma, TotalPx, LowTarget, HighTarget, Acc: Int64;
+  LowFound, ShouldInvert: Boolean;
+begin
+  if (ASrc.Height < 35) and (ASrc.Width * 3 <= 2400) and (ASrc.Height * 3 <= 2400) then
+    Scale := 3
+  else if (ASrc.Height < 180) and (ASrc.Width * 2 <= 2400) and (ASrc.Height * 2 <= 2400) then
+    Scale := 2
+  else
+    Scale := 1;
+
+  W := ASrc.Width * Scale;
+  H := ASrc.Height * Scale;
+
+  WorkBmp := TBitmap.Create;
+  try
+    WorkBmp.PixelFormat := pf32bit;
+    WorkBmp.SetSize(W, H);
+
+    SetStretchBltMode(WorkBmp.Canvas.Handle, HALFTONE);
+    SetBrushOrgEx(WorkBmp.Canvas.Handle, 0, 0, nil);
+    StretchBlt(WorkBmp.Canvas.Handle, 0, 0, W, H,
+      ASrc.Canvas.Handle, 0, 0, ASrc.Width, ASrc.Height, SRCCOPY);
+
+    FillChar(Hist, SizeOf(Hist), 0);
+    SumLuma := 0;
+
+    for Y := 0 to H - 1 do
+    begin
+      Px := PRGBQuad(WorkBmp.ScanLine[Y]);
+      for X := 0 to W - 1 do
+      begin
+        L := (Integer(Px.rgbRed) * 299 + Integer(Px.rgbGreen) * 587 +
+              Integer(Px.rgbBlue) * 114) div 1000;
+        L := EnsureRange(L, 0, 255);
+        Px.rgbBlue := Byte(L);
+        Px.rgbGreen := Byte(L);
+        Px.rgbRed := Byte(L);
+        Inc(Hist[L]);
+        Inc(SumLuma, L);
+        Inc(Px);
+      end;
+    end;
+
+    TotalPx := Int64(W) * Int64(H);
+    LowTarget := TotalPx div 50;          // 2 %
+    HighTarget := (TotalPx * 49) div 50;  // 98 %
+    Acc := 0;
+    LowP := 0;
+    HighP := 255;
+    LowFound := False;
+
+    for I := 0 to 255 do
+    begin
+      Inc(Acc, Hist[I]);
+      if (not LowFound) and (Acc >= LowTarget) then
+      begin
+        LowP := I;
+        LowFound := True;
+      end;
+      if Acc >= HighTarget then
+      begin
+        HighP := I;
+        Break;
+      end;
+    end;
+
+    ShouldInvert := (SumLuma div TotalPx) < 128;
+    Range := HighP - LowP;
+
+    for Y := 0 to H - 1 do
+    begin
+      Px := PRGBQuad(WorkBmp.ScanLine[Y]);
+      for X := 0 to W - 1 do
+      begin
+        L := Px.rgbBlue;
+        if Range >= 20 then
+          Val := EnsureRange(MulDiv(L - LowP, 255, Range), 0, 255)
+        else
+          Val := L;
+
+        if ShouldInvert then
+          Val := 255 - Val;
+
+        Px.rgbBlue := Byte(Val);
+        Px.rgbGreen := Byte(Val);
+        Px.rgbRed := Byte(Val);
+        Px.rgbReserved := 255;
+        Inc(Px);
+      end;
+    end;
+
+    // Uložení do pf24bit na bílém pozadí -> PNG bez problémù s prùhledností
+    Result := TBitmap.Create;
+    try
+      Result.PixelFormat := pf24bit;
+      Result.SetSize(W + Pad * 2, H + Pad * 2);
+      Result.Canvas.Brush.Color := clWhite;
+      Result.Canvas.FillRect(Rect(0, 0, Result.Width, Result.Height));
+      BitBlt(Result.Canvas.Handle, Pad, Pad, W, H,
+        WorkBmp.Canvas.Handle, 0, 0, SRCCOPY);
+    except
+      Result.Free;
+      raise;
+    end;
+  finally
+    WorkBmp.Free;
+  end;
+end;
+
+function CleanOcrText(const S: string): string;
+var
+  I, OutLen: Integer;
+  Ch: Char;
+  LastSpace: Boolean;
+begin
+  SetLength(Result, Length(S));
+  OutLen := 0;
+  LastSpace := True;
+
+  for I := 1 to Length(S) do
+  begin
+    Ch := S[I];
+    if (Ch <= ' ') or (Ch = #160) then
+    begin
+      if not LastSpace then
+      begin
+        Inc(OutLen);
+        Result[OutLen] := ' ';
+        LastSpace := True;
+      end;
+    end
+    else
+    begin
+      Inc(OutLen);
+      Result[OutLen] := Ch;
+      LastSpace := False;
+    end;
+  end;
+
+  if (OutLen > 0) and (Result[OutLen] = ' ') then
+    Dec(OutLen);
+
+  SetLength(Result, OutLen);
+end;
+
+function BuildOcrPowerShellScript: string;
+begin
+  Result :=
+    'param([string]$ImagePath, [string]$OutPath)' + sLineBreak +
+    '$ErrorActionPreference = ''Stop''' + sLineBreak +
+    '$utf8 = New-Object System.Text.UTF8Encoding($false)' + sLineBreak +
+    'try {' + sLineBreak +
+    '  Add-Type -AssemblyName System.Runtime.WindowsRuntime' + sLineBreak +
+    '  $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Storage.FileAccessMode, Windows.Storage, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Storage.Streams.IRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics.Imaging, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Graphics.Imaging.SoftwareBitmap, Windows.Graphics.Imaging, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Graphics.Imaging.BitmapPixelFormat, Windows.Graphics.Imaging, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Graphics.Imaging.BitmapAlphaMode, Windows.Graphics.Imaging, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Globalization.Language, Windows.Globalization, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $null = [Windows.Media.Ocr.OcrResult, Windows.Foundation, ContentType = WindowsRuntime]' + sLineBreak +
+    '  $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {' + sLineBreak +
+    '    $_.Name -eq ''AsTask'' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq ''IAsyncOperation`1''' + sLineBreak +
+    '  })[0]' + sLineBreak +
+    '  function Await($WinRtTask, $ResultType) {' + sLineBreak +
+    '    $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)' + sLineBreak +
+    '    $netTask = $asTask.Invoke($null, @($WinRtTask))' + sLineBreak +
+    '    $netTask.Wait(-1) | Out-Null' + sLineBreak +
+    '    return $netTask.Result' + sLineBreak +
+    '  }' + sLineBreak +
+    '  $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($ImagePath)) ([Windows.Storage.StorageFile])' + sLineBreak +
+    '  $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])' + sLineBreak +
+    '  $bitmap = $null' + sLineBreak +
+    '  try {' + sLineBreak +
+    '    $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])' + sLineBreak +
+    '    $bitmap = Await ($decoder.GetSoftwareBitmapAsync([Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8, [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied)) ([Windows.Graphics.Imaging.SoftwareBitmap])' + sLineBreak +
+    '  } finally {' + sLineBreak +
+    '    $stream.Dispose()' + sLineBreak +
+    '  }' + sLineBreak +
+    '  try {' + sLineBreak +
+    '    $engine = $null' + sLineBreak +
+    '    $csLang = [Windows.Globalization.Language]::new(''cs-CZ'')' + sLineBreak +
+    '    if ([Windows.Media.Ocr.OcrEngine]::IsLanguageSupported($csLang)) {' + sLineBreak +
+    '      $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($csLang)' + sLineBreak +
+    '    }' + sLineBreak +
+    '    if ($null -eq $engine) {' + sLineBreak +
+    '      $csShort = [Windows.Globalization.Language]::new(''cs'')' + sLineBreak +
+    '      if ([Windows.Media.Ocr.OcrEngine]::IsLanguageSupported($csShort)) {' + sLineBreak +
+    '        $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($csShort)' + sLineBreak +
+    '      }' + sLineBreak +
+    '    }' + sLineBreak +
+    '    if ($null -eq $engine) {' + sLineBreak +
+    '      $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()' + sLineBreak +
+    '    }' + sLineBreak +
+    '    if ($null -eq $engine) {' + sLineBreak +
+    '      throw ''V systému není dostupný žádný jazykový balíèek pro Windows OCR.''' + sLineBreak +
+    '    }' + sLineBreak +
+    '    $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])' + sLineBreak +
+    '    $usedLang = $engine.RecognizerLanguage.LanguageTag' + sLineBreak +
+    '    $text = ($result.Lines | ForEach-Object { $_.Text }) -join '' ''' + sLineBreak +
+    '    [System.IO.File]::WriteAllText($OutPath, (''OK:'' + $usedLang + [Environment]::NewLine + $text), $utf8)' + sLineBreak +
+    '  } finally {' + sLineBreak +
+    '    if ($null -ne $bitmap) { $bitmap.Dispose() }' + sLineBreak +
+    '  }' + sLineBreak +
+    '} catch {' + sLineBreak +
+    '  [System.IO.File]::WriteAllText($OutPath, (''ERR:'' + $_.Exception.Message), $utf8)' + sLineBreak +
+    '  exit 1' + sLineBreak +
+    '}' + sLineBreak;
+end;
+
+procedure SafeDeleteFile(const AFile: string);
+begin
+  if (AFile <> '') and TFile.Exists(AFile) then
+  begin
+    try
+      TFile.Delete(AFile);
+    except
+    end;
+  end;
+end;
+
+// Samostatná procedura neuchovává Self -> bezpeèná i pøi zavøení okna bìhem OCR
+procedure RunOcrAsync(const APngPath: string);
+begin
+  TTask.Run(
+    procedure
+    var
+      TempDir, BaseName, ScriptPath, OutPath, PsExe, CmdLine, RawOut, FirstLine: string;
+      OcrText, LangTag, ErrMsg: string;
+      SI: TStartupInfo;
+      PI: TProcessInformation;
+      WaitRes: DWORD;
+      Ok: Boolean;
+      BreakPos: Integer;
+    begin
+      Ok := False;
+      OcrText := '';
+      LangTag := '';
+      ErrMsg := '';
+      ScriptPath := '';
+      OutPath := '';
+      try
+        TempDir := TPath.GetTempPath;
+        BaseName := 'triton_ocr_' + TPath.GetRandomFileName;
+        ScriptPath := TPath.Combine(TempDir, BaseName + '.ps1');
+        OutPath := TPath.Combine(TempDir, BaseName + '.txt');
+
+        // TEncoding.UTF8 v Delphi zapíše UTF-8 s BOM, což Windows PowerShell 5.1 ète bez problémù
+        TFile.WriteAllText(ScriptPath, BuildOcrPowerShellScript, TEncoding.UTF8);
+
+        PsExe := TPath.Combine(GetEnvironmentVariable('SystemRoot'),
+          'System32\WindowsPowerShell\v1.0\powershell.exe');
+        if not TFile.Exists(PsExe) then
+          PsExe := 'powershell.exe';
+
+        CmdLine := Format(
+          '"%s" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%s" -ImagePath "%s" -OutPath "%s"',
+          [PsExe, ScriptPath, APngPath, OutPath]);
+        UniqueString(CmdLine);
+
+        FillChar(SI, SizeOf(SI), 0);
+        SI.cb := SizeOf(SI);
+        SI.dwFlags := STARTF_USESHOWWINDOW;
+        SI.wShowWindow := SW_HIDE;
+        FillChar(PI, SizeOf(PI), 0);
+
+        if not CreateProcessW(nil, PChar(CmdLine), nil, nil, False,
+          CREATE_NO_WINDOW, nil, nil, SI, PI) then
+          ErrMsg := 'Nelze spustit Windows PowerShell (' + SysErrorMessage(GetLastError) + ').'
+        else
+        begin
+          try
+            WaitRes := WaitForSingleObject(PI.hProcess, 25000);
+            if WaitRes = WAIT_TIMEOUT then
+            begin
+              TerminateProcess(PI.hProcess, 1);
+              ErrMsg := 'Vypršel èasový limit pro OCR.';
+            end
+            else if TFile.Exists(OutPath) then
+            begin
+              RawOut := TFile.ReadAllText(OutPath, TEncoding.UTF8);
+              BreakPos := Pos(#10, RawOut);
+              if BreakPos > 0 then
+              begin
+                FirstLine := Trim(Copy(RawOut, 1, BreakPos - 1));
+                OcrText := Copy(RawOut, BreakPos + 1, MaxInt);
+              end
+              else
+              begin
+                FirstLine := Trim(RawOut);
+                OcrText := '';
+              end;
+
+              if FirstLine.StartsWith('OK:') then
+              begin
+                LangTag := Copy(FirstLine, 4, MaxInt);
+                Ok := True;
+              end
+              else if RawOut.StartsWith('ERR:') then
+                ErrMsg := Trim(Copy(RawOut, 5, MaxInt))
+              else
+                ErrMsg := 'Neoèekávaný výstup z OCR.';
+            end
+            else
+              ErrMsg := 'OCR nevytvoøilo žádný výstup.';
+          finally
+            CloseHandle(PI.hThread);
+            CloseHandle(PI.hProcess);
+          end;
+        end;
+      except
+        on E: Exception do
+          ErrMsg := E.Message;
+      end;
+
+      SafeDeleteFile(APngPath);
+      SafeDeleteFile(ScriptPath);
+      SafeDeleteFile(OutPath);
+
+      TThread.Queue(nil,
+        procedure
+        begin
+          if Assigned(OsvForm) and (not (csDestroying in OsvForm.ComponentState)) then
+            OsvForm.HandleOcrResult(Ok, OcrText, LangTag, ErrMsg);
+        end);
+    end);
+end;
+
+procedure TOsvForm.btnScanClick(Sender: TObject);
+var
+  SavedVisible: Boolean;
+  Overlay: TOcrOverlayForm;
+  RawCrop, ProcBmp: TBitmap;
+  Png: TPngImage;
+  TempPng: string;
+begin
+  if FOcrRunning then
+    Exit;
+
+  SavedVisible := Visible;
+  if SavedVisible then
+  begin
+    Hide;
+    // Krátká pauza, aby Windows stihlo skrýt okno pøed sejmutím obrazovky
+    Sleep(220);
+  end;
+
+  RawCrop := nil;
+  Overlay := TOcrOverlayForm.CreateNew(nil);
+  try
+    Overlay.CaptureDesktop;
+    if Overlay.ShowModal = mrOk then
+      RawCrop := Overlay.BuildCroppedBitmap;
+  finally
+    Overlay.Free;
+  end;
+
+  if SavedVisible then
+  begin
+    Show;
+    if FStayOnTop then
+      SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0,
+        SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE)
+    else
+      BringToFront;
+  end;
+
+  if not Assigned(RawCrop) then
+    Exit;
+
+  TempPng := '';
+try
+    try
+      ProcBmp := PreprocessForOcr(RawCrop);
+      try
+        Png := TPngImage.Create;
+        try
+          Png.Assign(ProcBmp);
+          TempPng := TPath.Combine(TPath.GetTempPath,
+            'triton_ocr_' + TPath.GetRandomFileName + '.png');
+          Png.SaveToFile(TempPng);
+        finally
+          Png.Free;
+        end;
+      finally
+        ProcBmp.Free;
+      end;
+    except
+      on E: Exception do
+      begin
+        SafeDeleteFile(TempPng);
+        lblInfo.Caption := 'Chyba pøi pøípravì obrázku: ' + E.Message;
+        Exit;
+      end;
+    end;
+  finally
+    RawCrop.Free;
+  end;
+
+  FOcrRunning := True;
+  btnScan.Enabled := False;
+  lblInfo.Caption := 'Rozpoznávám text (Windows OCR)...';
+  RunOcrAsync(TempPng);
+end;
+
+procedure TOsvForm.HandleOcrResult(ASuccess: Boolean;
+  const AOcrText, ALang, AErrMsg: string);
+var
+  Cleaned, Preview, LangNote: string;
+begin
+  FOcrRunning := False;
+  btnScan.Enabled := True;
+
+  if not ASuccess then
+  begin
+    lblInfo.Caption := 'OCR chyba: ' + AErrMsg;
+    Exit;
+  end;
+
+  Cleaned := CleanOcrText(AOcrText);
+  if Cleaned = '' then
+  begin
+    lblInfo.Caption := 'Na vybraném místì nebyl rozpoznán žádný text.';
+    Exit;
+  end;
+
+  sbSearch.Text := Cleaned;
+  tmrDebounce.Enabled := False;
+  UpdateResult;
+
+  if Length(Cleaned) > 42 then
+    Preview := Copy(Cleaned, 1, 42) + '...'
+  else
+    Preview := Cleaned;
+
+  if ALang.ToLower.StartsWith('cs') then
+    LangNote := ''
+  else
+    LangNote := Format(' [%s]', [ALang]);
+
+  lblInfo.Caption := Format('%s (OCR%s: "%s")',
+    [lblInfo.Caption, LangNote, Preview]);
 end;
 
 procedure TOsvForm.btnOpenGitHubClick(Sender: TObject);

@@ -129,6 +129,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Doch'#225'zka'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 0
     OnClick = btnDochazkaClick
   end
@@ -138,6 +144,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Herba'#345'en'#237
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 1
     OnClick = btnHerbareniClick
   end
@@ -147,6 +159,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Eventy'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 2
     OnClick = btnEventyClick
   end
@@ -171,6 +189,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 25
     Caption = 'Aktualizovat'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 4
     OnClick = btnAktualizovatClick
   end
@@ -187,6 +211,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Helper'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 6
     OnClick = btnHelperClick
   end
@@ -196,6 +226,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Osv'#237'censtv'#237
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 7
     OnClick = btnOsvicenstviClick
   end
@@ -213,8 +249,10 @@ object LobbyForm: TLobbyForm
     Top = 158
     Width = 121
     Height = 41
+    Cursor = crNoDrop
     Hint = 'WORK IN PROGRESS'
-    Caption = 'Kalkul'#225'tor uppek'#13#10'WORK IN PROGRESS'
+    Caption = 'Kalkul'#225'tor uppek'
+    Enabled = False
     ParentShowHint = False
     ShowHint = True
     TabOrder = 8
@@ -227,6 +265,12 @@ object LobbyForm: TLobbyForm
     Height = 41
     Hint = 'WORK IN PROGRESS'
     Caption = 'Elementy'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     ParentShowHint = False
     ShowHint = True
     TabOrder = 9
@@ -238,6 +282,12 @@ object LobbyForm: TLobbyForm
     Width = 121
     Height = 41
     Caption = 'Krmen'#237' mazl'#237#269'ka'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 10
     OnClick = btnMazelClick
   end

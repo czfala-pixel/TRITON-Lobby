@@ -62,11 +62,25 @@ object OsvForm: TOsvForm
     StyleRadius = 30
     StyleFamily = 'Bootstrap'
   end
+  object btnClearSearch: TStyledSpeedButton
+    Left = 227
+    Top = 8
+    Width = 25
+    Height = 25
+    Hint = 'Smazat hledan'#253' text'
+    Anchors = [akTop, akRight]
+    Caption = #10005
+    ParentShowHint = False
+    ShowHint = True
+    Visible = False
+    OnClick = btnClearSearchClick
+    StyleFamily = 'Bootstrap'
+  end
   object sbSearch: TSearchBox
     Left = 26
     Top = 8
-    Width = 226
-    Height = 33
+    Width = 198
+    Height = 25
     Anchors = [akLeft, akTop, akRight]
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText

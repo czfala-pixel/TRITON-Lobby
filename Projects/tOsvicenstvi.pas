@@ -1,4 +1,4 @@
-unit tOsvicenstvi;
+Ôªøunit tOsvicenstvi;
 
 interface
 
@@ -17,12 +17,12 @@ const
 
 type
   TOsvEntry = record
-    SourceText: string;        // p˘vodnÌ n·povÏda (v oknÏ se nezobrazuje)
-    Answer: string;            // odpovÏÔ (n·zev mapy / lokace)
-    RawLower: string;          // mal˝mi pÌsmeny S diakritikou
-    SearchIndex: string;       // mal˝mi pÌsmeny BEZ diakritiky
-    RawWords: TArray<string>;  // jednotliv· slova s diakritikou
-    NormWords: TArray<string>; // jednotliv· slova bez diakritiky
+    SourceText: string;        // p≈Øvodn√≠ n√°povƒõda (v oknƒõ se nezobrazuje)
+    Answer: string;            // odpovƒõƒè (n√°zev mapy / lokace)
+    RawLower: string;          // mal√Ωmi p√≠smeny S diakritikou
+    SearchIndex: string;       // mal√Ωmi p√≠smeny BEZ diakritiky
+    RawWords: TArray<string>;  // jednotliv√° slova s diakritikou
+    NormWords: TArray<string>; // jednotliv√° slova bez diakritiky
   end;
 
   TOsvForm = class(TForm)
@@ -35,6 +35,7 @@ type
     btnCopy: TStyledButton;
     tmrDebounce: TTimer;
     btnScan: TStyledSpeedButton;
+    btnClearSearch: TStyledSpeedButton;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -48,6 +49,7 @@ type
     procedure btnOpenGitHubClick(Sender: TObject);
     procedure FormResize(Sender: TObject);
     procedure btnScanClick(Sender: TObject);
+    procedure btnClearSearchClick(Sender: TObject);
   protected
     procedure CreateParams(var Params: TCreateParams); override;
     procedure WMActivateApp(var Msg: TWMActivateApp); message WM_ACTIVATEAPP;
@@ -87,15 +89,15 @@ implementation
 {$R *.dfm}
 
 const
-  // Zkontroluj n·zev vÏtve (main / master) a cestu k souboru v repozit·¯i
+  // Zkontroluj n√°zev vƒõtve (main / master) a cestu k souboru v repozit√°≈ôi
   JSON_RAW_URL  = 'https://raw.githubusercontent.com/czfala-pixel/TRITON-Lobby/main/osvicenstvi.json';
   JSON_VIEW_URL = 'https://github.com/czfala-pixel/TRITON-Lobby/blob/main/osvicenstvi.json';
 
 function NormalizeText(const S: string; KeepDiacritics: Boolean): string;
 const
-  FromChars  = '·‰ËÔÈÏÌÂæÚÛÙˆ‡¯öù˙˘¸˝û';
+  FromChars  = '√°√§ƒçƒè√©ƒõ√≠ƒ∫ƒæ≈à√≥√¥√∂≈ï≈ô≈°≈•√∫≈Ø√º√Ω≈æ';
   ToChars    = 'aacdeeillnooorrstuuuyz';
-  PunctChars = '.,!?;:()[]{}"''Ñìñó/\|';
+  PunctChars = '.,!?;:()[]{}"''‚Äû‚Äú‚Äì‚Äî/\|';
 var
   Src: string;
   I, P, OutLen: Integer;
@@ -190,7 +192,7 @@ begin
   if (ClientW <= PadX * 2) or (ClientH <= PadY * 2) then
     Exit;
 
-  // 1. Reset form·tovacÌho obdÈlnÌku na plnou v˝öku kv˘li mÏ¯enÌ od Y = 0
+  // 1. Reset form√°tovac√≠ho obd√©ln√≠ku na plnou v√Ω≈°ku kv≈Øli mƒõ≈ôen√≠ od Y = 0
   R.Left := PadX;
   R.Top := 0;
   R.Right := ClientW - PadX;
@@ -206,7 +208,7 @@ begin
     Exit;
   end;
 
-  // 2. ZmÏ¯enÌ skuteËnÈ v˝öky textu (funguje i p¯i zalomenÌ ¯·dk˘)
+  // 2. Zmƒõ≈ôen√≠ skuteƒçn√© v√Ω≈°ky textu (funguje i p≈ôi zalomen√≠ ≈ô√°dk≈Ø)
   LineCount := SendMessage(reOdpoved.Handle, EM_GETLINECOUNT, 0, 0);
   if LineCount <= 0 then
     LineCount := 1;
@@ -218,14 +220,14 @@ begin
   PtFirst.Y := 0;
   PtLast.X := 0;
   PtLast.Y := 0;
-  // V Delphi 13 TRichEdit (RICHEDIT50W) p¯ijÌm· EM_POSFROMCHAR ukazatel na TPoint
+  // V Delphi 13 TRichEdit (RICHEDIT50W) p≈ôij√≠m√° EM_POSFROMCHAR ukazatel na TPoint
   SendMessage(reOdpoved.Handle, EM_POSFROMCHAR, WPARAM(@PtFirst), 0);
   SendMessage(reOdpoved.Handle, EM_POSFROMCHAR, WPARAM(@PtLast), LastLineIdx);
 
   LastLineH := MeasureRichLineHeight(reOdpoved, FLastLineFontSize, FLastLineBold);
   ContentH := (PtLast.Y - PtFirst.Y) + LastLineH;
 
-  // 3. PosunutÌ hornÌho okraje do svislÈho st¯edu
+  // 3. Posunut√≠ horn√≠ho okraje do svisl√©ho st≈ôedu
   if ContentH < ClientH then
   begin
     TopPad := Max(PadY, (ClientH - ContentH) div 2);
@@ -296,22 +298,31 @@ end;
 function ScoreEntry(const Entry: TOsvEntry; const RawQuery, NormQuery: string;
   const QRawTokens, QNormTokens: TArray<string>): Double;
 var
-  I, J, HitCount, DiacriticHits: Integer;
+  I, J, HitCount, EntryHitCount, DiacriticHits: Integer;
   QTok, QRawTok, SWord: string;
-  BestTokScore, SumScore, Sim: Double;
+  BestTokScore, SumScore, Sim, EntryCoverage: Double;
   HasDiacritic, BestRawMatch: Boolean;
 begin
   Result := 0.0;
-  if (NormQuery = '') or (Length(QNormTokens) = 0) then
+  if (NormQuery = '') or (Length(QNormTokens) = 0) or (Length(Entry.NormWords) = 0) then
     Exit;
 
-  // 1. P¯esn· shoda celÈho textu (s diakritikou m· p¯ednost)
+  // 1. P≈ôesn√° shoda cel√©ho textu (s diakritikou m√° p≈ôednost)
   if Entry.RawLower = RawQuery then
     Exit(10000.0);
   if Entry.SearchIndex = NormQuery then
     Exit(9000.0);
 
-  // 2. Zdrojov˝ text zaËÌn· hledan˝m v˝razem
+  // 2. OCR obsahuje CELOU n√°povƒõdu z JSONu (ignoruje okoln√≠ texty, nadpis i sou≈ôadnice)
+  if Pos(Entry.SearchIndex, NormQuery) > 0 then
+  begin
+    Result := 8500.0 + (Length(Entry.SearchIndex) / Max(1, Length(NormQuery))) * 400.0;
+    if Pos(Entry.RawLower, RawQuery) > 0 then
+      Result := Result + 400.0;
+    Exit;
+  end;
+
+  // 3. Zdrojov√Ω text zaƒç√≠n√° hledan√Ωm v√Ωrazem (ruƒçn√≠ psan√≠)
   if Entry.SearchIndex.StartsWith(NormQuery) then
   begin
     Result := 7000.0 + (Length(NormQuery) / Max(1, Length(Entry.SearchIndex))) * 500.0;
@@ -320,7 +331,7 @@ begin
     Exit;
   end;
 
-  // 3. Cel˝ hledan˝ v˝raz je souvislou souË·stÌ textu
+  // 4. Cel√Ω hledan√Ω v√Ωraz je souvislou souƒç√°st√≠ textu
   if Pos(NormQuery, Entry.SearchIndex) > 0 then
   begin
     Result := 5500.0 + (Length(NormQuery) / Max(1, Length(Entry.SearchIndex))) * 500.0;
@@ -329,7 +340,45 @@ begin
     Exit;
   end;
 
-  // 4. Porovn·nÌ po slovech (i na p¯esk·Ëku, nedopsan· slova, drobnÈ p¯eklepy)
+  // 5. Pokryt√≠ slov JSON -> OCR (ide√°ln√≠ pro dlouh√© OCR v√Ω≈ôezy s p≈ôeklepy a ≈°umem)
+  EntryHitCount := 0;
+  SumScore := 0.0;
+  for J := 0 to High(Entry.NormWords) do
+  begin
+    SWord := Entry.NormWords[J];
+    BestTokScore := 0.0;
+    for I := 0 to High(QNormTokens) do
+    begin
+      QTok := QNormTokens[I];
+      if QTok = SWord then
+      begin
+        BestTokScore := 1.0;
+        Break;
+      end
+      else if (Length(SWord) >= 3) and (Abs(Length(SWord) - Length(QTok)) <= 2) then
+      begin
+        Sim := WordSimilarity(SWord, QTok);
+        // Tolerance pro OCR p≈ôeklepy (0.72 = 72 % podobnost slova)
+        if (Sim >= 0.72) and (Sim * 0.85 > BestTokScore) then
+          BestTokScore := Sim * 0.85;
+      end;
+    end;
+    if BestTokScore > 0.0 then
+    begin
+      Inc(EntryHitCount);
+      SumScore := SumScore + BestTokScore;
+    end;
+  end;
+
+  EntryCoverage := EntryHitCount / Length(Entry.NormWords);
+  // Pokud OCR obsahuje alespo≈à 65 % slov konkr√©tn√≠ n√°povƒõdy z osvicenstvi.json
+  if (Length(Entry.NormWords) >= 3) and (EntryCoverage >= 0.65) then
+  begin
+    Result := 6000.0 + EntryCoverage * 1500.0 + (SumScore / Length(Entry.NormWords)) * 500.0;
+    Exit;
+  end;
+
+  // 6. Klasick√© porovn√°n√≠ po slovech (dotaz -> JSON) pro ruƒçn√≠ psan√≠ na p≈ôesk√°ƒçku
   HitCount := 0;
   DiacriticHits := 0;
   SumScore := 0.0;
@@ -420,7 +469,7 @@ begin
     Exit;
   end;
 
-  // 5. Z·loûnÌ porovn·nÌ celÈho ¯etÏzce (p¯eklepy, chybÏjÌcÌ mezery)
+  // 7. Z√°lo≈æn√≠ porovn√°n√≠ cel√©ho ≈ôetƒõzce
   if Length(NormQuery) >= 4 then
   begin
     Sim := WordSimilarity(NormQuery, Entry.SearchIndex);
@@ -504,12 +553,12 @@ begin
   Luma := (Integer(GetRValue(Bg)) * 299 + Integer(GetGValue(Bg)) * 587 +
            Integer(GetBValue(Bg)) * 114) div 1000;
   if Luma < 128 then
-    Result := RGB(110, 195, 255) // svÏtle modr· na tmavÈm pozadÌ
+    Result := RGB(110, 195, 255) // svƒõtle modr√° na tmav√©m pozad√≠
   else
-    Result := RGB(15, 76, 129);  // tmavÏ modr· na svÏtlÈm pozadÌ
+    Result := RGB(15, 76, 129);  // tmavƒõ modr√° na svƒõtl√©m pozad√≠
 end;
 
-// Samostatn· procedura neuchov·v· Self -> bezpeËn· i p¯i zav¯enÌ okna bÏhem stahov·nÌ
+// Samostatn√° procedura neuchov√°v√° Self -> bezpeƒçn√° i p≈ôi zav≈ôen√≠ okna bƒõhem stahov√°n√≠
 procedure DownloadJsonAsync(const AUrl: string);
 begin
   TTask.Run(
@@ -540,7 +589,7 @@ begin
           else if Assigned(Resp) then
             ErrMsg := Format('HTTP %d (%s)', [Resp.StatusCode, Resp.StatusText])
           else
-            ErrMsg := 'é·dn· odpovÏÔ ze serveru.';
+            ErrMsg := '≈Ω√°dn√° odpovƒõƒè ze serveru.';
         finally
           Http.Free;
         end;
@@ -587,7 +636,7 @@ begin
   AMapCount := 0;
   SetLength(FEntries, 0);
 
-  // OdstranÏnÌ p¯ÌpadnÈho UTF-8 BOM
+  // Odstranƒõn√≠ p≈ô√≠padn√©ho UTF-8 BOM
   if (Length(ARawText) > 0) and (ARawText[1] = #$FEFF) then
     CleanText := Copy(ARawText, 2, MaxInt)
   else
@@ -599,7 +648,7 @@ begin
 
   Root := TJSONObject.ParseJSONValue(CleanText);
   if not Assigned(Root) then
-    Exit(-1); // syntaktick· chyba v JSONu
+    Exit(-1); // syntaktick√° chyba v JSONu
 
   try
     Arr := nil;
@@ -642,7 +691,7 @@ begin
         Inc(AddedForItem);
       end;
 
-      // VolitelnÈ alternativnÌ n·povÏdy v poli "aliasy"
+      // Voliteln√© alternativn√≠ n√°povƒõdy v poli "aliasy"
       AliasVal := Obj.GetValue('aliasy');
       if AliasVal is TJSONArray then
       begin
@@ -685,7 +734,7 @@ begin
     if LoadedCount > 0 then
     begin
       FMapCount := LoadedMaps;
-      lblInfo.Caption := Format('NaËtena lok·lnÌ kopie (%d poloûek, %d n·povÏd).',
+      lblInfo.Caption := Format('Naƒçtena lok√°ln√≠ kopie (%d polo≈æek, %d n√°povƒõd).',
         [FMapCount, LoadedCount]);
     end
     else
@@ -694,7 +743,7 @@ begin
       FMapCount := 0;
     end;
   except
-    // Poökozenou nebo nedostupnou cache p¯eskoËÌme
+    // Po≈°kozenou nebo nedostupnou cache p≈ôeskoƒç√≠me
     SetLength(FEntries, 0);
     FMapCount := 0;
   end;
@@ -733,10 +782,10 @@ begin
   if not ASuccess then
   begin
     if Length(FEntries) > 0 then
-      lblInfo.Caption := Format('Offline reûim (%d poloûek, %d n·povÏd). Chyba: %s',
+      lblInfo.Caption := Format('Offline re≈æim (%d polo≈æek, %d n√°povƒõd). Chyba: %s',
         [FMapCount, Length(FEntries), AErrMsg])
     else
-      lblInfo.Caption := Format('Nepoda¯ilo se st·hnout JSON (%s).', [AErrMsg]);
+      lblInfo.Caption := Format('Nepoda≈ôilo se st√°hnout JSON (%s).', [AErrMsg]);
     Exit;
   end;
 
@@ -748,9 +797,9 @@ begin
   begin
     FMapCount := NewMaps;
     SaveCache(ARawText);
-    lblInfo.Caption := Format('Aktualizov·no (%d poloûek, %d n·povÏd).',
+    lblInfo.Caption := Format('Aktualizov√°no (%d polo≈æek, %d n√°povƒõd).',
       [FMapCount, NewCount]);
-    FCurrentAnswer := ''; // vynutÌ p¯ekreslenÌ odpovÏdi
+    FCurrentAnswer := ''; // vynut√≠ p≈ôekreslen√≠ odpovƒõdi
     if Trim(sbSearch.Text) <> '' then
       UpdateResult;
   end
@@ -758,13 +807,13 @@ begin
   begin
     FEntries := BackupEntries;
     FMapCount := BackupMapCount;
-    lblInfo.Caption := 'Staûen˝ soubor nenÌ platn˝ JSON (zkontroluj Ë·rky a uvozovky).';
+    lblInfo.Caption := 'Sta≈æen√Ω soubor nen√≠ platn√Ω JSON (zkontroluj ƒç√°rky a uvozovky).';
   end
   else
   begin
     FEntries := BackupEntries;
     FMapCount := BackupMapCount;
-    lblInfo.Caption := 'JSON neobsahuje û·dnÈ platnÈ poloûky.';
+    lblInfo.Caption := 'JSON neobsahuje ≈æ√°dn√© platn√© polo≈æky.';
   end;
 end;
 
@@ -773,13 +822,13 @@ begin
   inherited CreateParams(Params);
   if FStayOnTop then
   begin
-    // P¯i zapnutÈm Naho¯e odpojÌ okno od Lobby -> z˘stane nad hrami i po minimalizaci Lobby
+    // P≈ôi zapnut√©m Naho≈ôe odpoj√≠ okno od Lobby -> z≈Østane nad hrami i po minimalizaci Lobby
     Params.WndParent := 0;
     Params.ExStyle := Params.ExStyle or WS_EX_TOPMOST;
   end
   else
   begin
-    // P¯i vypnutÈm Naho¯e z˘stane sv·zanÈ s Lobby -> vûdy se otev¯e nad nÌm
+    // P≈ôi vypnut√©m Naho≈ôe z≈Østane sv√°zan√© s Lobby -> v≈ædy se otev≈ôe nad n√≠m
     Params.ExStyle := Params.ExStyle and (not WS_EX_TOPMOST);
     if Assigned(Application.MainForm) and (Application.MainForm <> Self) and
        (not (csDestroying in Application.MainForm.ComponentState)) and
@@ -794,14 +843,14 @@ begin
   if (not HandleAllocated) or (not Visible) then
     Exit;
 
-  // OdloûÌ zmÏnu handle aû po dokonËenÌ ud·losti OnClick na TToggleSwitch
+  // Odlo≈æ√≠ zmƒõnu handle a≈æ po dokonƒçen√≠ ud√°losti OnClick na TToggleSwitch
   PostMessage(Handle, WM_REASSERT_TOPMOST, 0, 0);
 end;
 
 procedure TOsvForm.WMActivateApp(var Msg: TWMActivateApp);
 begin
   inherited;
-  // Po p¯epnutÌ do jinÈho programu/hry znovu potvrdÌ TOPMOST bez ztr·ty fokusu
+  // Po p≈ôepnut√≠ do jin√©ho programu/hry znovu potvrd√≠ TOPMOST bez ztr√°ty fokusu
   if (not Msg.Active) and FStayOnTop and Visible then
     PostMessage(Handle, WM_REASSERT_TOPMOST, 0, 0);
 end;
@@ -825,7 +874,7 @@ begin
     if not HandleAllocated then
       Exit;
 
-    // RecreateWnd resetuje EM_SETRECT v TRichEdit -> znovu naform·tujeme a vycentrujeme
+    // RecreateWnd resetuje EM_SETRECT v TRichEdit -> znovu naform√°tujeme a vycentrujeme
     reOdpoved.HandleNeeded;
     if SavedAnswer <> '' then
     begin
@@ -869,7 +918,7 @@ begin
     Exit;
 
   FCurrentAnswer := AAnswer;
-  // Pokud jsi btnCopy z formul·¯e odstranil, n·sledujÌcÌ ¯·dek vynech
+  // Pokud jsi btnCopy z formul√°≈ôe odstranil, n√°sleduj√≠c√≠ ≈ô√°dek vynech
   // btnCopy.Enabled := (AAnswer <> '');
 
   BaseColor := reOdpoved.Font.Color;
@@ -931,17 +980,17 @@ begin
   begin
     ClearAnswerDisplay;
     if Length(FEntries) > 0 then
-      lblInfo.Caption := Format('Zadej hledan˝ text (%d poloûek, %d n·povÏd).',
+      lblInfo.Caption := Format('Zadej hledan√Ω text (%d polo≈æek, %d n√°povƒõd).',
         [FMapCount, Length(FEntries)])
     else
-      lblInfo.Caption := 'é·dn· data. Klikni na Obnovit pro staûenÌ z GitHubu.';
+      lblInfo.Caption := '≈Ω√°dn√° data. Klikni na Obnovit pro sta≈æen√≠ z GitHubu.';
     Exit;
   end;
 
   if Length(FEntries) = 0 then
   begin
     ClearAnswerDisplay;
-    lblInfo.Caption := 'é·dn· data k vyhled·v·nÌ. Klikni na Obnovit.';
+    lblInfo.Caption := '≈Ω√°dn√° data k vyhled√°v√°n√≠. Klikni na Obnovit.';
     Exit;
   end;
 
@@ -964,35 +1013,36 @@ begin
   if BestIdx = -1 then
   begin
     ClearAnswerDisplay;
-    lblInfo.Caption := 'é·dn· shoda.';
+    lblInfo.Caption := '≈Ω√°dn√° shoda.';
     Exit;
   end;
 
   ShowFormattedAnswer(FEntries[BestIdx].Answer);
 
   if BestScore >= 9000.0 then
-    lblInfo.Caption := 'P¯esn· shoda.'
+    lblInfo.Caption := 'P≈ôesn√° shoda.'
   else if BestScore >= 5500.0 then
-    lblInfo.Caption := 'NejlepöÌ shoda.'
+    lblInfo.Caption := 'Nejlep≈°√≠ shoda.'
   else if BestScore >= 2500.0 then
-    lblInfo.Caption := 'NejlepöÌ shoda (vÌceslovn·).'
+    lblInfo.Caption := 'Nejlep≈°√≠ shoda (v√≠ceslovn√°).'
   else
-    lblInfo.Caption := 'NejpodobnÏjöÌ shoda.';
+    lblInfo.Caption := 'Nejpodobnƒõj≈°√≠ shoda.';
 end;
 
 procedure TOsvForm.FormCreate(Sender: TObject);
 begin
   FCacheFile := TPath.Combine(TPath.Combine(TPath.GetHomePath, 'TRITON-Lobby'), 'osvicenstvi_cache.json');
-  sbSearch.TextHint := 'ZaËni ps·t (s diakritikou i bez)...';
-  btnRefresh.Hint := 'St·hnout aktu·lnÌ data z GitHubu';
+  sbSearch.TextHint := 'Zaƒçni ps√°t (s diakritikou i bez)...';
+  btnRefresh.Hint := 'St√°hnout aktu√°ln√≠ data z GitHubu';
   btnOpenGitHub.Caption := 'GitHub';
-  btnOpenGitHub.Hint := 'Otev¯Ìt osvicenstvi.json na GitHubu';
+  btnOpenGitHub.Hint := 'Otev≈ô√≠t osvicenstvi.json na GitHubu';
   reOdpoved.PlainText := False;
   tmrDebounce.Enabled := False;
   tmrDebounce.Interval := 120;
+  btnClearSearch.Visible := False;
 
-  tsStayOnTop.StateCaptions.CaptionOn := 'Naho¯e: ZAP';
-  tsStayOnTop.StateCaptions.CaptionOff := 'Naho¯e: VYP';
+  tsStayOnTop.StateCaptions.CaptionOn := 'Naho≈ôe: ZAP';
+  tsStayOnTop.StateCaptions.CaptionOff := 'Naho≈ôe: VYP';
   tsStayOnTop.State := tssOff;
 
   FLastLineFontSize := 15;
@@ -1001,7 +1051,7 @@ begin
   FAppliedTopMost := False;
 
   ClearAnswerDisplay;
-  lblInfo.Caption := 'P¯ipravuji data...';
+  lblInfo.Caption := 'P≈ôipravuji data...';
   LoadCache;
 end;
 
@@ -1014,7 +1064,7 @@ begin
     SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0,
       SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
 
-  // Pokud v FormShow spouötÌö prvnÌ naËtenÌ JSONu, nech tento blok:
+  // Pokud v FormShow spou≈°t√≠≈° prvn√≠ naƒçten√≠ JSONu, nech tento blok:
   if not FInitialRefreshDone then
   begin
     FInitialRefreshDone := True;
@@ -1071,7 +1121,7 @@ begin
   if FCurrentAnswer <> '' then
   begin
     Clipboard.AsText := StringReplace(FCurrentAnswer, '**', '', [rfReplaceAll]);
-    lblInfo.Caption := 'OdpovÏÔ zkopÌrov·na do schr·nky.';
+    lblInfo.Caption := 'Odpovƒõƒè zkop√≠rov√°na do schr√°nky.';
   end;
 end;
 
@@ -1081,7 +1131,7 @@ begin
 end;
 
 type
-  // Bezr·meËkov˝ overlay pro v˝bÏr oblasti s vlastnÌm trval˝m bufferem (bez blik·nÌ)
+  // Bezr√°meƒçkov√Ω overlay pro v√Ωbƒõr oblasti s vlastn√≠m trval√Ωm bufferem (bez blik√°n√≠)
   TOcrOverlayForm = class(TForm)
   private
     FScreenBmp: TBitmap;
@@ -1122,9 +1172,9 @@ begin
   Position := poDesigned;
   BorderStyle := bsNone;
   Cursor := crCross;
-  DoubleBuffered := False; // mÌsto VCL double-bufferingu pouûÌv·me trval˝ FBufferBmp
+  DoubleBuffered := False; // m√≠sto VCL double-bufferingu pou≈æ√≠v√°me trval√Ω FBufferBmp
   ControlStyle := ControlStyle + [csOpaque];
-  StyleElements := [];     // VCL styly nebudou zasahovat do r·mu ani pozadÌ overlaye
+  StyleElements := [];     // VCL styly nebudou zasahovat do r√°mu ani pozad√≠ overlaye
   KeyPreview := True;
   Color := clBlack;
   SetRectEmpty(FLastSel);
@@ -1158,7 +1208,7 @@ end;
 
 procedure TOcrOverlayForm.DrawHintBar(ACanvas: TCanvas);
 const
-  HintText = 'T·hni myöÌ p¯es text  ï  PravÈ tlaËÌtko / Esc = zruöit';
+  HintText = 'T√°hni my≈°√≠ p≈ôes text  ‚Ä¢  Prav√© tlaƒç√≠tko / Esc = zru≈°it';
 var
   TW, TH, BaseX, BaseY: Integer;
 begin
@@ -1216,7 +1266,7 @@ begin
     ReleaseDC(0, ScreenDC);
   end;
 
-  // Ztmaven· kopie obrazovky
+  // Ztmaven√° kopie obrazovky
   FDarkBmp := TBitmap.Create;
   FDarkBmp.PixelFormat := pf32bit;
   FDarkBmp.SetSize(FDeskWidth, FDeskHeight);
@@ -1236,7 +1286,7 @@ begin
     end;
   end;
 
-  // Trval˝ pamÏùov˝ buffer s p¯edkreslen˝m pozadÌm i n·povÏdnÌ liötou
+  // Trval√Ω pamƒõ≈•ov√Ω buffer s p≈ôedkreslen√Ωm pozad√≠m i n√°povƒõdn√≠ li≈°tou
   FBufferBmp := TBitmap.Create;
   FBufferBmp.PixelFormat := pf32bit;
   FBufferBmp.SetSize(FDeskWidth, FDeskHeight);
@@ -1290,12 +1340,12 @@ begin
   if IsRectEmpty(Dirty) then
     Exit;
 
-  // 1. Obnovit pouze zmÏnÏn˝ pruh/oblast ze ztmavenÈho pozadÌ
+  // 1. Obnovit pouze zmƒõnƒõn√Ω pruh/oblast ze ztmaven√©ho pozad√≠
   BitBlt(FBufferBmp.Canvas.Handle,
     Dirty.Left, Dirty.Top, Dirty.Right - Dirty.Left, Dirty.Bottom - Dirty.Top,
     FDarkBmp.Canvas.Handle, Dirty.Left, Dirty.Top, SRCCOPY);
 
-  // 2. Do bufferu zkopÌrovat ostr˝ v˝¯ez a nakreslit modr˝ r·meËek
+  // 2. Do bufferu zkop√≠rovat ostr√Ω v√Ω≈ôez a nakreslit modr√Ω r√°meƒçek
   if (ANewSel.Right > ANewSel.Left) and (ANewSel.Bottom > ANewSel.Top) then
   begin
     if IntersectRect(VisSel, ANewSel, Dirty) then
@@ -1309,13 +1359,13 @@ begin
     FBufferBmp.Canvas.Rectangle(ANewSel);
   end;
 
-  // 3. Pokud v˝bÏr zasahuje do n·povÏdnÌ liöty, vykreslit ji navrch
+  // 3. Pokud v√Ωbƒõr zasahuje do n√°povƒõdn√≠ li≈°ty, vykreslit ji navrch
   HintDirty := FHintRect;
   InflateRect(HintDirty, 2, 2);
   if IntersectRect(Dummy, Dirty, HintDirty) then
     DrawHintBar(FBufferBmp.Canvas);
 
-  // 4. Aktualizovat na obrazovce jen Dirty oblast bez maz·nÌ pozadÌ (False)
+  // 4. Aktualizovat na obrazovce jen Dirty oblast bez maz√°n√≠ pozad√≠ (False)
   if HandleAllocated then
     InvalidateRect(Handle, @Dirty, False);
 end;
@@ -1418,8 +1468,8 @@ begin
   end;
 end;
 
-// ⁄prava v˝¯ezu pro hernÌ fonty: zvÏtöenÌ, stupnÏ öedi, roztaûenÌ kontrastu,
-// automatick· inverze svÏtlÈho textu na tmavÈm pozadÌ a bÌl˝ okraj
+// √öprava v√Ω≈ôezu pro hern√≠ fonty: zvƒõt≈°en√≠, stupnƒõ ≈°edi, rozta≈æen√≠ kontrastu,
+// automatick√° inverze svƒõtl√©ho textu na tmav√©m pozad√≠ a b√≠l√Ω okraj
 function PreprocessForOcr(ASrc: TBitmap): TBitmap;
 const
   Pad = 16;
@@ -1519,7 +1569,7 @@ begin
       end;
     end;
 
-    // UloûenÌ do pf24bit na bÌlÈm pozadÌ -> PNG bez problÈm˘ s pr˘hlednostÌ
+    // Ulo≈æen√≠ do pf24bit na b√≠l√©m pozad√≠ -> PNG bez probl√©m≈Ø s pr≈Øhlednost√≠
     Result := TBitmap.Create;
     try
       Result.PixelFormat := pf24bit;
@@ -1625,7 +1675,7 @@ begin
     '      $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()' + sLineBreak +
     '    }' + sLineBreak +
     '    if ($null -eq $engine) {' + sLineBreak +
-    '      throw ''V systÈmu nenÌ dostupn˝ û·dn˝ jazykov˝ balÌËek pro Windows OCR.''' + sLineBreak +
+    '      throw ''V syst√©mu nen√≠ dostupn√Ω ≈æ√°dn√Ω jazykov√Ω bal√≠ƒçek pro Windows OCR.''' + sLineBreak +
     '    }' + sLineBreak +
     '    $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])' + sLineBreak +
     '    $usedLang = $engine.RecognizerLanguage.LanguageTag' + sLineBreak +
@@ -1651,7 +1701,7 @@ begin
   end;
 end;
 
-// Samostatn· procedura neuchov·v· Self -> bezpeËn· i p¯i zav¯enÌ okna bÏhem OCR
+// Samostatn√° procedura neuchov√°v√° Self -> bezpeƒçn√° i p≈ôi zav≈ôen√≠ okna bƒõhem OCR
 procedure RunOcrAsync(const APngPath: string);
 begin
   TTask.Run(
@@ -1677,7 +1727,7 @@ begin
         ScriptPath := TPath.Combine(TempDir, BaseName + '.ps1');
         OutPath := TPath.Combine(TempDir, BaseName + '.txt');
 
-        // TEncoding.UTF8 v Delphi zapÌöe UTF-8 s BOM, coû Windows PowerShell 5.1 Ëte bez problÈm˘
+        // TEncoding.UTF8 v Delphi zap√≠≈°e UTF-8 s BOM, co≈æ Windows PowerShell 5.1 ƒçte bez probl√©m≈Ø
         TFile.WriteAllText(ScriptPath, BuildOcrPowerShellScript, TEncoding.UTF8);
 
         PsExe := TPath.Combine(GetEnvironmentVariable('SystemRoot'),
@@ -1706,7 +1756,7 @@ begin
             if WaitRes = WAIT_TIMEOUT then
             begin
               TerminateProcess(PI.hProcess, 1);
-              ErrMsg := 'Vypröel Ëasov˝ limit pro OCR.';
+              ErrMsg := 'Vypr≈°el ƒçasov√Ω limit pro OCR.';
             end
             else if TFile.Exists(OutPath) then
             begin
@@ -1731,10 +1781,10 @@ begin
               else if RawOut.StartsWith('ERR:') then
                 ErrMsg := Trim(Copy(RawOut, 5, MaxInt))
               else
-                ErrMsg := 'NeoËek·van˝ v˝stup z OCR.';
+                ErrMsg := 'Neoƒçek√°van√Ω v√Ωstup z OCR.';
             end
             else
-              ErrMsg := 'OCR nevytvo¯ilo û·dn˝ v˝stup.';
+              ErrMsg := 'OCR nevytvo≈ôilo ≈æ√°dn√Ω v√Ωstup.';
           finally
             CloseHandle(PI.hThread);
             CloseHandle(PI.hProcess);
@@ -1773,7 +1823,7 @@ begin
   if SavedVisible then
   begin
     Hide;
-    // Kr·tk· pauza, aby Windows stihlo skr˝t okno p¯ed sejmutÌm obrazovky
+    // Kr√°tk√° pauza, aby Windows stihlo skr√Ωt okno p≈ôed sejmut√≠m obrazovky
     Sleep(220);
   end;
 
@@ -1821,7 +1871,7 @@ try
       on E: Exception do
       begin
         SafeDeleteFile(TempPng);
-        lblInfo.Caption := 'Chyba p¯i p¯ÌpravÏ obr·zku: ' + E.Message;
+        lblInfo.Caption := 'Chyba p≈ôi p≈ô√≠pravƒõ obr√°zku: ' + E.Message;
         Exit;
       end;
     end;
@@ -1831,7 +1881,7 @@ try
 
   FOcrRunning := True;
   btnScan.Enabled := False;
-  lblInfo.Caption := 'Rozpozn·v·m text (Windows OCR)...';
+  lblInfo.Caption := 'Rozpozn√°v√°m text (Windows OCR)...';
   RunOcrAsync(TempPng);
 end;
 
@@ -1839,6 +1889,10 @@ procedure TOsvForm.HandleOcrResult(ASuccess: Boolean;
   const AOcrText, ALang, AErrMsg: string);
 var
   Cleaned, Preview, LangNote: string;
+  RawQ, NormQ: string;
+  QRawTokens, QNormTokens: TArray<string>;
+  I, BestIdx: Integer;
+  Score, BestScore: Double;
 begin
   FOcrRunning := False;
   btnScan.Enabled := True;
@@ -1852,11 +1906,34 @@ begin
   Cleaned := CleanOcrText(AOcrText);
   if Cleaned = '' then
   begin
-    lblInfo.Caption := 'Na vybranÈm mÌstÏ nebyl rozpozn·n û·dn˝ text.';
+    lblInfo.Caption := 'Na vybran√©m m√≠stƒõ nebyl rozpozn√°n ≈æ√°dn√Ω text.';
     Exit;
   end;
 
-  sbSearch.Text := Cleaned;
+  // P≈ôedbƒõ≈æn√© vyhled√°n√≠ proti osvicenstvi.json
+  RawQ := NormalizeText(Cleaned, True);
+  NormQ := NormalizeText(Cleaned, False);
+  QRawTokens := RawQ.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  QNormTokens := NormQ.Split([' '], TStringSplitOptions.ExcludeEmpty);
+
+  BestIdx := -1;
+  BestScore := 0.0;
+  for I := 0 to High(FEntries) do
+  begin
+    Score := ScoreEntry(FEntries[I], RawQ, NormQ, QRawTokens, QNormTokens);
+    if Score > BestScore then
+    begin
+      BestScore := Score;
+      BestIdx := I;
+    end;
+  end;
+
+  // Pokud jsme na≈°li spolehlivou shodu v JSONu, vlo≈æ√≠me do SearchBoxu rovnou ji (bez balastu)
+  if (BestIdx <> -1) and (BestScore >= 6000.0) then
+    sbSearch.Text := FEntries[BestIdx].SourceText
+  else
+    sbSearch.Text := Cleaned;
+
   tmrDebounce.Enabled := False;
   UpdateResult;
 
@@ -1877,6 +1954,14 @@ end;
 procedure TOsvForm.btnOpenGitHubClick(Sender: TObject);
 begin
   ShellExecute(Handle, 'open', PChar(JSON_VIEW_URL), nil, nil, SW_SHOWNORMAL);
+end;
+
+procedure TOsvForm.btnClearSearchClick(Sender: TObject);
+begin
+  sbSearch.Text := '';
+  tmrDebounce.Enabled := False;
+  UpdateResult;
+  sbSearch.SetFocus;
 end;
 
 end.
